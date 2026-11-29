@@ -10,7 +10,7 @@ Every official release of `go-anything` is built and published automatically via
 - Cross-compiled for Linux (`amd64`, `arm64`), macOS (`amd64`, `arm64`), and Windows (`amd64`).
 - Cryptographically signed with **Cosign** (keyless OIDC via GitHub).
 - Generates reproducible `checksums.txt` SHA-256 digests.
-- Automated SBOM generation is planned for `v2.2.0` (see [GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)).
+- Automated SBOM generation is planned for `v1.3.0` (see [GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)).
 
 ---
 

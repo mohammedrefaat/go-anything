@@ -381,8 +381,8 @@ func isEvidenceValidForProfile(ev *adapterkit.Evidence, profile adapterkit.Evide
 		if ev.SchemaVersion != adapterkit.SchemaVersionV2 {
 			return false, fmt.Sprintf("stale evidence schema_version %q (expected %q); re-run gate", ev.SchemaVersion, adapterkit.SchemaVersionV2)
 		}
-		if ev.ProfileVersion != adapterkit.FullProfileVersionV201 {
-			return false, fmt.Sprintf("stale or missing profile_version %q (expected %q); re-run gate", ev.ProfileVersion, adapterkit.FullProfileVersionV201)
+		if ev.ProfileVersion != adapterkit.FullProfileVersionV110 {
+			return false, fmt.Sprintf("stale or missing profile_version %q (expected %q); re-run gate", ev.ProfileVersion, adapterkit.FullProfileVersionV110)
 		}
 		if len(ev.ProfileChecks) == 0 {
 			return false, "missing profile_checks in v2 evidence; re-run gate"

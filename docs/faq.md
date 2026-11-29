@@ -4,7 +4,7 @@
 **No.** `go-anything` does not perform automatic AST translation or transpile legacy code into pseudo-Go. Automatic translators produce brittle, unidiomatic code that is difficult to maintain. With `go-anything`, you or an AI agent write native, idiomatic Go, while `go-anything` organizes the migration waves, records behavioral evidence from the original, deterministically replays cases, and verifies equivalence.
 
 ### What languages can go-anything migrate?
-As of v2.0, `go-anything` supports:
+As of v1.1, `go-anything` supports:
 - **Go modernization:** Upgrading legacy Go (e.g. Go 1.12) to modern Go 1.27+ with standard tooling.
 - **Node.js / TypeScript:** Full support for CommonJS, ESM, Express/Fastify, and microservices.
 - **JavaScript:** Pure Node.js and JavaScript applications.

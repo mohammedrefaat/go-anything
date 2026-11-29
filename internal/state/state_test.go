@@ -408,7 +408,7 @@ func TestFullEvidenceProfileRequirements(t *testing.T) {
 			UnitID:         "core",
 			CommitSHA:      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 			Profile:        adapterkit.ProfileFull,
-			ProfileVersion: adapterkit.FullProfileVersionV201,
+			ProfileVersion: adapterkit.FullProfileVersionV110,
 			ProfileChecks:  []string{"build", "format", "vet", "staticcheck", "race", "replay", "error_paths", "api_compat", "vulncheck"},
 			Checks: []adapterkit.GateCheck{
 				{Name: "build", Status: adapterkit.StatusPass},

@@ -49,7 +49,7 @@ Already good, keep as is: in-memory redaction with drop-on-uncertainty, sandbox 
 
 # PART A — Fix what exists
 
-Ship as **v2.0.1**. Order: F1 → F2/F3 → F4 → F8 → F9 → F7/F10/F11.
+Ship as **v1.1.0**. Order: F1 → F2/F3 → F4 → F8 → F9 → F7/F10/F11.
 
 ### A1 — Resolve the module/owner mismatch (F1) — P0, M
 **Step 0 (DECIDED by owner, 2026-11-24):** the canonical GitHub account is `mohammedrefaat`. Record it as an ADR (`DECISIONS.md` + `docs/decisions/`).
@@ -100,9 +100,9 @@ List files for every adapter language present (extensions from the adapter's man
 
 ### A6 — Gate profiles (F7) — P1, S
 **DECIDED by owner (2026-11-24): staged rollout (option C).**
-- **v2.0.1 (this task):** add `staticcheck` to `FullProfileChecks()` now (the release-grade profile must not be weaker than the default). Before merging, read how evidence is stored: if it records the profile's check list or a profile version, bump the evidence schema in `schemas/v2` and make `mark_verified` reject evidence produced under the older definition (fail closed); if it does not record it, add that field first. Units already Verified under the old `full` must re-run `gate` before `promote`; say so in the release notes.
-- **v2.1.0:** `security` runs inside `gate` and appears in the scorecard as **advisory** (reported, does not block `full`). See S3.
-- **v2.2.0:** `security` (and `security_parity` when cases exist) become **required** in `full`, with a second evidence-schema bump in the same release.
+- **v1.1.0 (this task):** add `staticcheck` to `FullProfileChecks()` now (the release-grade profile must not be weaker than the default). Before merging, read how evidence is stored: if it records the profile's check list or a profile version, bump the evidence schema in `schemas/v2` and make `mark_verified` reject evidence produced under the older definition (fail closed); if it does not record it, add that field first. Units already Verified under the old `full` must re-run `gate` before `promote`; say so in the release notes.
+- **v1.2.0:** `security` runs inside `gate` and appears in the scorecard as **advisory** (reported, does not block `full`). See S3.
+- **v1.3.0:** `security` (and `security_parity` when cases exist) become **required** in `full`, with a second evidence-schema bump in the same release.
 - Write this staging in an ADR, put one table in `docs/USER_GUIDE.md` generated from `AllChecks()` / `FullProfileChecks()`, and fix the README "6-check" wording.
 
 ### A7 — Sandbox the sidecar build (F11) — P2, S
@@ -122,7 +122,7 @@ Run the hot-path `go build`/`go vet` through `internal/sandbox` with network off
 | `--fix` via `SuggestedFixes` | **Not in v2.1.** Emit textual `fix_hint` only | Almost no fix here is mechanical: `MaxBytesReader` needs a size, `ReadHeaderTimeout` needs a value, `crypto/rand` swaps change API |
 | Prompt-injection "guards" for `CLAUDE.md`/`SKILL.md` | Ship as **lint (heuristic)**, named so | Trivially evaded; not a security boundary |
 | Differential security parity last (Phase 4) | **Core feature, built on the existing record/replay/fuzz engine** | It is the only capability nobody else has |
-| Pre-generation source redaction before the LLM | **Two phases:** warn in v2.1.0 (S8a); redacted view in v2.2.0 (S8b), best-effort, with a container recipe as the real boundary | An agent with disk access reads originals directly; go-anything can't redact what it doesn't mediate |
+| Pre-generation source redaction before the LLM | **Two phases:** warn in v1.2.0 (S8a); redacted view in v1.3.0 (S8b), best-effort, with a container recipe as the real boundary | An agent with disk access reads originals directly; go-anything can't redact what it doesn't mediate |
 | New tools expose everything | `audit_code` is **read-only**, output sanitized; **no fix/apply tool over MCP** | R-1 spirit; findings contain source snippets (untrusted data) |
 
 Architecture: shared engine in `internal/audit/`, consumed by (1) a new gate check `security`, (2) CLI `go-anything audit`, (3) MCP `audit_code`. Layering: `rules/` depend only on the analysis API; `audit` use case defines ports (`Loader`, `Reporter`); adapters (SARIF, JSON, console) implement them; CLI handler stays thin.
@@ -130,7 +130,7 @@ Architecture: shared engine in `internal/audit/`, consumed by (1) a new gate che
 ---
 
 ### S0 — ADR + threat-model update — P0, S
-Write `ADR-006 security-engine-scope`: scope, non-goals above, what "finding" means, severity/confidence model, the staged rollout of `security` into `full` (advisory in v2.1.0, required in v2.2.0, with the evidence-schema bumps), and the two-phase secrets plan (S8a/S8b). Update `SECURITY.md` (generated MCP block from A2).
+Write `ADR-006 security-engine-scope`: scope, non-goals above, what "finding" means, severity/confidence model, the staged rollout of `security` into `full` (advisory in v1.2.0, required in v1.3.0, with the evidence-schema bumps), and the two-phase secrets plan (S8a/S8b). Update `SECURITY.md` (generated MCP block from A2).
 
 ### S1 — Replace the analyzer driver — P0, M (**do first; fixes F5, F6**)
 **Technical data:**
@@ -165,9 +165,9 @@ Ship **8**, not 10. Each rule needs ≥ 3 `bad` and ≥ 3 `good` fixtures before
 - Add `CheckSecurity = "security"` in `internal/gate/types.go`; executor runs `internal/audit` on the unit's `modern/<unit>` directory; any `high` finding fails; `medium` fails in `--strict`; scorecard shows counts per severity.
 - Optional second executor `gosec` using the existing `AllowMissingTools` mechanism (skipped, not failed, when absent — say so in the scorecard). Do not vendor gosec.
 - **Staging (owner decision, option C):**
-  - **v2.1.0 — advisory.** Run `security` in `gate` and in the scorecard, with status `advisory`: findings are shown and stored in evidence but do **not** fail `full`. `run_gate` over MCP returns them too. Add a CLI/CI switch `--security=enforce` so teams can opt in early.
-  - **v2.2.0 — required.** Add `CheckSecurity` to `FullProfileChecks()` together with the evidence-schema bump from A6; evidence produced before the bump must not satisfy the new profile (fail closed).
-  - Use the v2.1 window to collect false-positive data on real units; any rule with an unresolved false-positive pattern stays advisory (per-rule `enforce` flag) when v2.2.0 ships.
+  - **v1.2.0 — advisory.** Run `security` in `gate` and in the scorecard, with status `advisory`: findings are shown and stored in evidence but do **not** fail `full`. `run_gate` over MCP returns them too. Add a CLI/CI switch `--security=enforce` so teams can opt in early.
+  - **v1.3.0 — required.** Add `CheckSecurity` to `FullProfileChecks()` together with the evidence-schema bump from A6; evidence produced before the bump must not satisfy the new profile (fail closed).
+  - Use the v1.2 window to collect false-positive data on real units; any rule with an unresolved false-positive pattern stays advisory (per-rule `enforce` flag) when v1.3.0 ships.
 **Acceptance:**
 - [ ] A fixture unit with `fmt.Sprintf` in `db.Query` fails `go-anything gate` with file:line and rule id.
 - [ ] A clean unit passes; `run_gate` over MCP returns the same structured findings.
@@ -201,10 +201,10 @@ Scan `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/*`, `
 
 ### S8 — Secrets in the legacy tree — two phases (owner decision)
 
-**S8a — Warn (v2.1.0) — P1, S.**
+**S8a — Warn (v1.2.0) — P1, S.**
 `go-anything audit secrets` (and a `doctor` check) scans the legacy source and git-tracked files with `redactor.Detect`, reporting file:line **without printing the secret**. Warn at `init` and `record` when found, with the plain-language reason: "an agent that reads these files sends their content to its LLM provider". Add a `--fail-on-secrets` flag for CI. Tests: planted secrets of every detector shape in a fixture tree; assert the report never contains the secret value.
 
-**S8b — Redacted view (v2.2.0, ships with the security parity release) — P1, M.**
+**S8b — Redacted view (v1.3.0, ships with the security parity release) — P1, M.**
 `go-anything view build` writes a redacted copy of the legacy tree to `.go-anything/view/` using the format-preserving substitutions from `internal/redactor` (deterministic mapping so the same secret maps to the same placeholder; keep a local-only mapping file under `.go-anything/local/`, gitignored, never in the view). Requirements:
 - Never writes secrets into the view; if a file cannot be parsed safely it is excluded and listed (fail closed, same rule as recording).
 - `go-anything doctor` checks the view is gitignored and that the mapping file is not inside it.
@@ -221,9 +221,9 @@ Wrap `govulncheck -json` for `audit --deps` (no own DB). Add goreleaser SBOM gen
 
 | Release | Contents |
 |---|---|
-| **v2.0.1** | A1, A2, A3, A4, A5, A6 (`staticcheck` into `full` + evidence-schema check) (+ A7 if small) |
-| **v2.1.0** | S0, S1, S2, S3 (security **advisory** in `full`), S4, S5, S8a (secret warnings) |
-| **v2.2.0** | S6 (security parity), S3 → **required** in `full` (+ evidence-schema bump), S8b (redacted view), S7, S9 |
+| **v1.1.0** | A1, A2, A3, A4, A5, A6 (`staticcheck` into `full` + evidence-schema check) (+ A7 if small) |
+| **v1.2.0** | S0, S1, S2, S3 (security **advisory** in `full`), S4, S5, S8a (secret warnings) |
+| **v1.3.0** | S6 (security parity), S3 → **required** in `full` (+ evidence-schema bump), S8b (redacted view), S7, S9 |
 
 Security work must not delay the two external measured ports and hot-path adapters already on the v2 roadmap; if capacity is tight, cut S7 and S9 first, then S8b, never S1–S3, S6 or S8a.
 
@@ -237,7 +237,7 @@ Security work must not delay the two external measured ports and hot-path adapte
 ## 4. Owner decisions (2026-11-24)
 
 1. **Canonical GitHub account: `mohammedrefaat`.** Module path, installs, cosign identity all follow it (A1).
-2. **Staged `full` profile (option C).** `staticcheck` joins `full` in v2.0.1; `security` is advisory in v2.1.0 and required in v2.2.0 with an evidence-schema bump (A6, S3).
-3. **Secrets in legacy source, two phases.** Warn now (S8a, v2.1.0); redacted view together with the security parity release (S8b, v2.2.0), documented as best-effort with the container recipe as the real boundary.
+2. **Staged `full` profile (option C).** `staticcheck` joins `full` in v1.1.0; `security` is advisory in v1.2.0 and required in v1.3.0 with an evidence-schema bump (A6, S3).
+3. **Secrets in legacy source, two phases.** Warn now (S8a, v1.2.0); redacted view together with the security parity release (S8b, v1.3.0), documented as best-effort with the container recipe as the real boundary.
 
 Still open (agent must ask, not guess): whether `golangci-lint` also joins `full` (A6), and the exact `--security=enforce` flag name (S3).

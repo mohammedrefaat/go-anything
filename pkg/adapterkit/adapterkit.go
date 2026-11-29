@@ -15,8 +15,8 @@ const SchemaVersionV1Alpha1 = "v1alpha1"
 // DefaultSchemaVersion specifies the active schema version for new workspace files.
 const DefaultSchemaVersion = SchemaVersionV1
 
-// FullProfileVersionV201 is the current version of the 'full' gate profile definition (v2.0.1).
-const FullProfileVersionV201 = "2.0.1"
+// FullProfileVersionV110 is the current version of the 'full' gate profile definition.
+const FullProfileVersionV110 = "1.1.0"
 
 // Stable schema $id references for v1, v2, and v1alpha1 JSON schemas.
 const (

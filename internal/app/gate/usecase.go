@@ -125,7 +125,7 @@ func (uc *UseCase) Run(ctx context.Context, in Input) (*Output, error) {
 			UnitID:         in.UnitID,
 			CommitSHA:      commitSHA,
 			Profile:        adapterkit.EvidenceProfile(profile),
-			ProfileVersion: adapterkit.FullProfileVersionV201,
+			ProfileVersion: adapterkit.FullProfileVersionV110,
 			ProfileChecks:  checks,
 			VerifiedAt:     time.Now().UTC().Format(time.RFC3339),
 			VerifiedBy:     "agent",

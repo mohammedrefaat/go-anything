@@ -15,7 +15,7 @@
 **Module:** `github.com/mohammedrefaat/go-anything`
 **License:** Apache-2.0
 **Go:** 1.27+ (see `go.mod`)
-**Status:** Active (v2.0) — all 32 CLI commands are wired with E2E coverage; 14 MCP tools over stdio (see [STATUS.md](STATUS.md)).
+**Status:** Active (v1.1) — all 32 CLI commands are wired with E2E coverage; 14 MCP tools over stdio (see [STATUS.md](STATUS.md)).
 
 ---
 

@@ -57,7 +57,7 @@ The gate runner verifies the port against the 9 required checks in the `full` pr
 - `build`: Clean Go compilation.
 - `format`: Code formatted with `gofmt -s`.
 - `vet`: Clean `go vet` run.
-- `staticcheck`: Extended static analysis via `staticcheck` (required in `full` as of v2.0.1).
+- `staticcheck`: Extended static analysis via `staticcheck` (required in `full` as of v1.1.0).
 - `race`: Zero race conditions via `go test -race`.
 - `govulncheck`: Zero known CVE vulnerabilities.
 - `replay`: 100% match on recorded cases (0 mismatches).

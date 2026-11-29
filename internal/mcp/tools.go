@@ -915,7 +915,7 @@ func (s *Server) handleRunGate(ctx context.Context, args json.RawMessage) (*Tool
 			UnitID:          unit.ID,
 			CommitSHA:       commitSHA,
 			Profile:         profile,
-			ProfileVersion:  adapterkit.FullProfileVersionV201,
+			ProfileVersion:  adapterkit.FullProfileVersionV110,
 			ProfileChecks:   profileChecks,
 			VerifiedAt:      time.Now().UTC().Format(time.RFC3339),
 			VerifiedBy:      "mcp-agent",

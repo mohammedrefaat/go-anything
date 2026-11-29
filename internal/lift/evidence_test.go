@@ -29,7 +29,7 @@ func TestFullProfileVulnerabilityAliases(t *testing.T) {
 			}
 			ok, reason := isEvidenceValidForProfile(&adapterkit.Evidence{
 				SchemaVersion:  adapterkit.SchemaVersionV2,
-				ProfileVersion: adapterkit.FullProfileVersionV201,
+				ProfileVersion: adapterkit.FullProfileVersionV110,
 				ProfileChecks:  profileChecks,
 				Checks:         checks,
 			}, adapterkit.ProfileFull)
@@ -47,7 +47,7 @@ func TestFullProfileRejectsStaleMetadata(t *testing.T) {
 
 	ok, _ := isEvidenceValidForProfile(&adapterkit.Evidence{
 		SchemaVersion:  adapterkit.SchemaVersionV1,
-		ProfileVersion: adapterkit.FullProfileVersionV201,
+		ProfileVersion: adapterkit.FullProfileVersionV110,
 		ProfileChecks:  profileChecks,
 		Checks:         checks,
 	}, adapterkit.ProfileFull)
