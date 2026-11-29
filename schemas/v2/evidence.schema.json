@@ -47,7 +47,7 @@
     "profile_version": {
       "type": "string",
       "minLength": 1,
-      "description": "Version of the evidence profile definition under which this evidence was produced (e.g., '2.0.1')."
+      "description": "Version of the evidence profile definition under which this evidence was produced (e.g., '1.1.0')."
     },
     "profile_checks": {
       "type": "array",

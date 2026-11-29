@@ -26,9 +26,7 @@ func TestNoV2ProductVersions(t *testing.T) {
 	}
 
 	isAllowListedLine := func(line string) bool {
-		return strings.Contains(line, "profile_version") ||
-			strings.Contains(line, "FullProfileVersionV201") ||
-			strings.Contains(line, "semver.org/spec/v2.0.0") ||
+		return strings.Contains(line, "semver.org/spec/v2.0.0") ||
 			strings.Contains(line, "Semantic Versioning 2.0.0") ||
 			strings.Contains(line, "SARIF 2.1.0")
 	}

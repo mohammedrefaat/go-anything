@@ -383,7 +383,7 @@ go-anything verify unit-healthcheck \
   --dir .
 ```
 
-عند تشغيل ملف `full` (`go-anything gate` أو أداة MCP `run_gate`)، يتم حفظ أدلة الإصدار الثاني المرتبطة برقم الـ Commit (`schemas/v2/evidence.schema.json`، `profile_version: "2.0.1"`) في `.go-anything/evidence/` وترقية حالة الوحدة إلى `Verified`.
+عند تشغيل ملف `full` (`go-anything gate` أو أداة MCP `run_gate`)، يتم حفظ أدلة الإصدار الثاني المرتبطة برقم الـ Commit (`schemas/v2/evidence.schema.json`، `profile_version: "1.1.0"`) في `.go-anything/evidence/` وترقية حالة الوحدة إلى `Verified`.
 
 ---
 

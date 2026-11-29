@@ -198,8 +198,8 @@ func ValidateEvidenceForUnit(unit *adapterkit.Unit, ev *adapterkit.Evidence) err
 		if ev.SchemaVersion != adapterkit.SchemaVersionV2 {
 			return fmt.Errorf("%w: stale evidence schema_version %q (expected %q); re-run gate", ErrEvidenceProfileUnsatisfied, ev.SchemaVersion, adapterkit.SchemaVersionV2)
 		}
-		if ev.ProfileVersion != adapterkit.FullProfileVersionV201 {
-			return fmt.Errorf("%w: stale or missing profile_version %q (expected %q); re-run gate", ErrEvidenceProfileUnsatisfied, ev.ProfileVersion, adapterkit.FullProfileVersionV201)
+		if ev.ProfileVersion != adapterkit.FullProfileVersionV110 {
+			return fmt.Errorf("%w: stale or missing profile_version %q (expected %q); re-run gate", ErrEvidenceProfileUnsatisfied, ev.ProfileVersion, adapterkit.FullProfileVersionV110)
 		}
 
 		// Full profile requires all quality gate checks: toolchain checks (including staticcheck), replay, error_paths, api_compat

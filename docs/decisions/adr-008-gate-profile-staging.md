@@ -19,11 +19,11 @@ Previously, the quality gate check lists in `internal/gate/types.go` and the evi
 
 ## 2. Decision
 
-We adopt **Option C: Staged Rollout of the `full` Gate Profile** with fail-closed evidence schema versioning. Note that `profile_version` (e.g., `"2.0.1"`) and `schema_version` (`"v2"`, `schemas/v2/`) are **decoupled from the product release version** (re-baselined to `v1.x` per ADR-009) and are versioned independently:
+We adopt **Option C: Staged Rollout of the `full` Gate Profile** with fail-closed evidence schema versioning. Note that `profile_version` (e.g., `"1.1.0"`) and `schema_version` (`"v2"`, `schemas/v2/`) are **decoupled from the product release version** (re-baselined to `v1.x` per ADR-009) and are versioned independently:
 
 1. **v1.1.0 (Immediate — Task A6):**
    - Add `staticcheck` to `FullProfileChecks()` in `internal/gate/types.go` and require it in `internal/state/machine.go` so the release-grade `full` profile is never weaker than the default `staticcheck` check.
-   - Bump the evidence contract to `schemas/v2/evidence.schema.json` (`schema_version: "v2"`), adding `profile_version` (`"2.0.1"`) and `profile_checks` (`[]string`).
+   - Bump the evidence contract to `schemas/v2/evidence.schema.json` (`schema_version: "v2"`), adding `profile_version` (`"1.1.0"`) and `profile_checks` (`[]string`).
    - Enforce fail-closed validation in `mark_verified` (`internal/state/machine.go`): any `full`-profile evidence produced under an older schema (`v1`, `v1alpha1`, or empty), an older or missing `profile_version`, or a `profile_checks` list missing required checks is rejected.
    - **Migration impact:** Units already in `Verified` state under the pre-v1.1.0 `full` profile definition must re-run `go-anything gate` (or MCP `run_gate`) before `promote`.
 

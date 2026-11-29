@@ -383,7 +383,7 @@ go-anything verify unit-healthcheck \
   --dir .
 ```
 
-When running the `full` profile (`go-anything gate` or MCP `run_gate`), v2 commit-tied evidence (`schemas/v2/evidence.schema.json`, `profile_version: "2.0.1"`) is recorded under `.go-anything/evidence/`, advancing the unit state to `Verified`.
+When running the `full` profile (`go-anything gate` or MCP `run_gate`), v2 commit-tied evidence (`schemas/v2/evidence.schema.json`, `profile_version: "1.1.0"`) is recorded under `.go-anything/evidence/`, advancing the unit state to `Verified`.
 
 ---
 

@@ -22,7 +22,7 @@ Under Go's semantic import versioning rules, any `v2+` tag on a module without a
    - `v1.2.0` — planned security advisory/audit release.
    - `v1.3.0` — planned security parity/enforcement release.
    - `v1.0.0` is **never reused** (it already exists as the M7 release, and the Go module proxy treats published versions as immutable).
-3. **Decouple internal contract versions:** Evidence `profile_version` (`"2.0.1"`) and `schema_version` (`"v2"`, `schemas/v2/`) are independent of the product release version and remain unchanged (ADR-008).
+3. **Decouple internal contract versions:** Evidence `profile_version` (`"1.1.0"`) and `schema_version` (`"v2"`, `schemas/v2/`) are independent of the product release version and remain unchanged (ADR-008).
 
 ---
 

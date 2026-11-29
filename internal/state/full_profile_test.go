@@ -36,7 +36,7 @@ func newValidFullEvidence(id, unitID, commitSHA string, checks []adapterkit.Gate
 		UnitID:          unitID,
 		CommitSHA:       commitSHA,
 		Profile:         adapterkit.ProfileFull,
-		ProfileVersion:  adapterkit.FullProfileVersionV201,
+		ProfileVersion:  adapterkit.FullProfileVersionV110,
 		ProfileChecks:   fullProfileCheckNames(),
 		VerifiedAt:      time.Now().UTC().Format(time.RFC3339),
 		VerifiedBy:      "agent-test",
@@ -249,7 +249,7 @@ func TestFullProfile_GuardsAndEvidence(t *testing.T) {
 		assert.Equal(t, validCommitSHA, retrievedByCommit.CommitSHA)
 		assert.Equal(t, adapterkit.ProfileFull, retrievedByCommit.Profile)
 		assert.Equal(t, adapterkit.SchemaVersionV2, retrievedByCommit.SchemaVersion)
-		assert.Equal(t, adapterkit.FullProfileVersionV201, retrievedByCommit.ProfileVersion)
+		assert.Equal(t, adapterkit.FullProfileVersionV110, retrievedByCommit.ProfileVersion)
 
 		// Verify latest evidence lookup
 		latest, err := store.GetLatestEvidenceForUnit("unit-core")

@@ -211,7 +211,7 @@ Units within the same wave can be ported simultaneously in parallel lanes.
 
 `go-anything` supports two verification profiles:
 - **`replay` Profile:** Requires 100% pass rate on all recorded and fuzzed behavioral fixtures (`replay`).
-- **`full` Profile (Default, v1.1.0):** Enforces behavioral replay **plus** the complete quality gate, recorded under evidence schema `v2` (`profile_version: "2.0.1"`). Units already `Verified` under an older `full` profile definition must re-run `go-anything gate` before `promote`.
+- **`full` Profile (Default, v1.1.0):** Enforces behavioral replay **plus** the complete quality gate, recorded under evidence schema `v2` (`profile_version: "1.1.0"`). Units already `Verified` under an older `full` profile definition must re-run `go-anything gate` before `promote`.
 
 | Check | `AllChecks()` (Default Gate) | `replay` Profile | `full` Profile (`FullProfileChecks()`) |
 | :--- | :---: | :---: | :---: |
