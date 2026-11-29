@@ -123,7 +123,7 @@ When consensus cannot be reached through technical discussion:
 - The matter is escalated to the Core Maintainers.
 - A formal vote is conducted where each Core Maintainer has one vote.
 - Approval requires a **two-thirds (2/3) supermajority** of all active Core Maintainers.
-- The outcome and rationale are documented publicly in an Architecture Decision Record (ADR) under `Docs/decisions/`.
+- The outcome and rationale are documented publicly in an Architecture Decision Record (ADR) under `docs/decisions/`.
 
 ---
 
@@ -160,7 +160,7 @@ An RFC is strictly required for:
 2. **Public Review Period:** The proposal remains open for community review and prototyping for a minimum of **14 calendar days**.
 3. **Final Comment Period (FCP):** A Core Maintainer initiates a 7-day FCP when the design has stabilized and consensus appears near.
 4. **Resolution:**
-   - **Accepted:** The RFC is formally approved by a 2/3 Core Maintainer supermajority, assigned an ADR number in `Docs/decisions/`, and scheduled for a release milestone.
+   - **Accepted:** The RFC is formally approved by a 2/3 Core Maintainer supermajority, assigned an ADR number in `docs/decisions/`, and scheduled for a release milestone.
    - **Rejected:** The rationale is documented and the proposal is closed.
    - **Postponed:** Marked for re-evaluation in a future roadmap cycle.
 5. **Implementation & Stability Guarantees:**

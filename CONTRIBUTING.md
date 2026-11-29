@@ -84,4 +84,4 @@ All checks must pass with zero errors or warnings.
 
 ## Architectural Decisions
 
-If your work raises an unsettled architectural or design question, please do not guess. Document the trade-offs and submit an Architecture Decision Record (ADR) under `Docs/decisions/` following the existing format.
+If your work raises an unsettled architectural or design question, please do not guess. Document the trade-offs and submit an Architecture Decision Record (ADR) under `docs/decisions/` following the existing format.

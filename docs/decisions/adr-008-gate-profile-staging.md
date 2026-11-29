@@ -3,7 +3,7 @@
 * **Status:** Resolved
 * **Date:** 2026-11-25
 * **Deciders:** Mohammed Refaat / go-anything core team
-* **Consulted:** Docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md (Finding F7, Task A6)
+* **Consulted:** docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md (Finding F7, Task A6)
 
 ---
 

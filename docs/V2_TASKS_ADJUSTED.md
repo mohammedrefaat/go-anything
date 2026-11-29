@@ -1,8 +1,8 @@
 # V2 Adjusted Task Plan (Subsequent Tasks)
 
 **Date:** November 22, 2026  
-**Origin:** Derived from Task T0 Discovery (`Docs/V2_DISCOVERY.md`)  
-**Scope:** Actionable adjustments to `Docs/go-anything AI Agent Task Plan (v3.1).md` across Milestones M0 through M7.
+**Origin:** Derived from Task T0 Discovery (`docs/V2_DISCOVERY.md`)  
+**Scope:** Actionable adjustments to `docs/go-anything AI Agent Task Plan (v3.1).md` across Milestones M0 through M7.
 
 ---
 

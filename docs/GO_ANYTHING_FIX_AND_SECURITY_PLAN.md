@@ -14,7 +14,7 @@ Audience: the coding agent that will execute this. One task = one branch = one P
 - `bridge`, `fuzz`, `bench`, `profile`, `go`, `enable/disable/refresh/clean/report/map`, and a real `setup` exist.
 - MCP registers 14 tools (`StandardToolNames` in `internal/mcp/tools.go`).
 - The branch named in the report (`feat/complete-all-milestones-m5-to-m7`) does not exist on the remote; only `main` does.
-- `Docs/V2_DISCOVERY.md`, `V2_OPEN_QUESTIONS.md`, `V2_TASKS_ADJUSTED.md` already exist. **Read them and reconcile; do not redo discovery.**
+- `docs/V2_DISCOVERY.md`, `V2_OPEN_QUESTIONS.md`, `V2_TASKS_ADJUSTED.md` already exist. **Read them and reconcile; do not redo discovery.**
 
 **Rules that stay (do not weaken).**
 - R-1 `approve`, `promote`, `lift`, routing, shadow toggle, kill-switch are never MCP tools. (`TestMCPDoesNotExposeHumanOnlyTools` exists in `internal/mcp/mcp_test.go`; keep it.)
@@ -52,10 +52,10 @@ Already good, keep as is: in-memory redaction with drop-on-uncertainty, sandbox 
 Ship as **v2.0.1**. Order: F1 → F2/F3 → F4 → F8 → F9 → F7/F10/F11.
 
 ### A1 — Resolve the module/owner mismatch (F1) — P0, M
-**Step 0 (DECIDED by owner, 2026-11-24):** the canonical GitHub account is `mohammedrefaat`. Record it as an ADR (`DECISIONS.md` + `Docs/decisions/`).
+**Step 0 (DECIDED by owner, 2026-11-24):** the canonical GitHub account is `mohammedrefaat`. Record it as an ADR (`DECISIONS.md` + `docs/decisions/`).
 **Steps:**
-1. `go.mod`: change the module path; rewrite all import paths in one mechanical pass (`grep -rl "mohammedrefaat/go-anything"` then sed; `gofmt -l` must stay empty). Include `schemas`, templates, skills, `packaging/`, `.goreleaser.yaml`, Homebrew/Scoop/npm names, all README translations, `Docs/`, `tools/`.
-2. Fix cosign `--certificate-identity-regexp` in README and `Docs/install.md` to the real workflow identity: `^https://github\.com/<owner>/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$`.
+1. `go.mod`: change the module path; rewrite all import paths in one mechanical pass (`grep -rl "mohammedrefaat/go-anything"` then sed; `gofmt -l` must stay empty). Include `schemas`, templates, skills, `packaging/`, `.goreleaser.yaml`, Homebrew/Scoop/npm names, all README translations, `docs/`, `tools/`.
+2. Fix cosign `--certificate-identity-regexp` in README and `docs/install.md` to the real workflow identity: `^https://github\.com/<owner>/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$`.
 3. Confirm the tap, bucket and npm scope really exist under the chosen owner; if not, remove those install paths from the README until they do (no install line may point at something that doesn't exist).
 **Tests:** add a test that fails if any file contains the non-canonical owner string (allow-list only the ADR).
 **Acceptance:**
@@ -103,7 +103,7 @@ List files for every adapter language present (extensions from the adapter's man
 - **v2.0.1 (this task):** add `staticcheck` to `FullProfileChecks()` now (the release-grade profile must not be weaker than the default). Before merging, read how evidence is stored: if it records the profile's check list or a profile version, bump the evidence schema in `schemas/v2` and make `mark_verified` reject evidence produced under the older definition (fail closed); if it does not record it, add that field first. Units already Verified under the old `full` must re-run `gate` before `promote`; say so in the release notes.
 - **v2.1.0:** `security` runs inside `gate` and appears in the scorecard as **advisory** (reported, does not block `full`). See S3.
 - **v2.2.0:** `security` (and `security_parity` when cases exist) become **required** in `full`, with a second evidence-schema bump in the same release.
-- Write this staging in an ADR, put one table in `Docs/USER_GUIDE.md` generated from `AllChecks()` / `FullProfileChecks()`, and fix the README "6-check" wording.
+- Write this staging in an ADR, put one table in `docs/USER_GUIDE.md` generated from `AllChecks()` / `FullProfileChecks()`, and fix the README "6-check" wording.
 
 ### A7 — Sandbox the sidecar build (F11) — P2, S
 Run the hot-path `go build`/`go vet` through `internal/sandbox` with network off, `GOFLAGS=-mod=readonly`, `GOTOOLCHAIN=local`, and `GOPROXY=off` (vendoring or a warm module cache is then required; document it). On tier-2 platforms keep the existing best-effort warning.
@@ -209,7 +209,7 @@ Scan `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/*`, `
 - Never writes secrets into the view; if a file cannot be parsed safely it is excluded and listed (fail closed, same rule as recording).
 - `go-anything doctor` checks the view is gitignored and that the mapping file is not inside it.
 - `go-anything template` can emit agent instructions that point the agent at the view, plus deny-read hints for the original path where the agent tool supports them (document per tool; do not claim enforcement).
-- Document the limits in `SECURITY.md` and `Docs/privacy.md`: regex redaction misses unknown secret shapes; an agent with direct disk access can still read the originals. **The real boundary is running the agent in a container or VM that mounts only the view.** Ship a documented recipe (e.g. a `docker run` example with the view mounted read-only) and keep it labelled as a recipe, not a guarantee.
+- Document the limits in `SECURITY.md` and `docs/privacy.md`: regex redaction misses unknown secret shapes; an agent with direct disk access can still read the originals. **The real boundary is running the agent in a container or VM that mounts only the view.** Ship a documented recipe (e.g. a `docker run` example with the view mounted read-only) and keep it labelled as a recipe, not a guarantee.
 Acceptance: planted-secret test proves none appear in the view; a port built against the view still passes `verify_diff` against recordings (secrets only differ where the original read them from config).
 
 ### S9 — Supply chain — P2, S

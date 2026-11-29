@@ -44,7 +44,7 @@ schemas/                JSON Schemas and validation
 skills/                 Agent skill definitions
 templates/              Agent instruction templates
 tools/genstatus/        Generates STATUS.md and MCP tool tables in docs/templates
-Docs/                   Architecture plan, task plan, ADRs
+docs/                   Architecture plan, task plan, ADRs
   decisions/            Architecture Decision Records
 .github/workflows/      CI (go test -race, govulncheck)
 ```
@@ -91,7 +91,7 @@ go test -race ./...
 ```
 
 ### 8. Decision Escalation
-When you encounter an unsettled architectural question, **stop and append a short ADR** with a recommended answer to `DECISIONS.md` and `Docs/decisions/` instead of guessing. Follow the format in existing ADRs (see `adr-001-sandbox-backend.md`).
+When you encounter an unsettled architectural question, **stop and append a short ADR** with a recommended answer to `DECISIONS.md` and `docs/decisions/` instead of guessing. Follow the format in existing ADRs (see `adr-001-sandbox-backend.md`).
 
 ### 9. Stay in Scope
 Change only the files named in a task's Scope section. Anything else needs an ADR.
@@ -208,8 +208,8 @@ Distinctions the comparator checks: missing vs `null`, integer vs float, ordered
 | [SECURITY.md](SECURITY.md) | Threat model and disclosure policy |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development prerequisites and code standards |
 | [DECISIONS.md](DECISIONS.md) | ADR index and resolved decisions |
-| [Docs/go-anything Architecture & Implementation Plan (v3) (1).md](<Docs/go-anything Architecture & Implementation Plan (v3) (1).md>) | Full architecture and design |
-| [Docs/go-anything AI Agent Task Plan (v3.1).md](<Docs/go-anything AI Agent Task Plan (v3.1).md>) | Ordered task backlog with dependencies and exit gates |
+| [docs/architecture.md](<docs/architecture.md>) | Full architecture and design |
+| [docs/go-anything AI Agent Task Plan (v3.1).md](<docs/go-anything AI Agent Task Plan (v3.1).md>) | Ordered task backlog with dependencies and exit gates |
 
 ---
 

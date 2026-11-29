@@ -1,7 +1,7 @@
 # V2 Open Questions & Unsettled Architectural Decisions
 
 **Date:** November 22, 2026  
-**Origin:** Task T0 Discovery Findings (`Docs/V2_DISCOVERY.md`)  
+**Origin:** Task T0 Discovery Findings (`docs/V2_DISCOVERY.md`)  
 **Context:** Escalation of unsettled architectural questions in accordance with **Execution Rule 6** ("When a task reaches an unsettled architectural question, stop and append a short ADR with a recommended answer to `DECISIONS.md` instead of guessing").
 
 ---

@@ -17,7 +17,7 @@
    - **Linux (Tier 1):** Native kernel namespaces (`CLONE_NEWNET`, `CLONE_NEWNS`, `CLONE_NEWPID`) with `bubblewrap` (`bwrap`) fallback where unprivileged user namespaces are restricted. Full kernel-enforced network and filesystem isolation.
    - **macOS & Windows (Tier 2):** Best-effort process runner using an environment allowlist, temporary directory isolation, timeout/process-group termination, and proxy variables directed to invalid sinks. Prints an explicit warning: `[WARN] Sandbox running in best-effort mode`.
    - Network isolation is on by default (`--allow-network` to opt in), with environment variable allowlists, ephemeral directories, and CPU/time/memory limits enforced on all platforms.
-   - See [ADR-001](Docs/decisions/adr-001-sandbox-backend.md) for the full decision record.
+   - See [ADR-001](docs/decisions/adr-001-sandbox-backend.md) for the full decision record.
 
 4. **Local-Only & Zero-Telemetry**
    All operations, state files, and evidence remain strictly local. No usage telemetry, metrics, or logs are transmitted across the network. `go-anything mcp` speaks `stdio` only — no network listener is opened.
@@ -32,7 +32,7 @@
    External adapters are executables running with the user's privileges. They are installed explicitly (never downloaded automatically), checked against a pinned SHA-256 checksum, and limited to the capabilities they declare (`read_repo`, `run_original`, `network`). The core refuses any action an adapter did not declare. `pkg/adapterkit` never exports `Redactor` or `ShadowPolicy` — these remain internal core concerns.
 
 8. **Atomic State & Local Leases**
-   Unit state files are written atomically (temp file → `fsync` → rename) under an OS file lock. Agent leases are time-bounded and stored in the gitignored `.go-anything/local/` directory; an expired lease returns the unit to Ready, ensuring a crashed agent never permanently blocks a migration. See [ADR-002](Docs/decisions/adr-002-cross-machine-claims.md).
+   Unit state files are written atomically (temp file → `fsync` → rename) under an OS file lock. Agent leases are time-bounded and stored in the gitignored `.go-anything/local/` directory; an expired lease returns the unit to Ready, ensuring a crashed agent never permanently blocks a migration. See [ADR-002](docs/decisions/adr-002-cross-machine-claims.md).
 
 ---
 

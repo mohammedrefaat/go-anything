@@ -45,7 +45,7 @@ The `commit-msg` hook encourages standard conventional prefixes:
 feat:      New capability, adapter, or feature
 fix:       Bug fix or parity correction
 docs:      Documentation or architecture plan update
-adr:       Architecture Decision Record (Docs/decisions/)
+adr:       Architecture Decision Record (docs/decisions/)
 test:      New test cases, traps, or fuzzers
 refactor:  Code restructuring without behavioral change
 chore:     Dependencies, toolchain, or maintenance

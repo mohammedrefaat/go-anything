@@ -157,7 +157,7 @@ When porting to Go, generate or watch for cases covering:
 
 ## When the plan is silent
 
-Stop. Write a short ADR to `DECISIONS.md` (and `Docs/decisions/`) with
+Stop. Write a short ADR to `DECISIONS.md` (and `docs/decisions/`) with
 the question, the options, and a recommended answer. Do not guess.
 
 ## Verification before claiming a task is done

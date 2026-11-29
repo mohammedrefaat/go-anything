@@ -970,4 +970,4 @@ When rewriting code into Go, watch out for these subtle language-level semantic 
 
 ---
 
-*For further architectural details, refer to the [Architecture & Implementation Plan](go-anything%20Architecture%20%26%20Implementation%20Plan%20%28v3%29%20%281%29.md) and [SECURITY.md](../SECURITY.md).*
+*For further architectural details, refer to the [Architecture & Implementation Plan](architecture.md) and [SECURITY.md](../SECURITY.md).*

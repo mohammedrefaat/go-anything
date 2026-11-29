@@ -57,7 +57,7 @@ func verifyDocLinks(t *testing.T, relPath string) {
 	}
 
 	repoRoot := filepath.Dir(docPath)
-	if filepath.Base(filepath.Dir(docPath)) == "Docs" {
+	if filepath.Base(filepath.Dir(docPath)) == "docs" {
 		repoRoot = filepath.Dir(filepath.Dir(docPath))
 	} else if filepath.Base(docPath) == "README.md" {
 		repoRoot = filepath.Dir(docPath)
@@ -128,9 +128,9 @@ func TestREADME_LinksAndAnchors(t *testing.T) {
 }
 
 func TestInstallDoc_LinksAndAnchors(t *testing.T) {
-	verifyDocLinks(t, filepath.Join("Docs", "install.md"))
+	verifyDocLinks(t, filepath.Join("docs", "install.md"))
 }
 
 func TestUserGuide_LinksAndAnchors(t *testing.T) {
-	verifyDocLinks(t, filepath.Join("Docs", "USER_GUIDE.md"))
+	verifyDocLinks(t, filepath.Join("docs", "USER_GUIDE.md"))
 }

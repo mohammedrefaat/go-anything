@@ -19,17 +19,17 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
 
 | ADR | Title | Status | Date | Decision Summary | Document |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **ADR-001** | Restricted Execution Sandbox Backend | **Resolved** | 2026-11-19 | Use native Linux namespaces with `bubblewrap` fallback; best-effort isolation with explicit warning and env stripping on macOS/Windows. No mandatory container daemon. | [adr-001-sandbox-backend.md](Docs/decisions/adr-001-sandbox-backend.md) |
-| **ADR-002** | Cross-Machine Unit Claims and Coordination | **Resolved** | 2026-11-19 | Pull-request and branch ownership is sufficient through v1.0; local leases in `.go-anything/local/` coordinate agents on a single machine; no shared claim service before v1.0. | [adr-002-cross-machine-claims.md](Docs/decisions/adr-002-cross-machine-claims.md) |
-| **ADR-005** | Hot-Path Sidecar Protocol & IPC Contract | **Resolved** | 2026-11-23 | Use out-of-process sidecar protocol over in-process FFI/CGO (avoids GIL deadlocks, signal collisions, fork hazards). Tier 1: length-prefixed stdio JSON-RPC 2.0; Tier 2: Unix socket/named pipe; Tier 3: gRPC. `bridge.yaml` manifest, precise JSON/Go type mapping, -32000..-32099 error codes, and strangler fallback via `GO_ANYTHING_BRIDGE=off`. | [adr-005-hotpath-sidecar-protocol.md](Docs/decisions/adr-005-hotpath-sidecar-protocol.md) |
-| **ADR-007** | Canonical Owner Identity and Module Path Resolution | **Resolved** | 2026-11-24 | Establish `mohammedrefaat` as canonical GitHub owner and module path (`github.com/mohammedrefaat/go-anything`), fix cosign regex, update all import paths and package manifests. | [adr-007-canonical-owner-identity.md](Docs/decisions/adr-007-canonical-owner-identity.md) |
-| **ADR-008** | Gate Profile Alignment and Staged Security Rollout | **Resolved** | 2026-11-25 | Staged rollout (Option C): v2.0.1 adds `staticcheck` to `full` + bumps evidence to `v2` (`profile_version: "2.0.1"`, fail-closed `mark_verified`); v2.1.0 adds `security` advisory; v2.2.0 makes `security` required. | [adr-008-gate-profile-staging.md](Docs/decisions/adr-008-gate-profile-staging.md) |
+| **ADR-001** | Restricted Execution Sandbox Backend | **Resolved** | 2026-11-19 | Use native Linux namespaces with `bubblewrap` fallback; best-effort isolation with explicit warning and env stripping on macOS/Windows. No mandatory container daemon. | [adr-001-sandbox-backend.md](docs/decisions/adr-001-sandbox-backend.md) |
+| **ADR-002** | Cross-Machine Unit Claims and Coordination | **Resolved** | 2026-11-19 | Pull-request and branch ownership is sufficient through v1.0; local leases in `.go-anything/local/` coordinate agents on a single machine; no shared claim service before v1.0. | [adr-002-cross-machine-claims.md](docs/decisions/adr-002-cross-machine-claims.md) |
+| **ADR-005** | Hot-Path Sidecar Protocol & IPC Contract | **Resolved** | 2026-11-23 | Use out-of-process sidecar protocol over in-process FFI/CGO (avoids GIL deadlocks, signal collisions, fork hazards). Tier 1: length-prefixed stdio JSON-RPC 2.0; Tier 2: Unix socket/named pipe; Tier 3: gRPC. `bridge.yaml` manifest, precise JSON/Go type mapping, -32000..-32099 error codes, and strangler fallback via `GO_ANYTHING_BRIDGE=off`. | [adr-005-hotpath-sidecar-protocol.md](docs/decisions/adr-005-hotpath-sidecar-protocol.md) |
+| **ADR-007** | Canonical Owner Identity and Module Path Resolution | **Resolved** | 2026-11-24 | Establish `mohammedrefaat` as canonical GitHub owner and module path (`github.com/mohammedrefaat/go-anything`), fix cosign regex, update all import paths and package manifests. | [adr-007-canonical-owner-identity.md](docs/decisions/adr-007-canonical-owner-identity.md) |
+| **ADR-008** | Gate Profile Alignment and Staged Security Rollout | **Resolved** | 2026-11-25 | Staged rollout (Option C): v2.0.1 adds `staticcheck` to `full` + bumps evidence to `v2` (`profile_version: "2.0.1"`, fail-closed `mark_verified`); v2.1.0 adds `security` advisory; v2.2.0 makes `security` required. | [adr-008-gate-profile-staging.md](docs/decisions/adr-008-gate-profile-staging.md) |
 
 ---
 
 ## Resolved ADR Summaries
 
-### [ADR-001: Restricted Execution Sandbox Backend](Docs/decisions/adr-001-sandbox-backend.md)
+### [ADR-001: Restricted Execution Sandbox Backend](docs/decisions/adr-001-sandbox-backend.md)
 * **Status:** Resolved
 * **Scope:** `internal/sandbox/` (Task T0.5)
 * **Summary:**
@@ -39,7 +39,7 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
     2. *macOS & Windows:* Best-effort process runner using an environment allowlist, temporary directory isolation, timeout/process-group termination, and an explicit console warning (`[WARN] Sandbox running in best-effort mode...`). Proxy environment variables are directed to invalid sinks when `--allow-network` is not set.
     3. *Container Daemons:* Docker/Podman are not required for standard workflows, avoiding heavyweight dependencies and startup latency.
 
-### [ADR-002: Cross-Machine Unit Claims and Coordination](Docs/decisions/adr-002-cross-machine-claims.md)
+### [ADR-002: Cross-Machine Unit Claims and Coordination](docs/decisions/adr-002-cross-machine-claims.md)
 * **Status:** Resolved
 * **Scope:** `internal/state/` (Task T0.3), MCP `claim_unit` (Task T3.2)
 * **Summary:**
@@ -49,7 +49,7 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
     2. *Cross-Machine:* Standard Git workflow (branches and Pull Requests) is sufficient through v1.0. Branch naming (`unit/<unit-id>`) and PR ownership prevent conflicting claims without needing an external distributed lock service.
     3. *No External Service:* No centralized coordination server (Redis/etcd/API) will be built or required prior to v1.0, preserving offline-first and zero-infrastructure operation.
 
-### [ADR-005: Hot-Path Sidecar Protocol & IPC Contract](Docs/decisions/adr-005-hotpath-sidecar-protocol.md)
+### [ADR-005: Hot-Path Sidecar Protocol & IPC Contract](docs/decisions/adr-005-hotpath-sidecar-protocol.md)
 * **Status:** Resolved
 * **Scope:** Task B1, Polyglot Strangulation (Python, Node.js/TypeScript, Ruby hosts calling ported Go units)
 * **Summary:**
@@ -66,7 +66,7 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
     6. *Resilience & Lifecycle:* Lazy process spawning / pre-warm, `hello` protocol handshake, `ping` health checks, exponential backoff crash recovery, and clean process tree termination.
     7. *Strangler Fallback:* Reversible kill-switch via `GO_ANYTHING_BRIDGE=off` or `GO_ANYTHING_UNIT_<id>=original` falling back to `_original_<name>` and tracking fallback counters for safe lift verification.
 
-### [ADR-007: Canonical Owner Identity and Module Path Resolution](Docs/decisions/adr-007-canonical-owner-identity.md)
+### [ADR-007: Canonical Owner Identity and Module Path Resolution](docs/decisions/adr-007-canonical-owner-identity.md)
 * **Status:** Resolved
 * **Scope:** Repository-wide, Task A1 (Finding F1)
 * **Summary:**
@@ -78,9 +78,9 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
     4. *Package Distributions:* Update `.goreleaser.yaml`, Homebrew tap, Scoop bucket, and npm package manifests.
     5. *Regression Test:* Enforce zero legacy occurrences via `cmd/go-anything/owner_test.go`.
 
-### [ADR-008: Gate Profile Alignment and Staged Security Rollout](Docs/decisions/adr-008-gate-profile-staging.md)
+### [ADR-008: Gate Profile Alignment and Staged Security Rollout](docs/decisions/adr-008-gate-profile-staging.md)
 * **Status:** Resolved
-* **Scope:** `internal/gate/`, `internal/state/`, `internal/mcp/`, `schemas/v2/`, `Docs/USER_GUIDE.md` (Task A6, Finding F7)
+* **Scope:** `internal/gate/`, `internal/state/`, `internal/mcp/`, `schemas/v2/`, `docs/USER_GUIDE.md` (Task A6, Finding F7)
 * **Summary:**
   - **Context:** `FullProfileChecks()` omitted `staticcheck` while `AllChecks()` included it, and evidence records lacked `profile_version` / `profile_checks` so `mark_verified` could not reject stale evidence.
   - **Decision (Option C — Staged Rollout):**

@@ -48,9 +48,9 @@ schemas/                JSON Schemas:
 skills/                 Agent workflow skill definitions
 templates/              Agent instruction template loader
 tools/genstatus/        Generates STATUS.md and MCP tool tables in docs/templates
-Docs/                   Architecture and task plans
+docs/                   Architecture and task plans
   ├── decisions/        ADR-001 (sandbox backend), ADR-002 (cross-machine claims)
-  ├── go-anything Architecture & Implementation Plan (v3) (1).md
+  ├── architecture.md
   └── go-anything AI Agent Task Plan (v3.1).md
 .github/                CI workflows (go test -race, govulncheck) and Dependabot
 ```
@@ -91,7 +91,7 @@ go test -race ./...
 ```
 
 ### Rule 6: Decision Escalation
-If a task hits an unsettled architectural question: **stop**, write a short ADR to `DECISIONS.md` and `Docs/decisions/` with a recommended answer, and do not guess.
+If a task hits an unsettled architectural question: **stop**, write a short ADR to `DECISIONS.md` and `docs/decisions/` with a recommended answer, and do not guess.
 
 ### Rule 7: Test Style
 - Table-driven tests with `github.com/stretchr/testify`.
@@ -196,7 +196,7 @@ If you encounter a question not settled by the architecture plan or task plan, *
 
 ## Task Plan & Dependencies
 
-The full task backlog is in [Docs/go-anything AI Agent Task Plan (v3.1).md](<Docs/go-anything AI Agent Task Plan (v3.1).md>).
+The full task backlog is in [docs/go-anything AI Agent Task Plan (v3.1).md](<docs/go-anything AI Agent Task Plan (v3.1).md>).
 
 ### How to Pick Work
 1. Find a task whose dependencies are all complete.
@@ -278,10 +278,10 @@ modern/                New Go implementation
 | [SECURITY.md](SECURITY.md) | Threat model, trust-the-repo warning, vulnerability disclosure |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev prerequisites, code standards, verification steps |
 | [DECISIONS.md](DECISIONS.md) | ADR index with resolved and open decisions |
-| [Architecture Plan (v3)](<Docs/go-anything Architecture & Implementation Plan (v3) (1).md>) | Full system design, security model, extensibility, roadmap |
-| [Task Plan (v3.1)](<Docs/go-anything AI Agent Task Plan (v3.1).md>) | Ordered task backlog, parallel lanes, exit gates |
-| [ADR-001](Docs/decisions/adr-001-sandbox-backend.md) | Sandbox backend decision (Linux namespaces + best-effort fallback) |
-| [ADR-002](Docs/decisions/adr-002-cross-machine-claims.md) | Cross-machine claims (PR ownership through v1.0) |
+| [Architecture Plan (v3)](<docs/architecture.md>) | Full system design, security model, extensibility, roadmap |
+| [Task Plan (v3.1)](<docs/go-anything AI Agent Task Plan (v3.1).md>) | Ordered task backlog, parallel lanes, exit gates |
+| [ADR-001](docs/decisions/adr-001-sandbox-backend.md) | Sandbox backend decision (Linux namespaces + best-effort fallback) |
+| [ADR-002](docs/decisions/adr-002-cross-machine-claims.md) | Cross-machine claims (PR ownership through v1.0) |
 
 ---
 

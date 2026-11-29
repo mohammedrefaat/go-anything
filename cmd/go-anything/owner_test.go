@@ -23,7 +23,7 @@ func TestCanonicalOwnerIdentity(t *testing.T) {
 	isAllowListed := func(relPath string) bool {
 		norm := strings.TrimPrefix(filepath.ToSlash(filepath.Clean(relPath)), "./")
 		return strings.EqualFold(norm, "DECISIONS.md") ||
-			strings.EqualFold(norm, "Docs/decisions/adr-007-canonical-owner-identity.md")
+			strings.EqualFold(norm, "docs/decisions/adr-007-canonical-owner-identity.md")
 	}
 
 	tests := []struct {
@@ -34,7 +34,7 @@ func TestCanonicalOwnerIdentity(t *testing.T) {
 			name: "Allow-list matches exact repository-relative paths only",
 			run: func(t *testing.T) {
 				assert.True(t, isAllowListed("DECISIONS.md"))
-				assert.True(t, isAllowListed("Docs/decisions/adr-007-canonical-owner-identity.md"))
+				assert.True(t, isAllowListed("docs/decisions/adr-007-canonical-owner-identity.md"))
 				assert.False(t, isAllowListed("sub/DECISIONS.md"))
 				assert.False(t, isAllowListed("other/adr-007-canonical-owner-identity.md"))
 			},
@@ -110,7 +110,7 @@ func TestCanonicalOwnerIdentity(t *testing.T) {
 			name: "Allow-list strictly permits only ADR-007 and DECISIONS.md",
 			run: func(t *testing.T) {
 				assert.True(t, isAllowListed("DECISIONS.md"))
-				assert.True(t, isAllowListed("Docs/decisions/adr-007-canonical-owner-identity.md"))
+				assert.True(t, isAllowListed("docs/decisions/adr-007-canonical-owner-identity.md"))
 				assert.False(t, isAllowListed("README.md"))
 				assert.False(t, isAllowListed("go.mod"))
 				assert.False(t, isAllowListed("cmd/go-anything/main.go"))

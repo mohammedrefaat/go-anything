@@ -132,7 +132,7 @@ People use the CLI and agents use the MCP server; both call the same core, so ru
 - `adapters/source/` with `golang` first, then `python`, `typescript` and others
 - `adapters/application/` with `cli`, `http`, `library`, `worker`
 - `schemas/` with versioned JSON Schemas (`v1alpha1` and frozen `v1`) for manifest, units, rules, cases, reports and evidence
-- `skills/`, `templates/`, `Docs/decisions/`, `Docs/case-studies/`
+- `skills/`, `templates/`, `docs/decisions/`, `docs/case-studies/`
 
 ## Extensibility: `pkg/adapterkit`
 

@@ -7,14 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.1] - 2026-11-26
 
-Patch release addressing Part A findings (F1–F4, F7–F11) from `Docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`: canonical owner/module identity, code-derived documentation, CI supply-chain & lint enforcement, expanded redactor coverage, multi-language `inspect_unit`, `staticcheck` in `full` gate profile with fail-closed v2 evidence, and sandboxed sidecar builds.
+Patch release addressing Part A findings (F1–F4, F7–F11) from `docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`: canonical owner/module identity, code-derived documentation, CI supply-chain & lint enforcement, expanded redactor coverage, multi-language `inspect_unit`, `staticcheck` in `full` gate profile with fail-closed v2 evidence, and sandboxed sidecar builds.
 
 ### Changed
 - **Canonical Module & Owner Identity (A1 / F1)**: Standardized module path and repository owner to `mohammedrefaat` (`github.com/mohammedrefaat/go-anything`) across `go.mod`, all imports, packaging, Cosign identity regexes, and docs; recorded ADR-007 and added `TestCanonicalOwnerIdentity` regression guard.
 - **Code-Derived Documentation (A2 / F2, F3)**: Extended `tools/genstatus` to generate the 14-tool MCP table and human-only controls into `STATUS.md`, `SECURITY.md`, `CLAUDE.md`, `AGENTS.md`, and `templates/mcp_tools.md`, with `--check` and `TestMCPToolNamesMatchDocs` drift guards; updated `CLAUDE.md`, `AGENTS.md`, `README.md`, and templates to reflect Go 1.27+, all 32 wired commands, and 14 MCP tools.
 - **Gate Profiles & Evidence Schema v2 (A6 / F7)**: Added `staticcheck` to `FullProfileChecks()`, introduced `schemas/v2/evidence.schema.json` with `profile_version` (`2.0.1`) and `profile_checks`, and enforced fail-closed validation in `mark_verified` (`internal/state/machine.go`). Recorded ADR-008. **Upgrade note:** Units already `Verified` under the older `full` profile must re-run `gate` before `promote`.
 - **Multi-Language `inspect_unit` (A5 / F9)**: Updated `inspect_unit` to discover source files using registered adapter manifests across Go, Python, TypeScript, and JavaScript, capped at 50 files without leaking file contents, wrapped by the MCP sanitizer.
-- **Sandboxed Sidecar Builds (A7 / F11)**: Routed hot-path `go build` and `go vet` invocations through `internal/sandbox` with network disabled, `GOFLAGS=-mod=readonly`, `GOTOOLCHAIN=local`, and `GOPROXY=off`, preserving tier-2 platform warnings and documenting offline build prerequisites in `Docs/hotpath.md`.
+- **Sandboxed Sidecar Builds (A7 / F11)**: Routed hot-path `go build` and `go vet` invocations through `internal/sandbox` with network disabled, `GOFLAGS=-mod=readonly`, `GOTOOLCHAIN=local`, and `GOPROXY=off`, preserving tier-2 platform warnings and documenting offline build prerequisites in `docs/hotpath.md`.
 
 ### Security
 - **CI Enforcement & Supply-Chain Hardening (A3 / F4, F10)**: Restored `.github/workflows/ci.yml` with `staticcheck ./...`, `govulncheck ./...`, `go mod verify`, and dogfood `gate`; pinned all third-party GitHub Actions across workflows by 40-char commit SHA; scoped `release.yml` `id-token: write` and `contents: write` permissions strictly to the signing/release job.
@@ -46,7 +46,7 @@ Major release introducing hot-path strangler sidecars, end-to-end porting pipeli
   - External Port #1 (Node.js REST API): Pinned commit `d651fa15cf1b4f2c0ce9e16d4ea244391e6005d5`, 100% case replay match, 1.38x p50 latency speedup, +41.7% throughput (`demo/real-world/node-rest-api`).
   - External Port #2 (Python Worker): Pinned commit `9f1d82acbf267bb894d01b63ef293b6e8281a1a7`, 100% case replay match, 5.69x p50 latency speedup, +472% throughput (`demo/real-world/python-worker`).
   - Dedicated JavaScript source adapter (`adapters/source/javascript`): Implements `adapterkit.LanguageAdapter` and passes full conformance suite (`conformance.RunSuite`).
-  - Comprehensive documentation suite: `Docs/how-it-works.md`, `Docs/faq.md`, `Docs/pitfalls.md`, `Docs/packaging.md`, `Docs/privacy.md`, `Docs/real-world.md`, `Docs/whole-apps.md`, and static documentation site (`Docs/index.html`).
+  - Comprehensive documentation suite: `docs/how-it-works.md`, `docs/faq.md`, `docs/pitfalls.md`, `docs/packaging.md`, `docs/privacy.md`, `docs/real-world.md`, `docs/whole-apps.md`, and static documentation site (`docs/index.html`).
   - Distribution channels: GoReleaser Homebrew tap, Scoop bucket, and npm wrapper package (`packaging/npm`).
 
 ### Security
@@ -68,14 +68,14 @@ commands analyze, diff, gate, shadow, cutover are now wired
 - **Standardized CLI Exit Codes (Task H1)**: Standard exit code semantics documented and enforced across all subcommands: `0` (success), `1` (check/diff failure), `2` (usage error), `3` (internal error).
 - **CI Stubs Guard (Task H2)**: Added automated test `TestAllRegisteredCommandsHaveHandlers` in `cmd/go-anything/stubs_guard_test.go` and status verification script `tools/genstatus/main.go` generating `STATUS.md`, integrated into GitHub Actions CI workflow (`.github/workflows/ci.yml`).
 - **Documentation Verification (Task H3 & H4)**:
-  - Added `Docs/install.md` with step-by-step installation guides for Linux, macOS, and Windows.
+  - Added `docs/install.md` with step-by-step installation guides for Linux, macOS, and Windows.
   - Added prebuilt binary verification via SHA-256 (`checksums.txt`) and keyless Sigstore Cosign verification (`checksums.txt.sigstore.json`).
   - Added programmatic link and anchor verification tests (`TestREADME_LinksAndAnchors`, `TestInstallDoc_LinksAndAnchors`) in `cmd/go-anything/readme_links_test.go`.
-- **User Guide Updates (Task H5)**: Expanded `Docs/USER_GUIDE.md` Section 4 with comprehensive documentation, flag specifications, example commands, exit codes, and Rule R-1 enforcement for all 5 wired commands.
+- **User Guide Updates (Task H5)**: Expanded `docs/USER_GUIDE.md` Section 4 with comprehensive documentation, flag specifications, example commands, exit codes, and Rule R-1 enforcement for all 5 wired commands.
 
 ### Changed
 - **CLI Dispatcher (`cmd/go-anything/main.go`)**: Replaced all stub messages ("will be wired in milestone M1-M4") with direct dispatching to concrete handler implementations in `internal/app/`.
-- **Discovery Documentation (`Docs/V2_DISCOVERY.md`)**: Updated CLI command status tables from `STUBBED` to `WIRED`.
+- **Discovery Documentation (`docs/V2_DISCOVERY.md`)**: Updated CLI command status tables from `STUBBED` to `WIRED`.
 - **README Milestone Roadmap (`README.md`)**: Updated Milestone M0–M7 table linking directly to proving CLI commands and automated tests, added "Known Limitations" section, and updated Quickstart with installation verification.
 - **Multilingual Readmes**: Appended canonical English versioning notice to all 10 localized README files (`README.<lang>.md`).
 

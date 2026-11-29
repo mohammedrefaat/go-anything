@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-Task T0 provides a rigorous, ground-truth discovery comparing Section 1 of the architecture & task execution plan (`Docs/go-anything Architecture & Implementation Plan (v3) (1).md` and `Docs/go-anything AI Agent Task Plan (v3.1).md`) against repository facts.
+Task T0 provides a rigorous, ground-truth discovery comparing Section 1 of the architecture & task execution plan (`docs/architecture.md` and `docs/go-anything AI Agent Task Plan (v3.1).md`) against repository facts.
 
 ### Key Findings
 1. **Compilation Status:** `go build ./...` passes cleanly across all 40 packages with zero compile errors.

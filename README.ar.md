@@ -3,10 +3,11 @@
   <img src="assets/go-anything.svg" alt="شخصية Gopher تقوم بتحويل الأكواد البرمجية متعددة اللغات إلى وحدات Go نظيفة وقابلة لإعادة الاستخدام" width="480" />
 
   <h1>go-anything</h1>
-  <p><strong>الانتقال من أي لغة برمجية إلى لغة Go الحديثة — وحدة برمجية موثقة ومحققة واحدة تلو الأخرى.</strong></p>
+  <p><strong>مجموعة أدوات للهجرة التدريجية إلى لغة Go بناءً على الأدلة السلوكية — وحدة برمجية محققة واحدة تلو الأخرى.</strong></p>
   <p>استبدل عمليات إعادة الكتابة الشاملة وعالية المخاطر بنمط الهجرة التدريجي (Strangler Fig)،<br />المعزز بأدلة سلوكية مسجلة، وبوابات جودة مؤتمتة، مع إشراف وتحكم بشري مباشر.</p>
 
   <p>
+    <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go" alt="Go 1.27+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
     <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-v2.0.1-34D399.svg" alt="الإصدار v2.0.1" /></a>
@@ -15,13 +16,13 @@
   <p>
     <a href="#التثبيت-والتحقق">التثبيت</a> ·
     <a href="#دليل-البدء-السريع-في-5-دقائق">البدء السريع</a> ·
-    <a href="Docs/USER_GUIDE.md">دليل المستخدم</a> ·
+    <a href="docs/USER_GUIDE.md">دليل المستخدم</a> ·
     <a href="STATUS.md">مصفوفة الأوامر (32/32)</a> ·
     <a href="#الجسور-الجانبية-للمسارات-الساخنة-والاختبار-التفاضلي">المسارات الساخنة وFuzz/Bench</a> ·
     <a href="#خارطة-طريق-المراحل-الرئيسية-m0m7-و-v20">خارطة الطريق</a> ·
     <a href="CHANGELOG.md">سجل التغييرات</a> ·
     <a href="SECURITY.md">الأمان</a> ·
-    <a href="Docs/go-anything%20Architecture%20%26%20Implementation%20Plan%20(v3)%20(1).md">المعمارية</a>
+    <a href="docs/architecture.md">المعمارية</a>
   </p>
 
   <p>
@@ -29,6 +30,9 @@
     <a href="README.md">English</a> ·
     <a href="README.ar.md">العربية</a>
   </p>
+
+  <br />
+  <img src="assets/demo-workflow.svg" alt="عرض توضيحي لمسار عمل go-anything: record و replay و verify" width="760" />
 
 </div>
 
@@ -98,7 +102,7 @@ flowchart LR
 
 ## التثبيت والتحقق
 
-يتم توزيع `go-anything` كملفات تنفيذية موقعة رقمياً ومستقلة تماماً بدون أي اعتماديات خارجية، وكذلك عبر مديري الحزم الشائعة وسلسلة أدوات Go. تتوفر تفاصيل مصفوفة المنصات والتحقق التشفيري عبر Sigstore Cosign في [Docs/install.md](Docs/install.md) و[Docs/packaging.md](Docs/packaging.md).
+يتم توزيع `go-anything` كملفات تنفيذية موقعة رقمياً ومستقلة تماماً بدون أي اعتماديات خارجية، وكذلك عبر مديري الحزم الشائعة وسلسلة أدوات Go. تتوفر تفاصيل مصفوفة المنصات والتحقق التشفيري عبر Sigstore Cosign في [docs/install.md](docs/install.md) و[docs/packaging.md](docs/packaging.md).
 
 ### مديرو الحزم (Package Managers)
 
@@ -229,7 +233,7 @@ go-anything doctor
 
 ### الخطوة 1: تثبيت `go-anything`
 
-قم بتثبيت الأداة عبر الملفات المترجمة مسبقاً، أو `go install`، أو من الكود المصدري (راجع [التثبيت والتحقق](#التثبيت-والتحقق) أو [Docs/install.md](Docs/install.md) للتفاصيل الكاملة والتحقق التشفيري):
+قم بتثبيت الأداة عبر الملفات المترجمة مسبقاً، أو `go install`، أو من الكود المصدري (راجع [التثبيت والتحقق](#التثبيت-والتحقق) أو [docs/install.md](docs/install.md) للتفاصيل الكاملة والتحقق التشفيري):
 
 ```bash
 # الخيار أ: سلسلة أدوات Go
@@ -402,7 +406,7 @@ go-anything lift unit-healthcheck
 
 ## الجسور الجانبية للمسارات الساخنة والاختبار التفاضلي
 
-بدءاً من الإصدار `v2.0`، يدعم `go-anything` **الجسور الجانبية للمسارات الساخنة (Hot-Path Strangler Sidecars)** جنباً إلى جنب مع ترحيل الوحدات الكاملة، مما يتيح لتطبيقات Python وTypeScript/Node تفويض الدوال الحساسة للمعالج أو زمن الاستجابة إلى جسر Go يعمل عبر stdio JSON-RPC مع التعافي التلقائي من الأعطال والتراجع الآمن ([ADR-005](Docs/decisions/adr-005-hotpath-sidecar-protocol.md)، [Docs/hotpath.md](Docs/hotpath.md)).
+بدءاً من الإصدار `v2.0`، يدعم `go-anything` **الجسور الجانبية للمسارات الساخنة (Hot-Path Strangler Sidecars)** جنباً إلى جنب مع ترحيل الوحدات الكاملة، مما يتيح لتطبيقات Python وTypeScript/Node تفويض الدوال الحساسة للمعالج أو زمن الاستجابة إلى جسر Go يعمل عبر stdio JSON-RPC مع التعافي التلقائي من الأعطال والتراجع الآمن ([ADR-005](docs/decisions/adr-005-hotpath-sidecar-protocol.md)، [docs/hotpath.md](docs/hotpath.md)).
 
 ```text
 profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → human approve / enable / lift
@@ -413,7 +417,7 @@ profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → hum
 - **الاستكشاف والاختبار التفاضلي:** `profile` (ترتيب الدوال الساخنة المرشحة)، `fuzz` (اختبار Fuzzing تفاضلي عبر الحالات المسجلة)، `bench` (مقارنة زمن الاستجابة واستهلاك الذاكرة)، `diff` (عرض الفروقات البنيوية للحالات).
 - **دورة حياة الجسر الجانبي:** `bridge` (توليد جسر Go وأغلفة Python/TS)، `go` (تدفق الترحيل الموجه للمسارات الساخنة حتى حد الموافقة البشرية)، `enable` / `disable` (تفعيل أو تعطيل توجيه الجسر)، `map` (عرض حالة ترحيل الدوال وتوجيهها)، `refresh` (إعادة تسجيل الحالات وإعادة المقارنة)، `clean` (إزالة ملفات الجسر المولدة)، `report` (تقرير بطاقة النتائج بصيغة Markdown/JSON).
 
-**نتائج قياس الأداء الواقعية** (قابلة لإعادة الإنتاج عبر `make demo-node` و`make demo-python`؛ راجع [Docs/real-world.md](Docs/real-world.md)):
+**نتائج قياس الأداء الواقعية** (قابلة لإعادة الإنتاج عبر `make demo-node` و`make demo-python`؛ راجع [docs/real-world.md](docs/real-world.md)):
 
 | التطبيق | عبء العمل | تطابق إعادة التشغيل | تسريع p50 | زيادة الإنتاجية |
 | :--- | :--- | :---: | :---: | :---: |
@@ -440,7 +444,7 @@ profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → hum
 | **v2.0.1: تحصين البوابة والأمان** | `v2.0.1` | [`gate`](cmd/go-anything/gate.go), [`mcp`](cmd/go-anything/mcp.go) | [`cmd/go-anything/owner_test.go`](cmd/go-anything/owner_test.go), [`cmd/go-anything/mcp_test.go`](cmd/go-anything/mcp_test.go), [`cmd/go-anything/stubs_guard_test.go`](cmd/go-anything/stubs_guard_test.go) | توحيد هوية المالك (ADR-007)، توليد التوثيق من الكود (`tools/genstatus`)، تضمين `staticcheck` في ملف `full` + أدلة v2 (ADR-008)، توسيع كاشف الأسرار، عزل بناء الجسور الجانبية، دعم متعدد اللغات في `inspect_unit`. | ✅ **تم الاجتياز:** اجتياز CI الكامل (`staticcheck`, `govulncheck`, `-race`, dogfood gate) وحراس التطابق. |
 
 > [!NOTE]
-> **خطة الإصلاح والأمان القادمة ([Docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](Docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)):**
+> **خطة الإصلاح والأمان القادمة ([docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)):**
 > - **`v2.0.1` (منجز — الجزء A):** توثيق مشتق من الكود، توحيد الهوية، توسيع كاشف الأسرار (`redactor.Detect`)، تضمين `staticcheck` في بوابة `full` مع أدلة v2، دعم متعدد اللغات في `inspect_unit`، عزل بناء الجسور الجانبية، وتحصين سلسلة التوريد في CI.
 > - **`v2.1.0` (مخطط — التدقيق الأمني الاستشاري):** محرك `internal/audit/` مع محلل `go/packages` المعتمد على الأنواع، وأول 8 قواعد أمان (`GA-SQLI`، `GA-CMDI`، `GA-WEAKRAND`، `GA-BODYLIMIT`، `GA-TLS`، `GA-SERVER`، `GA-SECRET`، `GA-WEAKHASH`)، وفحص `security` في البوابة (استشاري في `full` مع خيار `--security=enforce`)، وأمر `go-anything audit` (`console`/`json`/`sarif`)، وأداة MCP للقراءة فقط `audit_code`، وتحذيرات الأسرار في الكود القديم (`go-anything audit secrets`).
 > - **`v2.2.0` (مخطط — التكافؤ الأمني والإلزام):** التكافؤ الأمني التفاضلي (`security_parity` لتشغيل حالات سلبية للمصادقة والصلاحيات والتحقق والحدود واجتياز المسارات)، وترقية `security` إلى **إلزامي** في `full` مع تحديث مخطط الأدلة، وبناء نسخة محجوبة من الشجرة القديمة (`go-anything view build`)، وفحص `audit agent-config` الإرشادي، وتوليد SBOM وفحص `audit --deps`.
@@ -460,7 +464,7 @@ profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → hum
 5. **الحدود البشرية الصارمة للتحكم (قاعدة التنفيذ 4):**
    عمليات تعديل مسار حركة البيانات الحية في الإنتاج، واعتماد الوحدات البرمجية نهائياً، وإزالة كود المصدر الأصلي عبر `lift` هي عمليات حصرية للأوامر اليدوية البشرية عبر CLI (`approve`, `promote`, `lift`, `cutover`, `shadow` وعناصر التحكم بالتوجيه ومفتاح الإيقاف). هذه الأوامر محجوبة عمداً عن خادم وكلاء الذكاء الاصطناعي (MCP) ولا يمكن للوكلاء تزويرها أو استدعاؤها.
 6. **بناء الجسور الجانبية المعزول بدون شبكة:**
-   تنفذ أوامر `go build` و`go vet` للجسور الجانبية في المسارات الساخنة داخل `internal/sandbox` مع تعطيل الشبكة (`GOPROXY=off`، `GOTOOLCHAIN=local`، `GOFLAGS=-mod=readonly`). يجب على مساحات العمل التي تعتمد على حزم Go خارجية تضمينها محلياً عبر `go mod vendor` أو تجهيز ذاكرة التخزين المؤقت المحلية `GOMODCACHE` مسبقاً (راجع [Docs/hotpath.md](Docs/hotpath.md)).
+   تنفذ أوامر `go build` و`go vet` للجسور الجانبية في المسارات الساخنة داخل `internal/sandbox` مع تعطيل الشبكة (`GOPROXY=off`، `GOTOOLCHAIN=local`، `GOFLAGS=-mod=readonly`). يجب على مساحات العمل التي تعتمد على حزم Go خارجية تضمينها محلياً عبر `go mod vendor` أو تجهيز ذاكرة التخزين المؤقت المحلية `GOMODCACHE` مسبقاً (راجع [docs/hotpath.md](docs/hotpath.md)).
 
 ---
 
@@ -552,7 +556,7 @@ schemas/                مخططات JSON الموثقة:
   ├── v1/               المخططات المستقرة والمجمدة (manifest, units, rules إلخ)
   ├── v2/               مخططات مخرجات الأوامر والأدلة (evidence, fuzz, bench, profile إلخ)
   └── v1alpha1/         المخططات التجريبية السابقة (قابلة للترقية عبر migrate)
-Docs/                   المعمارية والأدلة ودراسات الحالة:
+docs/                   المعمارية والأدلة ودراسات الحالة:
   ├── decisions/        سجلات القرارات المعمارية (ADR-001, 002, 005, 007, 008)
   ├── case-studies/     دراسات حالة واقعية من بيئات الإنتاج (M3, M4, M5, M6, M7)
   ├── USER_GUIDE.md     دليل المستخدم الشامل ومراجع الأوامر
@@ -577,7 +581,7 @@ CONTRIBUTING.md         إعداد البيئة التطويرية، معايي�
 
 - **نموذج الحوكمة:** راجع [GOVERNANCE.md](GOVERNANCE.md) للاطلاع على أدوار المشرفين، التوافق، آلية RFC، واعتماد المحولات.
 - **سياسة الأمان:** راجع [SECURITY.md](SECURITY.md) لمعرفة نموذج التهديدات وآلية الإبلاغ المسؤول عن الثغرات.
-- **دليل المستخدم التفصيلي:** اقرأ [دليل المستخدم الكامل](Docs/USER_GUIDE.md) للحصول على دروس عملية مفصلة خطوة بخطوة.
+- **دليل المستخدم التفصيلي:** اقرأ [دليل المستخدم الكامل](docs/USER_GUIDE.md) للحصول على دروس عملية مفصلة خطوة بخطوة.
 - **المساهمة:** راجع [CONTRIBUTING.md](CONTRIBUTING.md) للبدء في المساهمة وإعداد البيئة المحلية.
 
 لتفعيل خطافات git التلقائية للتحقق قبل الحفظ:
