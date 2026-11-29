@@ -26,24 +26,24 @@
 | `approve` | **Fully Wired** | ✅ Yes | `human-only` (forbidden per Rule 4) | `v0.1.0` (M2) | Record human sign-off and advance state to Approved (--skip-shadow) |
 | `promote` | **Fully Wired** | ✅ Yes | `human-only` (forbidden per Rule 4) | `v0.1.0` (M2) | Switch front door routing to Go, test kill switch, and advance state to Cutover |
 | `diff` | **Fully Wired** | ✅ Yes | `verify_diff` | `v0.1.0` (M1 / H1) | Replay cases against Go implementation and show structural diffs |
-| `fuzz` | **Fully Wired** | ✅ Yes | `fuzz_bench` | `v2.0.0-alpha` (v2.0 / R1) | Execute differential fuzzing against recorded cases and target implementation |
-| `bench` | **Fully Wired** | ✅ Yes | `fuzz_bench` | `v2.0.0-alpha` (v2.0 / R2) | Execute comparative latency and memory allocation benchmarks |
-| `profile` | **Fully Wired** | ✅ Yes | `profile` | `v2.0.0-alpha` (v2.0 / R3) | Profile legacy execution and rank candidate hot functions for migration |
-| `bridge` | **Fully Wired** | ✅ Yes | `bridge` | `v2.0.0-beta` (v2.0 / B2) | Generate and manage hot-path strangler sidecar bridges |
-| `go` | **Fully Wired** | ✅ Yes | `hotpath` | `v2.0.0-beta` (v2.0 / B4) | Execute guided end-to-end hot-path porting pipeline |
-| `enable` | **Fully Wired** | ✅ Yes | none | `v2.0.0-beta` (v2.0 / B5) | Enable Go strangler bridge routing for a unit or function |
-| `disable` | **Fully Wired** | ✅ Yes | none | `v2.0.0-beta` (v2.0 / B5) | Disable Go strangler bridge routing for a unit or function |
-| `refresh` | **Fully Wired** | ✅ Yes | none | `v2.0.0-beta` (v2.0 / B5) | Re-record behavioral cases and evaluate updated diffs |
-| `clean` | **Fully Wired** | ✅ Yes | none | `v2.0.0-beta` (v2.0 / B5) | Remove generated bridge artifacts while preserving developer logic |
-| `report` | **Fully Wired** | ✅ Yes | `effects_report` | `v2.0.0-beta` (v2.0 / B5) | Generate comprehensive Markdown/JSON scorecard report for a unit |
-| `map` | **Fully Wired** | ✅ Yes | none | `v2.0.0-beta` (v2.0 / B5) | List functions in a unit and display porting and routing status |
+| `fuzz` | **Fully Wired** | ✅ Yes | `fuzz_bench` | `v1.1.0` (v1.1 / R1) | Execute differential fuzzing against recorded cases and target implementation |
+| `bench` | **Fully Wired** | ✅ Yes | `fuzz_bench` | `v1.1.0` (v1.1 / R2) | Execute comparative latency and memory allocation benchmarks |
+| `profile` | **Fully Wired** | ✅ Yes | `profile` | `v1.1.0` (v1.1 / R3) | Profile legacy execution and rank candidate hot functions for migration |
+| `bridge` | **Fully Wired** | ✅ Yes | `bridge` | `v1.1.0` (v1.1 / B2) | Generate and manage hot-path strangler sidecar bridges |
+| `go` | **Fully Wired** | ✅ Yes | `hotpath` | `v1.1.0` (v1.1 / B4) | Execute guided end-to-end hot-path porting pipeline |
+| `enable` | **Fully Wired** | ✅ Yes | none | `v1.1.0` (v1.1 / B5) | Enable Go strangler bridge routing for a unit or function |
+| `disable` | **Fully Wired** | ✅ Yes | none | `v1.1.0` (v1.1 / B5) | Disable Go strangler bridge routing for a unit or function |
+| `refresh` | **Fully Wired** | ✅ Yes | none | `v1.1.0` (v1.1 / B5) | Re-record behavioral cases and evaluate updated diffs |
+| `clean` | **Fully Wired** | ✅ Yes | none | `v1.1.0` (v1.1 / B5) | Remove generated bridge artifacts while preserving developer logic |
+| `report` | **Fully Wired** | ✅ Yes | `effects_report` | `v1.1.0` (v1.1 / B5) | Generate comprehensive Markdown/JSON scorecard report for a unit |
+| `map` | **Fully Wired** | ✅ Yes | none | `v1.1.0` (v1.1 / B5) | List functions in a unit and display porting and routing status |
 | `gate` | **Fully Wired** | ✅ Yes | `run_gate` | `v0.1.0` (M4 / H1) | Execute Quality Gate pipeline (linters, race detector, replay) |
 | `shadow` | **Fully Wired** | ✅ Yes | `human-only` (forbidden per Rule 4) | `v0.1.0` (M5 / H1) | Manage and run front door in shadow mode on real traffic |
 | `cutover` | **Fully Wired** | ✅ Yes | `human-only` (forbidden per Rule 4) | `v0.1.0` (M2 / H1) | Switch primary traffic to verified Go unit and manage kill switch (Rule R-1) |
 | `lift` | **Fully Wired** | ✅ Yes | `human-only` (forbidden per Rule 4) | `v0.1.0` (M2) | Remove fallback wrappers and finalize modernization (Rule 4 human-only) |
 | `migrate` | **Fully Wired** | ✅ Yes | none | `v0.1.0` (M7) | Upgrade .go-anything/ workspace from v1alpha1 to stable v1 schemas |
 | `template` | **Fully Wired** | ✅ Yes | none | `v0.1.0` (M0) | Render agent instruction files (CLAUDE.md, .cursorrules, AGENTS.md, GEMINI.md) |
-| `setup` | **Fully Wired** | ✅ Yes | none | `v2.0.0-beta` (v2.0 / M2) | Configure AI agent tools and MCP server registration for Claude Code, Codex, Cursor, Gemini, OpenCode |
+| `setup` | **Fully Wired** | ✅ Yes | none | `v1.1.0` (v1.1 / M2) | Configure AI agent tools and MCP server registration for Claude Code, Codex, Cursor, Gemini, OpenCode |
 | `mcp` | **Fully Wired** | ✅ Yes | Hosts all 14 MCP tools | `v0.1.0` (M4) | Run MCP server over stdio for AI agent orchestration |
 | `version` | **Fully Wired** | ✅ Yes | none | `v0.1.0` (M0) | Show go-anything version, profile, and jobs configuration |
 | `help` | **Fully Wired** | ✅ Yes | none | `v0.1.0` (M0) | Show go-anything usage and available commands |

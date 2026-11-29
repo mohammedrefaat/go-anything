@@ -10,7 +10,7 @@
     <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go" alt="Go 1.27+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
-    <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-v2.0.1-34D399.svg" alt="الإصدار v2.0.1" /></a>
+    <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/go-anything?color=34D399" alt="الإصدار" /></a>
   </p>
 
   <p>
@@ -19,7 +19,7 @@
     <a href="docs/USER_GUIDE.md">دليل المستخدم</a> ·
     <a href="STATUS.md">مصفوفة الأوامر (32/32)</a> ·
     <a href="#الجسور-الجانبية-للمسارات-الساخنة-والاختبار-التفاضلي">المسارات الساخنة وFuzz/Bench</a> ·
-    <a href="#خارطة-طريق-المراحل-الرئيسية-m0m7-و-v20">خارطة الطريق</a> ·
+    <a href="#خارطة-طريق-المراحل-الرئيسية-m0m7-و-v11">خارطة الطريق</a> ·
     <a href="CHANGELOG.md">سجل التغييرات</a> ·
     <a href="SECURITY.md">الأمان</a> ·
     <a href="docs/architecture.md">المعمارية</a>
@@ -46,7 +46,7 @@
 - [التثبيت والتحقق](#التثبيت-والتحقق)
 - [دليل البدء السريع في 5 دقائق](#دليل-البدء-السريع-في-5-دقائق)
 - [الجسور الجانبية للمسارات الساخنة والاختبار التفاضلي](#الجسور-الجانبية-للمسارات-الساخنة-والاختبار-التفاضلي)
-- [خارطة طريق المراحل الرئيسية (M0–M7 و v2.0)](#خارطة-طريق-المراحل-الرئيسية-m0m7-و-v20)
+- [خارطة طريق المراحل الرئيسية (M0–M7 و v1.1)](#خارطة-طريق-المراحل-الرئيسية-m0m7-و-v11)
 - [القيود المعروفة](#القيود-المعروفة)
 - [سير عمل وكلاء الذكاء الاصطناعي وMCP](#سير-عمل-وكلاء-الذكاء-الاصطناعي-وmcp)
 - [معمارية النظام ومبادئ التصميم](#معمارية-النظام-ومبادئ-التصميم)
@@ -138,7 +138,7 @@ npm install -g @mohammedrefaat/go-anything
 #### أنظمة Linux و macOS (عبر Bash / Zsh)
 
 ```bash
-VERSION="2.0.1"
+VERSION="1.1.0"
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m | sed 's/x86_64/amd64/' | sed 's/aarch64/arm64/')
 RELEASE_URL="https://github.com/mohammedrefaat/go-anything/releases/download/v${VERSION}"
@@ -171,7 +171,7 @@ sudo install -m 0755 go-anything /usr/local/bin/go-anything
 #### نظام Windows (عبر PowerShell)
 
 ```powershell
-$Version = "2.0.1"
+$Version = "1.1.0"
 $ReleaseUrl = "https://github.com/mohammedrefaat/go-anything/releases/download/v$Version"
 $Artifact = "go-anything_${Version}_windows_amd64.zip"
 
@@ -214,7 +214,7 @@ go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
 
 ```bash
 go-anything version
-# المخرجات المتوقعة: go-anything v2.0.1 (profile: full, jobs: 8)
+# المخرجات المتوقعة: go-anything v1.1.0 (profile: full, jobs: 8)
 
 go-anything doctor
 # المخرجات المتوقعة: [PASS] workspace clean, tools available, no stale leases
@@ -246,7 +246,7 @@ go install ./cmd/go-anything
 
 # التأكد من التثبيت
 go-anything version
-# المخرجات المتوقعة: go-anything v2.0.1 (profile: full, jobs: 8)
+# المخرجات المتوقعة: go-anything v1.1.0 (profile: full, jobs: 8)
 ```
 
 *(بدلاً من ذلك، يمكنك تشغيل الأوامر مباشرة عبر `go run ./cmd/go-anything <subcommand>`.)*
@@ -406,7 +406,7 @@ go-anything lift unit-healthcheck
 
 ## الجسور الجانبية للمسارات الساخنة والاختبار التفاضلي
 
-بدءاً من الإصدار `v2.0`، يدعم `go-anything` **الجسور الجانبية للمسارات الساخنة (Hot-Path Strangler Sidecars)** جنباً إلى جنب مع ترحيل الوحدات الكاملة، مما يتيح لتطبيقات Python وTypeScript/Node تفويض الدوال الحساسة للمعالج أو زمن الاستجابة إلى جسر Go يعمل عبر stdio JSON-RPC مع التعافي التلقائي من الأعطال والتراجع الآمن ([ADR-005](docs/decisions/adr-005-hotpath-sidecar-protocol.md)، [docs/hotpath.md](docs/hotpath.md)).
+بدءاً من الإصدار `v1.1`، يدعم `go-anything` **الجسور الجانبية للمسارات الساخنة (Hot-Path Strangler Sidecars)** جنباً إلى جنب مع ترحيل الوحدات الكاملة، مما يتيح لتطبيقات Python وTypeScript/Node تفويض الدوال الحساسة للمعالج أو زمن الاستجابة إلى جسر Go يعمل عبر stdio JSON-RPC مع التعافي التلقائي من الأعطال والتراجع الآمن ([ADR-005](docs/decisions/adr-005-hotpath-sidecar-protocol.md)، [docs/hotpath.md](docs/hotpath.md)).
 
 ```text
 profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → human approve / enable / lift
@@ -426,9 +426,9 @@ profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → hum
 
 ---
 
-## خارطة طريق المراحل الرئيسية (M0–M7 و v2.0)
+## خارطة طريق المراحل الرئيسية (M0–M7 و v1.1)
 
-تم تنفيذ واختبار كافة المراحل الرئيسية للمشروع (M0–M7) وإصدارات v2.0، وتم إثباتها بالاختبارات المؤتمتة:
+تم تنفيذ واختبار كافة المراحل الرئيسية للمشروع (M0–M7) وإصدارات v1.1، وتم إثباتها بالاختبارات المؤتمتة:
 
 | المرحلة | الإصدار | أوامر CLI المحققة | ملفات الاختبار المحققة | النطاق والمخرجات الرئيسية | حالة بوابة الإنجاز |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -440,14 +440,14 @@ profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → hum
 | **M5: الوضع الخفي والالتقاط** | `v0.1.0` | [`shadow`](cmd/go-anything/shadow.go) | [`cmd/go-anything/m5_acceptance_test.go`](cmd/go-anything/m5_acceptance_test.go) | نسخ البيانات الحية في الوقت الحقيقي، أحواض معالجة منضبطة، واقتصار تلقائي على طلبات GET/HEAD، واستيعاب العينات. | ✅ **تم الاجتياز:** سجل نظيف للوضع الخفي ودراسة حالة حية. |
 | **M6: محول Python** | `v0.2.0` | [`init --source=python`](cmd/go-anything/init.go) | [`cmd/go-anything/m6_acceptance_test.go`](cmd/go-anything/m6_acceptance_test.go) | محول لغة Python (تحليل استيرادات AST، اكتشاف pytest، قنوات Subprocess وHTTP وC-Shared، وأغلفة المكتبات الخارجية). | ✅ **تم الاجتياز:** ترحيل أداة CLI وخدمة FastAPI مع اجتياز اختبارات التوافق. |
 | **M7: محول TypeScript والتجميد** | `v1.0.0` | [`migrate`](cmd/go-anything/migrate.go), [`init --source=typescript`](cmd/go-anything/init.go) | [`cmd/go-anything/m7_acceptance_test.go`](cmd/go-anything/m7_acceptance_test.go), [`cmd/go-anything/migrate_test.go`](cmd/go-anything/migrate_test.go) | محول TypeScript/Node (ESM/CommonJS، Jest/Vitest)، تجميد مخططات `schemas/v1/`، أمر `go-anything migrate`، `GOVERNANCE.md`. | ✅ **تم الاجتياز:** ترحيل مشروع مفتوح المصدر متعدد الوحدات بالكامل مع صفر تراجع. |
-| **v2.0: المسارات الساخنة وJS** | `v2.0.0` | [`fuzz`](cmd/go-anything/fuzz.go), [`bench`](cmd/go-anything/bench.go), [`profile`](cmd/go-anything/profile.go), [`bridge`](cmd/go-anything/bridge.go), [`go`](cmd/go-anything/go.go), [`setup`](cmd/go-anything/setup.go) | [`cmd/go-anything/go_test.go`](cmd/go-anything/go_test.go), [`cmd/go-anything/companion_test.go`](cmd/go-anything/companion_test.go), [`cmd/go-anything/setup_test.go`](cmd/go-anything/setup_test.go) | جسور stdio JSON-RPC الجانبية (ADR-005)، أوامر `fuzz`/`bench`/`profile`، تسجيل `--from-tests`/`--effects`، 14 أداة MCP، أمر `setup` متعدد الأدوات، محول JS، ومخططات `schemas/v2/`. | ✅ **تم الاجتياز:** 32/32 أمر موصول بتغطية E2E + ترحيل مشاريع Node/Python واقعية. |
-| **v2.0.1: تحصين البوابة والأمان** | `v2.0.1` | [`gate`](cmd/go-anything/gate.go), [`mcp`](cmd/go-anything/mcp.go) | [`cmd/go-anything/owner_test.go`](cmd/go-anything/owner_test.go), [`cmd/go-anything/mcp_test.go`](cmd/go-anything/mcp_test.go), [`cmd/go-anything/stubs_guard_test.go`](cmd/go-anything/stubs_guard_test.go) | توحيد هوية المالك (ADR-007)، توليد التوثيق من الكود (`tools/genstatus`)، تضمين `staticcheck` في ملف `full` + أدلة v2 (ADR-008)، توسيع كاشف الأسرار، عزل بناء الجسور الجانبية، دعم متعدد اللغات في `inspect_unit`. | ✅ **تم الاجتياز:** اجتياز CI الكامل (`staticcheck`, `govulncheck`, `-race`, dogfood gate) وحراس التطابق. |
+| **v1.1: المسارات الساخنة وJS** | `v1.1.0` | [`fuzz`](cmd/go-anything/fuzz.go), [`bench`](cmd/go-anything/bench.go), [`profile`](cmd/go-anything/profile.go), [`bridge`](cmd/go-anything/bridge.go), [`go`](cmd/go-anything/go.go), [`setup`](cmd/go-anything/setup.go) | [`cmd/go-anything/go_test.go`](cmd/go-anything/go_test.go), [`cmd/go-anything/companion_test.go`](cmd/go-anything/companion_test.go), [`cmd/go-anything/setup_test.go`](cmd/go-anything/setup_test.go) | جسور stdio JSON-RPC الجانبية (ADR-005)، أوامر `fuzz`/`bench`/`profile`، تسجيل `--from-tests`/`--effects`، 14 أداة MCP، أمر `setup` متعدد الأدوات، محول JS، ومخططات `schemas/v2/`. | ✅ **تم الاجتياز:** 32/32 أمر موصول بتغطية E2E + ترحيل مشاريع Node/Python واقعية. |
+| **v1.1: تحصين البوابة والأمان** | `v1.1.0` | [`gate`](cmd/go-anything/gate.go), [`mcp`](cmd/go-anything/mcp.go) | [`cmd/go-anything/owner_test.go`](cmd/go-anything/owner_test.go), [`cmd/go-anything/mcp_test.go`](cmd/go-anything/mcp_test.go), [`cmd/go-anything/stubs_guard_test.go`](cmd/go-anything/stubs_guard_test.go) | توحيد هوية المالك (ADR-007)، توليد التوثيق من الكود (`tools/genstatus`)، تضمين `staticcheck` في ملف `full` + أدلة v2 (ADR-008)، توسيع كاشف الأسرار، عزل بناء الجسور الجانبية، دعم متعدد اللغات في `inspect_unit`. | ✅ **تم الاجتياز:** اجتياز CI الكامل (`staticcheck`, `govulncheck`, `-race`, dogfood gate) وحراس التطابق. |
 
 > [!NOTE]
 > **خطة الإصلاح والأمان القادمة ([docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)):**
-> - **`v2.0.1` (منجز — الجزء A):** توثيق مشتق من الكود، توحيد الهوية، توسيع كاشف الأسرار (`redactor.Detect`)، تضمين `staticcheck` في بوابة `full` مع أدلة v2، دعم متعدد اللغات في `inspect_unit`، عزل بناء الجسور الجانبية، وتحصين سلسلة التوريد في CI.
-> - **`v2.1.0` (مخطط — التدقيق الأمني الاستشاري):** محرك `internal/audit/` مع محلل `go/packages` المعتمد على الأنواع، وأول 8 قواعد أمان (`GA-SQLI`، `GA-CMDI`، `GA-WEAKRAND`، `GA-BODYLIMIT`، `GA-TLS`، `GA-SERVER`، `GA-SECRET`، `GA-WEAKHASH`)، وفحص `security` في البوابة (استشاري في `full` مع خيار `--security=enforce`)، وأمر `go-anything audit` (`console`/`json`/`sarif`)، وأداة MCP للقراءة فقط `audit_code`، وتحذيرات الأسرار في الكود القديم (`go-anything audit secrets`).
-> - **`v2.2.0` (مخطط — التكافؤ الأمني والإلزام):** التكافؤ الأمني التفاضلي (`security_parity` لتشغيل حالات سلبية للمصادقة والصلاحيات والتحقق والحدود واجتياز المسارات)، وترقية `security` إلى **إلزامي** في `full` مع تحديث مخطط الأدلة، وبناء نسخة محجوبة من الشجرة القديمة (`go-anything view build`)، وفحص `audit agent-config` الإرشادي، وتوليد SBOM وفحص `audit --deps`.
+> - **`v1.1.0` (الحالي — الجزء A والمسارات الساخنة):** جسور المسارات الساخنة، محول JS، توثيق مشتق من الكود، توحيد الهوية، توسيع كاشف الأسرار (`redactor.Detect`)، تضمين `staticcheck` في بوابة `full` مع أدلة v2، دعم متعدد اللغات في `inspect_unit`، عزل بناء الجسور الجانبية، وتحصين سلسلة التوريد في CI.
+> - **`v1.2.0` (مخطط — التدقيق الأمني الاستشاري):** محرك `internal/audit/` مع محلل `go/packages` المعتمد على الأنواع، وأول 8 قواعد أمان (`GA-SQLI`، `GA-CMDI`، `GA-WEAKRAND`، `GA-BODYLIMIT`، `GA-TLS`، `GA-SERVER`، `GA-SECRET`، `GA-WEAKHASH`)، وفحص `security` في البوابة (استشاري في `full` مع خيار `--security=enforce`)، وأمر `go-anything audit` (`console`/`json`/`sarif`)، وأداة MCP للقراءة فقط `audit_code`، وتحذيرات الأسرار في الكود القديم (`go-anything audit secrets`).
+> - **`v1.3.0` (مخطط — التكافؤ الأمني والإلزام):** التكافؤ الأمني التفاضلي (`security_parity` لتشغيل حالات سلبية للمصادقة والصلاحيات والتحقق والحدود واجتياز المسارات)، وترقية `security` إلى **إلزامي** في `full` مع تحديث مخطط الأدلة، وبناء نسخة محجوبة من الشجرة القديمة (`go-anything view build`)، وفحص `audit agent-config` الإرشادي، وتوليد SBOM وفحص `audit --deps`.
 
 ---
 
@@ -495,7 +495,7 @@ go-anything mcp
 7. `mark_verified` — ترقية الوحدة إلى حالة `Verified` (آمن عند الإخفاق: يُرفض ما لم تتوفر أدلة v2 صالحة لـ HEAD).
 8. `handoff` — إنشاء ملف `HANDOFF.md` يلخص التقدم والخطوات التالية للجلسة القادمة.
 
-#### أدوات التحليل والمرافقة (v2.0)
+#### أدوات التحليل والمرافقة (v1.1)
 - `analyze` — تحليل كود المشروع القديم واستخراج مخطط موجات الاعتماديات.
 - `profile` — قياس نقاط الثقل البرمجي وترتيب الدوال المرشحة للترحيل.
 - `bridge` — توليد قوالب جسور الربط الجانبية ومخططاتها وأغلفتها البرمجية.

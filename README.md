@@ -10,7 +10,7 @@
     <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go" alt="Go 1.27+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
-    <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/badge/release-v2.0.1-34D399.svg" alt="Release v2.0.1" /></a>
+    <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/go-anything?color=34D399" alt="Release" /></a>
   </p>
 
   <p>
@@ -19,7 +19,7 @@
     <a href="docs/USER_GUIDE.md">User Guide</a> ·
     <a href="STATUS.md">Command Matrix (32/32)</a> ·
     <a href="#hot-path-sidecars--differential-testing">Hot-Path &amp; Fuzz/Bench</a> ·
-    <a href="#milestone-roadmap-m0m7--v20">Roadmap</a> ·
+    <a href="#milestone-roadmap-m0m7--v11">Roadmap</a> ·
     <a href="CHANGELOG.md">Changelog</a> ·
     <a href="SECURITY.md">Security</a> ·
     <a href="docs/architecture.md">Architecture</a>
@@ -46,7 +46,7 @@
 - [Installation & Verification](#installation--verification)
 - [5-Minute Vertical-Slice Quickstart](#5-minute-vertical-slice-quickstart)
 - [Hot-Path Sidecars & Differential Testing](#hot-path-sidecars--differential-testing)
-- [Milestone Roadmap (M0–M7 & v2.0)](#milestone-roadmap-m0m7--v20)
+- [Milestone Roadmap (M0–M7 & v1.1)](#milestone-roadmap-m0m7--v11)
 - [Known Limitations](#known-limitations)
 - [Autonomous Agent & MCP Workflow](#autonomous-agent--mcp-workflow)
 - [Architecture & Design Principles](#architecture--design-principles)
@@ -138,7 +138,7 @@ Download prebuilt binaries for your platform from [GitHub Releases](https://gith
 #### Linux & macOS (Bash / Zsh)
 
 ```bash
-VERSION="2.0.1"
+VERSION="1.1.0"
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m | sed 's/x86_64/amd64/' | sed 's/aarch64/arm64/')
 RELEASE_URL="https://github.com/mohammedrefaat/go-anything/releases/download/v${VERSION}"
@@ -171,7 +171,7 @@ sudo install -m 0755 go-anything /usr/local/bin/go-anything
 #### Windows (PowerShell)
 
 ```powershell
-$Version = "2.0.1"
+$Version = "1.1.0"
 $ReleaseUrl = "https://github.com/mohammedrefaat/go-anything/releases/download/v$Version"
 $Artifact = "go-anything_${Version}_windows_amd64.zip"
 
@@ -214,7 +214,7 @@ Verify the CLI binary and check system readiness:
 
 ```bash
 go-anything version
-# Output: go-anything v2.0.1 (profile: full, jobs: 8)
+# Output: go-anything v1.1.0 (profile: full, jobs: 8)
 
 go-anything doctor
 # Output: [PASS] workspace clean, tools available, no stale leases
@@ -246,7 +246,7 @@ go install ./cmd/go-anything
 
 # Verify installation
 go-anything version
-# Output: go-anything v2.0.1 (profile: full, jobs: 8)
+# Output: go-anything v1.1.0 (profile: full, jobs: 8)
 ```
 
 *(Alternatively, run commands directly via `go run ./cmd/go-anything <subcommand>`.)*
@@ -406,7 +406,7 @@ go-anything lift unit-healthcheck
 
 ## Hot-Path Sidecars & Differential Testing
 
-Starting in `v2.0`, `go-anything` supports **hot-path strangler sidecars** alongside whole-unit migrations, allowing Python and TypeScript/Node applications to offload CPU- or latency-critical functions to a Go stdio JSON-RPC sidecar with automatic crash recovery and fallback ([ADR-005](docs/decisions/adr-005-hotpath-sidecar-protocol.md), [docs/hotpath.md](docs/hotpath.md)).
+Starting in `v1.1`, `go-anything` supports **hot-path strangler sidecars** alongside whole-unit migrations, allowing Python and TypeScript/Node applications to offload CPU- or latency-critical functions to a Go stdio JSON-RPC sidecar with automatic crash recovery and fallback ([ADR-005](docs/decisions/adr-005-hotpath-sidecar-protocol.md), [docs/hotpath.md](docs/hotpath.md)).
 
 ```text
 profile → bridge → go (hotpath) → fuzz / bench → gate → shadow → human approve / enable / lift
@@ -426,9 +426,9 @@ Key commands (all 32 CLI commands are wired with 100% E2E coverage in [STATUS.md
 
 ---
 
-## Milestone Roadmap (M0–M7 & v2.0)
+## Milestone Roadmap (M0–M7 & v1.1)
 
-All core milestones (M0–M7) and v2.0 releases have been implemented, proven by automated test suites, and verified:
+All core milestones (M0–M7) and v1.1 releases have been implemented, proven by automated test suites, and verified:
 
 | Milestone | Release | Proving CLI Command(s) | Proving Test File(s) | Scope & Deliverables | Exit Gate Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -440,14 +440,14 @@ All core milestones (M0–M7) and v2.0 releases have been implemented, proven by
 | **M5: Shadow & Capture** | `v0.1.0` | [`shadow`](cmd/go-anything/shadow.go) | [`cmd/go-anything/m5_acceptance_test.go`](cmd/go-anything/m5_acceptance_test.go) | Real-time traffic shadowing, bounded pool with overflow counters, idempotent-only GET/HEAD default, capture ingestion. | ✅ **Passed:** Clean shadow log on live traffic + dogfood case study. |
 | **M6: Python Adapter** | `v0.2.0` | [`init --source=python`](cmd/go-anything/init.go) | [`cmd/go-anything/m6_acceptance_test.go`](cmd/go-anything/m6_acceptance_test.go) | Python source adapter (AST import analysis, pytest discovery, Subprocess, HTTP, C-Shared transports, foreign library wrappers). | ✅ **Passed:** Python CLI and FastAPI HTTP service ported + conformance suite pass. |
 | **M7: TypeScript & Freeze** | `v1.0.0` | [`migrate`](cmd/go-anything/migrate.go), [`init --source=typescript`](cmd/go-anything/init.go) | [`cmd/go-anything/m7_acceptance_test.go`](cmd/go-anything/m7_acceptance_test.go), [`cmd/go-anything/migrate_test.go`](cmd/go-anything/migrate_test.go) | TypeScript/Node adapter (ESM/CommonJS, Jest/Vitest), `schemas/v1/` freeze, `go-anything migrate`, `GOVERNANCE.md`. | ✅ **Passed:** Multi-unit open-source project fully lifted with zero fallback traffic. |
-| **v2.0: Hot-Path & JS** | `v2.0.0` | [`fuzz`](cmd/go-anything/fuzz.go), [`bench`](cmd/go-anything/bench.go), [`profile`](cmd/go-anything/profile.go), [`bridge`](cmd/go-anything/bridge.go), [`go`](cmd/go-anything/go.go), [`setup`](cmd/go-anything/setup.go) | [`cmd/go-anything/go_test.go`](cmd/go-anything/go_test.go), [`cmd/go-anything/companion_test.go`](cmd/go-anything/companion_test.go), [`cmd/go-anything/setup_test.go`](cmd/go-anything/setup_test.go) | Stdio JSON-RPC sidecars (ADR-005), differential fuzz/bench/profile, `record --from-tests`/`--effects`, 14 MCP tools, multi-tool `setup`, JS adapter, `schemas/v2/`. | ✅ **Passed:** 32/32 commands wired with E2E coverage + real-world Node/Python ports. |
-| **v2.0.1: Gate & Security Hardening** | `v2.0.1` | [`gate`](cmd/go-anything/gate.go), [`mcp`](cmd/go-anything/mcp.go) | [`cmd/go-anything/owner_test.go`](cmd/go-anything/owner_test.go), [`cmd/go-anything/mcp_test.go`](cmd/go-anything/mcp_test.go), [`cmd/go-anything/stubs_guard_test.go`](cmd/go-anything/stubs_guard_test.go) | Canonical owner identity (ADR-007), code-derived docs (`tools/genstatus`), `staticcheck` in `full` gate + v2 evidence (ADR-008), expanded redactor, sandboxed sidecar builds, multi-language `inspect_unit`. | ✅ **Passed:** Full CI (`staticcheck`, `govulncheck`, `-race`, dogfood gate) & drift guards pass. |
+| **v1.1: Hot-Path & JS** | `v1.1.0` | [`fuzz`](cmd/go-anything/fuzz.go), [`bench`](cmd/go-anything/bench.go), [`profile`](cmd/go-anything/profile.go), [`bridge`](cmd/go-anything/bridge.go), [`go`](cmd/go-anything/go.go), [`setup`](cmd/go-anything/setup.go) | [`cmd/go-anything/go_test.go`](cmd/go-anything/go_test.go), [`cmd/go-anything/companion_test.go`](cmd/go-anything/companion_test.go), [`cmd/go-anything/setup_test.go`](cmd/go-anything/setup_test.go) | Stdio JSON-RPC sidecars (ADR-005), differential fuzz/bench/profile, `record --from-tests`/`--effects`, 14 MCP tools, multi-tool `setup`, JS adapter, `schemas/v2/`. | ✅ **Passed:** 32/32 commands wired with E2E coverage + real-world Node/Python ports. |
+| **v1.1: Gate & Security Hardening** | `v1.1.0` | [`gate`](cmd/go-anything/gate.go), [`mcp`](cmd/go-anything/mcp.go) | [`cmd/go-anything/owner_test.go`](cmd/go-anything/owner_test.go), [`cmd/go-anything/mcp_test.go`](cmd/go-anything/mcp_test.go), [`cmd/go-anything/stubs_guard_test.go`](cmd/go-anything/stubs_guard_test.go) | Canonical owner identity (ADR-007), code-derived docs (`tools/genstatus`), `staticcheck` in `full` gate + v2 evidence (ADR-008), expanded redactor, sandboxed sidecar builds, multi-language `inspect_unit`. | ✅ **Passed:** Full CI (`staticcheck`, `govulncheck`, `-race`, dogfood gate) & drift guards pass. |
 
 > [!NOTE]
 > **Upcoming Security & Fix Plan ([docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)):**
-> - **`v2.0.1` (Shipped — Part A):** Code-derived docs, canonical identity, expanded redactor (`redactor.Detect`), `staticcheck` in `full` gate with v2 evidence, multi-language `inspect_unit`, sandboxed sidecar builds, and CI supply-chain hardening.
-> - **`v2.1.0` (Planned — Security Advisory & Audit):** Shared `internal/audit/` engine with type-checked `go/packages` driver, first 8 Go security rules (`GA-SQLI`, `GA-CMDI`, `GA-WEAKRAND`, `GA-BODYLIMIT`, `GA-TLS`, `GA-SERVER`, `GA-SECRET`, `GA-WEAKHASH`), `security` gate check (advisory in `full`, opt-in `--security=enforce`), `go-anything audit` CLI (`console`/`json`/`sarif`), read-only MCP `audit_code`, and legacy-tree secret warnings (`go-anything audit secrets`).
-> - **`v2.2.0` (Planned — Security Parity & Enforcement):** Differential security parity (`security_parity` negative-case replay for authn/authz/validation/limits/method/traversal), `security` promoted to **required** in `full` with an evidence schema bump, redacted legacy tree view (`go-anything view build`), heuristic `audit agent-config` lint, and release SBOM/`audit --deps`.
+> - **`v1.1.0` (Current — Part A + Hot-Path):** Hot-path strangler sidecars, JS adapter, code-derived docs, canonical identity, expanded redactor (`redactor.Detect`), `staticcheck` in `full` gate with v2 evidence, multi-language `inspect_unit`, sandboxed sidecar builds, and CI supply-chain hardening.
+> - **`v1.2.0` (Planned — Security Advisory & Audit):** Shared `internal/audit/` engine with type-checked `go/packages` driver, first 8 Go security rules (`GA-SQLI`, `GA-CMDI`, `GA-WEAKRAND`, `GA-BODYLIMIT`, `GA-TLS`, `GA-SERVER`, `GA-SECRET`, `GA-WEAKHASH`), `security` gate check (advisory in `full`, opt-in `--security=enforce`), `go-anything audit` CLI (`console`/`json`/`sarif`), read-only MCP `audit_code`, and legacy-tree secret warnings (`go-anything audit secrets`).
+> - **`v1.3.0` (Planned — Security Parity & Enforcement):** Differential security parity (`security_parity` negative-case replay for authn/authz/validation/limits/method/traversal), `security` promoted to **required** in `full` with an evidence schema bump, redacted legacy tree view (`go-anything view build`), heuristic `audit agent-config` lint, and release SBOM/`audit --deps`.
 
 ---
 
@@ -495,7 +495,7 @@ The MCP server enforces the 10-state unit lifecycle server-side. Agents cannot f
 7. `mark_verified` — Advance unit to Verified (fail-closed: rejected unless valid v2 evidence exists for HEAD).
 8. `handoff` — Write `HANDOFF.md` with progress and next steps for subsequent sessions.
 
-#### Companion & Hot-Path Tools (v2.0)
+#### Companion & Hot-Path Tools (v1.1)
 - `analyze` — Analyze legacy codebase and output dependency wave plan.
 - `profile` — Profile legacy execution hotspots and rank candidate functions for migration.
 - `bridge` — Scaffold strangler sidecar bridge, manifest, and client wrappers.

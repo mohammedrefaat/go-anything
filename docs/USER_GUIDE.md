@@ -134,7 +134,7 @@ go install ./cmd/go-anything
 
 # Verify the CLI installation
 go-anything version
-# Output: go-anything v2.0.1 (profile: full, jobs: 8)
+# Output: go-anything v1.1.0 (profile: full, jobs: 8)
 ```
 
 Alternatively, build a standalone binary locally:
@@ -211,14 +211,14 @@ Units within the same wave can be ported simultaneously in parallel lanes.
 
 `go-anything` supports two verification profiles:
 - **`replay` Profile:** Requires 100% pass rate on all recorded and fuzzed behavioral fixtures (`replay`).
-- **`full` Profile (Default, v2.0.1):** Enforces behavioral replay **plus** the complete quality gate, recorded under evidence schema `v2` (`profile_version: "2.0.1"`). Units already `Verified` under an older `full` profile definition must re-run `go-anything gate` before `promote`.
+- **`full` Profile (Default, v1.1.0):** Enforces behavioral replay **plus** the complete quality gate, recorded under evidence schema `v2` (`profile_version: "2.0.1"`). Units already `Verified` under an older `full` profile definition must re-run `go-anything gate` before `promote`.
 
 | Check | `AllChecks()` (Default Gate) | `replay` Profile | `full` Profile (`FullProfileChecks()`) |
 | :--- | :---: | :---: | :---: |
 | `build` (`go build`) | Yes | — | Required |
 | `format` (`gofmt -l`) | Yes | — | Required |
 | `vet` (`go vet`) | Yes | — | Required |
-| `staticcheck` | Yes | — | Required (added v2.0.1) |
+| `staticcheck` | Yes | — | Required (added v1.1.0) |
 | `golangci-lint` | Yes | — | — |
 | `race` (`go test -race`) | Yes | — | Required |
 | `govulncheck` | Yes | — | Required |
@@ -227,7 +227,7 @@ Units within the same wave can be ported simultaneously in parallel lanes.
 | `api_compat` | — | — | Required |
 
 > [!NOTE]
-> Staged security rollout (ADR-008): `security` will be added as **advisory** in v2.1.0 and promoted to **required** in `full` in v2.2.0 (with an accompanying evidence schema bump).
+> Staged security rollout (ADR-008): `security` will be added as **advisory** in v1.2.0 and promoted to **required** in `full` in v1.3.0 (with an accompanying evidence schema bump).
 
 ### The Human-Only Control Boundary
 

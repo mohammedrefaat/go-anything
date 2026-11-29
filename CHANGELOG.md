@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-29
+
+Re-baselined product release superseding the withdrawn `v2.0.0` and `v2.0.1` tags.
+
+### Changed
+- **Release Versioning Re-baseline (ADR-009)**: The `v2.0.0` and `v2.0.1` tags were withdrawn because the Go module path (`github.com/mohammedrefaat/go-anything`) has no `/v2` suffix, which prevented `go install ...@latest` from resolving `v2+` tags. Product versioning is re-baselined to `v1.x` starting at `v1.1.0` (never reusing `v1.0.0`). Code and feature contents of `v1.1.0` are identical to what was previously labeled `v2.0.1`.
+- **Decoupled Contract Versioning**: Evidence `profile_version` (`"2.0.1"`) and `schema_version: "v2"` (`schemas/v2/`) remain unchanged and are independently versioned from the product release version (ADR-008).
+
 ## [2.0.1] - 2026-11-26
 
 Patch release addressing Part A findings (F1–F4, F7–F11) from `docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`: canonical owner/module identity, code-derived documentation, CI supply-chain & lint enforcement, expanded redactor coverage, multi-language `inspect_unit`, `staticcheck` in `full` gate profile with fail-closed v2 evidence, and sandboxed sidecar builds.
