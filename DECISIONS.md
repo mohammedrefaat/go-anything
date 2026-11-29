@@ -23,7 +23,8 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
 | **ADR-002** | Cross-Machine Unit Claims and Coordination | **Resolved** | 2026-11-19 | Pull-request and branch ownership is sufficient through v1.0; local leases in `.go-anything/local/` coordinate agents on a single machine; no shared claim service before v1.0. | [adr-002-cross-machine-claims.md](docs/decisions/adr-002-cross-machine-claims.md) |
 | **ADR-005** | Hot-Path Sidecar Protocol & IPC Contract | **Resolved** | 2026-11-23 | Use out-of-process sidecar protocol over in-process FFI/CGO (avoids GIL deadlocks, signal collisions, fork hazards). Tier 1: length-prefixed stdio JSON-RPC 2.0; Tier 2: Unix socket/named pipe; Tier 3: gRPC. `bridge.yaml` manifest, precise JSON/Go type mapping, -32000..-32099 error codes, and strangler fallback via `GO_ANYTHING_BRIDGE=off`. | [adr-005-hotpath-sidecar-protocol.md](docs/decisions/adr-005-hotpath-sidecar-protocol.md) |
 | **ADR-007** | Canonical Owner Identity and Module Path Resolution | **Resolved** | 2026-11-24 | Establish `mohammedrefaat` as canonical GitHub owner and module path (`github.com/mohammedrefaat/go-anything`), fix cosign regex, update all import paths and package manifests. | [adr-007-canonical-owner-identity.md](docs/decisions/adr-007-canonical-owner-identity.md) |
-| **ADR-008** | Gate Profile Alignment and Staged Security Rollout | **Resolved** | 2026-11-25 | Staged rollout (Option C): v2.0.1 adds `staticcheck` to `full` + bumps evidence to `v2` (`profile_version: "2.0.1"`, fail-closed `mark_verified`); v2.1.0 adds `security` advisory; v2.2.0 makes `security` required. | [adr-008-gate-profile-staging.md](docs/decisions/adr-008-gate-profile-staging.md) |
+| **ADR-008** | Gate Profile Alignment and Staged Security Rollout | **Resolved** | 2026-11-25 | Staged rollout (Option C): v1.1.0 adds `staticcheck` to `full` + bumps evidence to `v2` (`profile_version: "2.0.1"`, fail-closed `mark_verified`); v1.2.0 adds `security` advisory; v1.3.0 makes `security` required. | [adr-008-gate-profile-staging.md](docs/decisions/adr-008-gate-profile-staging.md) |
+| **ADR-009** | Release Versioning Re-baseline from v2.x to v1.x | **Resolved** | 2026-11-29 | Keep module path `github.com/mohammedrefaat/go-anything` (no `/v2`); renumber product releases (`v2.0.0`/`v2.0.1` -> `v1.1.0`, `v2.1.0` -> `v1.2.0`, `v2.2.0` -> `v1.3.0`), never reuse `v1.0.0`; keep `profile_version` and `schemas/v2` decoupled. | [adr-009-release-versioning-rebaseline.md](docs/decisions/adr-009-release-versioning-rebaseline.md) |
 
 ---
 
@@ -84,6 +85,13 @@ Prior to Milestone 0, key foundational design decisions were settled in the Arch
 * **Summary:**
   - **Context:** `FullProfileChecks()` omitted `staticcheck` while `AllChecks()` included it, and evidence records lacked `profile_version` / `profile_checks` so `mark_verified` could not reject stale evidence.
   - **Decision (Option C — Staged Rollout):**
-    1. *v2.0.1:* Add `staticcheck` to `FullProfileChecks()` and `internal/state/machine.go`; bump evidence schema to `schemas/v2/evidence.schema.json` (`schema_version: "v2"`, `profile_version: "2.0.1"`, `profile_checks`); enforce fail-closed rejection in `mark_verified` for stale evidence. Units already `Verified` under the older `full` definition must re-run `gate` before `promote`.
-    2. *v2.1.0:* Run `security` in `gate` and scorecards as **advisory** (reported, non-blocking).
-    3. *v2.2.0:* Promote `security` (and `security_parity` when cases exist) to **required** in `full` with a second evidence-schema bump.
+    1. *v1.1.0:* Add `staticcheck` to `FullProfileChecks()` and `internal/state/machine.go`; bump evidence schema to `schemas/v2/evidence.schema.json` (`schema_version: "v2"`, `profile_version: "2.0.1"`, `profile_checks`); enforce fail-closed rejection in `mark_verified` for stale evidence. Units already `Verified` under the older `full` definition must re-run `gate` before `promote`.
+    2. *v1.2.0:* Run `security` in `gate` and scorecards as **advisory** (reported, non-blocking).
+    3. *v1.3.0:* Promote `security` (and `security_parity` when cases exist) to **required** in `full` with a second evidence-schema bump.
+
+### [ADR-009: Release Versioning Re-baseline from v2.x to v1.x](docs/decisions/adr-009-release-versioning-rebaseline.md)
+* **Status:** Resolved
+* **Scope:** Repository-wide release tags, packaging, docs, and `tools/genstatus`
+* **Summary:**
+  - **Context:** Go requires a `/v2` module path suffix for `v2+` tags, so `go install ...@latest` could not resolve `v2.0.0`/`v2.0.1` on `github.com/mohammedrefaat/go-anything`.
+  - **Decision:** Keep the module path without `/v2` and renumber product releases to `v1.x` (`v2.0.0`/`v2.0.1` → `v1.1.0`, `v2.1.0` → `v1.2.0`, `v2.2.0` → `v1.3.0`), never reusing `v1.0.0`. Evidence `profile_version` (`"2.0.1"`) and `schemas/v2/` remain independently versioned.
