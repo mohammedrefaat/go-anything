@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strings"
 )
 
@@ -14,6 +15,14 @@ var (
 	// Version is populated during build or defaults to dev.
 	Version = "dev"
 )
+
+func init() {
+	if Version == "dev" {
+		if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+			Version = info.Main.Version
+		}
+	}
+}
 
 // GlobalFlags holds global CLI configurations.
 type GlobalFlags struct {
