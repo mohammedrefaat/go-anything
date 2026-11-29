@@ -7,30 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.0] - 2026-11-29
 
-Re-baselined product release superseding the withdrawn `v2.0.0` and `v2.0.1` tags.
+Minor release introducing hot-path strangler sidecars, end-to-end porting pipeline, differential fuzzing & benchmarking, expanded MCP agent surface, multi-tool configuration, real-world external ports, the JavaScript source adapter, and Part A hardening from `docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`.
 
 ### Changed
-- **Release Versioning Re-baseline (ADR-009)**: The `v2.0.0` and `v2.0.1` tags were withdrawn because the Go module path (`github.com/mohammedrefaat/go-anything`) has no `/v2` suffix, which prevented `go install ...@latest` from resolving `v2+` tags. Product versioning is re-baselined to `v1.x` starting at `v1.1.0` (never reusing `v1.0.0`). Code and feature contents of `v1.1.0` are identical to what was previously labeled `v2.0.1`.
-- **Decoupled Contract Versioning**: Evidence `profile_version` (`"2.0.1"`) and `schema_version: "v2"` (`schemas/v2/`) remain unchanged and are independently versioned from the product release version (ADR-008).
-
-## [2.0.1] - 2026-11-26
-
-Patch release addressing Part A findings (F1–F4, F7–F11) from `docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`: canonical owner/module identity, code-derived documentation, CI supply-chain & lint enforcement, expanded redactor coverage, multi-language `inspect_unit`, `staticcheck` in `full` gate profile with fail-closed v2 evidence, and sandboxed sidecar builds.
-
-### Changed
+- **Release Versioning (ADR-009)**: Kept module path `github.com/mohammedrefaat/go-anything` on the `v1.x` release series (`v1.1.0`), with evidence `profile_version` (`"2.0.1"`) and `schema_version: "v2"` (`schemas/v2/`) decoupled from the product release version (ADR-008).
 - **Canonical Module & Owner Identity (A1 / F1)**: Standardized module path and repository owner to `mohammedrefaat` (`github.com/mohammedrefaat/go-anything`) across `go.mod`, all imports, packaging, Cosign identity regexes, and docs; recorded ADR-007 and added `TestCanonicalOwnerIdentity` regression guard.
 - **Code-Derived Documentation (A2 / F2, F3)**: Extended `tools/genstatus` to generate the 14-tool MCP table and human-only controls into `STATUS.md`, `SECURITY.md`, `CLAUDE.md`, `AGENTS.md`, and `templates/mcp_tools.md`, with `--check` and `TestMCPToolNamesMatchDocs` drift guards; updated `CLAUDE.md`, `AGENTS.md`, `README.md`, and templates to reflect Go 1.27+, all 32 wired commands, and 14 MCP tools.
 - **Gate Profiles & Evidence Schema v2 (A6 / F7)**: Added `staticcheck` to `FullProfileChecks()`, introduced `schemas/v2/evidence.schema.json` with `profile_version` (`2.0.1`) and `profile_checks`, and enforced fail-closed validation in `mark_verified` (`internal/state/machine.go`). Recorded ADR-008. **Upgrade note:** Units already `Verified` under the older `full` profile must re-run `gate` before `promote`.
 - **Multi-Language `inspect_unit` (A5 / F9)**: Updated `inspect_unit` to discover source files using registered adapter manifests across Go, Python, TypeScript, and JavaScript, capped at 50 files without leaking file contents, wrapped by the MCP sanitizer.
 - **Sandboxed Sidecar Builds (A7 / F11)**: Routed hot-path `go build` and `go vet` invocations through `internal/sandbox` with network disabled, `GOFLAGS=-mod=readonly`, `GOTOOLCHAIN=local`, and `GOPROXY=off`, preserving tier-2 platform warnings and documenting offline build prerequisites in `docs/hotpath.md`.
-
-### Security
-- **CI Enforcement & Supply-Chain Hardening (A3 / F4, F10)**: Restored `.github/workflows/ci.yml` with `staticcheck ./...`, `govulncheck ./...`, `go mod verify`, and dogfood `gate`; pinned all third-party GitHub Actions across workflows by 40-char commit SHA; scoped `release.yml` `id-token: write` and `contents: write` permissions strictly to the signing/release job.
-- **Expanded Redactor Coverage (A4 / F8)**: Added detectors for Google API keys (`AIza...`), windowed AWS secret access keys, URL credentials, generic secret assignments, SendGrid, npm, and Twilio tokens; tightened `sk-...` matching; exposed pure `redactor.Detect(string) []Finding` for reuse.
-
-## [2.0.0] - 2026-11-24
-
-Major release introducing hot-path strangler sidecars, end-to-end porting pipeline, differential fuzzing & benchmarking, expanded MCP agent surface, multi-tool configuration, real-world external ports, and the JavaScript source adapter.
 
 ### Added
 - **Phase 1: Differential Testing & Effects (R1–R5)**:
@@ -58,6 +43,8 @@ Major release introducing hot-path strangler sidecars, end-to-end porting pipeli
   - Distribution channels: GoReleaser Homebrew tap, Scoop bucket, and npm wrapper package (`packaging/npm`).
 
 ### Security
+- **CI Enforcement & Supply-Chain Hardening (A3 / F4, F10)**: Restored `.github/workflows/ci.yml` with `staticcheck ./...`, `govulncheck ./...`, `go mod verify`, and dogfood `gate`; pinned all third-party GitHub Actions across workflows by 40-char commit SHA; scoped `release.yml` `id-token: write` and `contents: write` permissions strictly to the signing/release job.
+- **Expanded Redactor Coverage (A4 / F8)**: Added detectors for Google API keys (`AIza...`), windowed AWS secret access keys, URL credentials, generic secret assignments, SendGrid, npm, and Twilio tokens; tightened `sk-...` matching; exposed pure `redactor.Detect(string) []Finding` for reuse.
 - **Rule R-1 Enforced**: Human-only controls (`approve`, `promote`, `lift`, routing cutovers) are strictly CLI-only.
 - **Fail-Closed Core Redaction**: Core-owned in-memory redaction before any disk write.
 - **Frozen Contract**: `schemas/v1/` contract remains completely frozen; all new contracts reside in `schemas/v2/`.

@@ -22,16 +22,7 @@ func TestNoV2ProductVersions(t *testing.T) {
 	v2VersionRe := regexp.MustCompile(`\bv?2\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\b`)
 
 	isAllowListedFile := func(relPath string) bool {
-		norm := strings.TrimPrefix(filepath.ToSlash(filepath.Clean(relPath)), "./")
-		switch strings.ToLower(norm) {
-		case "changelog.md",
-			"decisions.md",
-			"docs/decisions/adr-008-gate-profile-staging.md",
-			"docs/decisions/adr-009-release-versioning-rebaseline.md":
-			return true
-		default:
-			return false
-		}
+		return false
 	}
 
 	isAllowListedLine := func(line string) bool {
@@ -56,12 +47,10 @@ func TestNoV2ProductVersions(t *testing.T) {
 		run  func(t *testing.T)
 	}{
 		{
-			name: "Allow-list matches exact repository-relative paths only",
+			name: "Allow-list returns false for repository docs and manifests",
 			run: func(t *testing.T) {
-				assert.True(t, isAllowListedFile("CHANGELOG.md"))
-				assert.True(t, isAllowListedFile("DECISIONS.md"))
-				assert.True(t, isAllowListedFile("docs/decisions/adr-008-gate-profile-staging.md"))
-				assert.True(t, isAllowListedFile("docs/decisions/adr-009-release-versioning-rebaseline.md"))
+				assert.False(t, isAllowListedFile("CHANGELOG.md"))
+				assert.False(t, isAllowListedFile("DECISIONS.md"))
 				assert.False(t, isAllowListedFile("README.md"))
 				assert.False(t, isAllowListedFile("packaging/npm/package.json"))
 			},
