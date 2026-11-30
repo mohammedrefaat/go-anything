@@ -1,6 +1,6 @@
 module github.com/mohammedrefaat/go-anything
 
-go 1.27.0
+go 1.27.4
 
 require (
 	github.com/gofrs/flock v0.13.2
