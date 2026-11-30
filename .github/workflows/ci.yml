@@ -68,8 +68,8 @@ jobs:
           mkdir -p "$TMPDIR/.go-anything/cases/pkg"
           cat <<'EOF' > "$TMPDIR/.go-anything/cases/pkg/currency.jsonl"
           {"schema_version":"v1alpha1","case_id":"case-curr-0001","unit_id":"pkg/currency","kind":"happy","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{},"expected_output":{"exit_code":0}}
-          {"schema_version":"v1alpha1","case_id":"case-curr-0002","unit_id":"pkg/currency","kind":"trap","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{"args":["unsupported currency code"]},"expected_output":{"exit_code":0}}
-          {"schema_version":"v1alpha1","case_id":"case-curr-0003","unit_id":"pkg/currency","kind":"trap","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{"args":["amount cannot be negative"]},"expected_output":{"exit_code":0}}
+          {"schema_version":"v1alpha1","case_id":"case-curr-0002","unit_id":"pkg/currency","kind":"trap","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{"args":["unsupported currency code"]},"expected_output":{"exit_code":0,"error_message":"unsupported currency code"}}
+          {"schema_version":"v1alpha1","case_id":"case-curr-0003","unit_id":"pkg/currency","kind":"trap","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{"args":["amount cannot be negative"]},"expected_output":{"exit_code":0,"error_message":"amount cannot be negative"}}
           EOF
           python3 -c '
           import glob, json, os, sys
