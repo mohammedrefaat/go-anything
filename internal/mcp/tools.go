@@ -431,7 +431,7 @@ func (s *Server) handleClaimUnit(ctx context.Context, args json.RawMessage) (*To
 
 	// If Recorded, advance to Ready first
 	if unit.State == adapterkit.StateRecorded {
-		unit, err = store.Transition(input.UnitID, adapterkit.StateReady, state.TransitionOptions{})
+		_, err = store.Transition(input.UnitID, adapterkit.StateReady, state.TransitionOptions{})
 		if err != nil {
 			return nil, fmt.Errorf("cannot advance unit to Ready: %w", err)
 		}

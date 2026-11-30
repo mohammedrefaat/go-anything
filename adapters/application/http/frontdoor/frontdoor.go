@@ -100,11 +100,11 @@ func NewFrontDoor(targetURL *url.URL, opts ...Option) (*FrontDoor, error) {
 		return nil, errors.New("frontdoor: targetURL cannot be nil")
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(targetURL)
-	originalDirector := proxy.Director
-	proxy.Director = func(req *http.Request) {
-		originalDirector(req)
-		req.Host = targetURL.Host
+	proxy := &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(targetURL)
+			pr.SetXForwarded()
+		},
 	}
 
 	fd := &FrontDoor{

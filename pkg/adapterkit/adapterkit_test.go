@@ -20,25 +20,25 @@ func TestRule8_NoInternalImports(t *testing.T) {
 	require.NoError(t, err)
 
 	fset := token.NewFileSet()
-	pkgs, err := parser.ParseDir(fset, dir, nil, parser.ImportsOnly)
+	entries, err := os.ReadDir(dir)
 	require.NoError(t, err)
 
-	for _, pkg := range pkgs {
-		for fileName, file := range pkg.Files {
-			// Skip test files when inspecting adapterkit package imports
-			if strings.HasSuffix(fileName, "_test.go") {
-				continue
-			}
-			for _, imp := range file.Imports {
-				importPath := strings.Trim(imp.Path.Value, `"`)
-				assert.False(
-					t,
-					strings.Contains(importPath, "internal"),
-					"file %s imports forbidden internal package %s",
-					filepath.Base(fileName),
-					importPath,
-				)
-			}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		filePath := filepath.Join(dir, entry.Name())
+		file, err := parser.ParseFile(fset, filePath, nil, parser.ImportsOnly)
+		require.NoError(t, err)
+		for _, imp := range file.Imports {
+			importPath := strings.Trim(imp.Path.Value, `"`)
+			assert.False(
+				t,
+				strings.Contains(importPath, "internal"),
+				"file %s imports forbidden internal package %s",
+				entry.Name(),
+				importPath,
+			)
 		}
 	}
 }

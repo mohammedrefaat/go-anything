@@ -363,7 +363,7 @@ func extractFormatPrefix(format string) string {
 	for _, spec := range []string{"%w", "%s", "%v", "%d", "%q", "%+v", "%#v"} {
 		cleaned = strings.ReplaceAll(cleaned, spec, "")
 	}
-	cleaned = strings.Trim(cleaned, ": - \t\n\r")
+	cleaned = strings.Trim(cleaned, ": -\t\n\r")
 	return cleaned
 }
 

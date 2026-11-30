@@ -53,17 +53,6 @@ func exitErrorf(code int, format string, args ...any) error {
 	}
 }
 
-// exitWrap wraps an existing error with a specific exit code.
-func exitWrap(code int, err error) error {
-	if err == nil {
-		return nil
-	}
-	return &CLIError{
-		Code: code,
-		Err:  err,
-	}
-}
-
 // GetExitCode extracts the exit code from an error, returning ExitCodeOK for nil
 // and defaulting to ExitCodeFail for unclassified errors.
 func GetExitCode(err error) int {

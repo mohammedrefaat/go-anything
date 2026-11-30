@@ -3,9 +3,12 @@ package analyzers
 import (
 	"context"
 	"fmt"
+	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/tools/go/analysis"
 )
@@ -32,27 +35,33 @@ func CheckPackage(ctx context.Context, dir string, analyzers ...*analysis.Analyz
 	}
 
 	fset := token.NewFileSet()
-	pkgs, err := parser.ParseDir(fset, dir, nil, parser.ParseComments)
+	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse directory %s: %w", dir, err)
+		return nil, fmt.Errorf("failed to read directory %s: %w", dir, err)
+	}
+
+	pkgs := make(map[string][]*ast.File)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") {
+			continue
+		}
+		filePath := filepath.Join(dir, entry.Name())
+		f, err := parser.ParseFile(fset, filePath, nil, parser.ParseComments)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse file %s: %w", filePath, err)
+		}
+		pkgs[f.Name.Name] = append(pkgs[f.Name.Name], f)
 	}
 
 	var diagnostics []Diagnostic
 
-	for _, pkg := range pkgs {
-		var files []*any
-		_ = files
-		astFiles := make([]*token.File, 0)
-		_ = astFiles
-
-		var parsedFiles []*any
-		_ = parsedFiles
-
+	for _, pkgFiles := range pkgs {
 		// Build pass per analyzer
 		for _, a := range analyzers {
 			pass := &analysis.Pass{
 				Analyzer: a,
 				Fset:     fset,
+				Files:    pkgFiles,
 				Report: func(d analysis.Diagnostic) {
 					posStr := fset.Position(d.Pos).String()
 					if rel, err := filepath.Rel(dir, posStr); err == nil {
@@ -64,10 +73,6 @@ func CheckPackage(ctx context.Context, dir string, analyzers ...*analysis.Analyz
 						Message:  d.Message,
 					})
 				},
-			}
-
-			for _, f := range pkg.Files {
-				pass.Files = append(pass.Files, f)
 			}
 
 			if a.Run != nil {

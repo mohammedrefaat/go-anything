@@ -3,6 +3,7 @@ package traps
 
 import (
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
@@ -270,7 +271,7 @@ func (g *Generator) generateNumberPrecision(unitID string) []*adapterkit.Case {
 		},
 		Body: map[string]any{
 			"lat": 0.0,
-			"lng": -0.0,
+			"lng": math.Copysign(0, -1),
 		},
 	}
 	c2.ExpectedOutput = adapterkit.CaseOutput{

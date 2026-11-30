@@ -161,7 +161,7 @@ func (df *DifferentialFuzzer) mutateValue(val any) any {
 		case 0:
 			return reflect.ValueOf(0.0).Convert(v.Type()).Interface()
 		case 1:
-			return reflect.ValueOf(-0.0).Convert(v.Type()).Interface()
+			return reflect.ValueOf(math.Copysign(0, -1)).Convert(v.Type()).Interface()
 		case 2:
 			return reflect.ValueOf(math.NaN()).Convert(v.Type()).Interface()
 		case 3:

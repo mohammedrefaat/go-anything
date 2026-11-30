@@ -160,8 +160,8 @@ func (g *Generator) GenerateTestDriver(legacyPkg, modernPkg *analyzer.PackageInf
 	for _, fnName := range pairing.SharedFunctions {
 		testName := "TestParity_" + strings.ReplaceAll(fnName, ".", "_")
 		buf.WriteString(fmt.Sprintf("func %s(t *testing.T) {\n", testName))
-		buf.WriteString(fmt.Sprintf("\tdriver := parity.NewDriver(ParityUnitID)\n"))
-		buf.WriteString(fmt.Sprintf("\t_ = driver\n"))
+		buf.WriteString("\tdriver := parity.NewDriver(ParityUnitID)\n")
+		buf.WriteString("\t_ = driver\n")
 		buf.WriteString(fmt.Sprintf("\t// Compares legacy.%s vs modern.%s\n", fnName, fnName))
 		buf.WriteString(fmt.Sprintf("\tt.Logf(\"Verifying parity for function %s\")\n", fnName))
 		buf.WriteString("}\n\n")

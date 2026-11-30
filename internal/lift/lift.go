@@ -93,13 +93,10 @@ func (e *Engine) Run(ctx context.Context) (*Result, error) {
 
 	// Step 4: Remove front door bridges and original application files in the copy
 	pathsToRemove := e.collectPathsToRemove(targetUnits)
-	var removedFiles []string
 	for _, relPath := range pathsToRemove {
-		removed, err := RemovePathInDirectory(tempDir, relPath)
-		if err != nil {
+		if _, err := RemovePathInDirectory(tempDir, relPath); err != nil {
 			return nil, fmt.Errorf("failed removing path %s in copy: %w", relPath, err)
 		}
-		removedFiles = append(removedFiles, removed...)
 	}
 
 	// Step 5: Execute build check in the copy

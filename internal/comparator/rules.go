@@ -10,8 +10,6 @@ import (
 	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
 )
 
-var uuidRegex = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
-
 // RuleEngine evaluates wildcards and normalizers against field paths.
 type RuleEngine struct {
 	wildcards      []adapterkit.WildcardRule

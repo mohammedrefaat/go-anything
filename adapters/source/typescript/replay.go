@@ -108,11 +108,7 @@ func (d *SubprocessDriver) ExecuteCase(ctx context.Context, testCase *adapterkit
 		args = append(args, d.scriptPath)
 	}
 
-	if len(testCase.Input.Argv) > 0 {
-		for _, arg := range testCase.Input.Argv {
-			args = append(args, arg)
-		}
-	}
+	args = append(args, testCase.Input.Argv...)
 
 	// If no script or argv is specified, run an inline Node evaluation of the input payload
 	if len(args) == 0 {
