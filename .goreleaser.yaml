@@ -81,6 +81,7 @@ release:
 
 homebrew_casks:
   - name: go-anything
+    skip_upload: true
     repository:
       owner: mohammedrefaat
       name: homebrew-tap
@@ -91,6 +92,7 @@ homebrew_casks:
 
 scoops:
   - name: go-anything
+    skip_upload: true
     repository:
       owner: mohammedrefaat
       name: scoop-bucket
