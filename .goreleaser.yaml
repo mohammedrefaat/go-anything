@@ -79,18 +79,15 @@ release:
   prerelease: auto
   mode: replace
 
-brews:
+homebrew_casks:
   - name: go-anything
     repository:
       owner: mohammedrefaat
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    directory: Formula
     homepage: "https://github.com/mohammedrefaat/go-anything"
     description: "Strangler-fig migration engine to Go with behavioral evidence verification"
     license: "Apache-2.0"
-    test: |
-      system "#{bin}/go-anything version"
 
 scoops:
   - name: go-anything
