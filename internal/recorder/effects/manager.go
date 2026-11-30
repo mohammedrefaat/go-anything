@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"sync"
+	"sync/atomic"
 
 	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
 )
@@ -94,7 +95,7 @@ func (m *Manager) Reset() {
 	defer m.mu.Unlock()
 
 	m.effects = make([]adapterkit.Effect, 0)
-	m.orderSeq = 0
+	atomic.StoreInt64(&m.orderSeq, 0)
 }
 
 // Close terminates all mock listeners.

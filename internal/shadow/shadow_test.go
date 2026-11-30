@@ -494,13 +494,20 @@ func TestFacadeShadow_Integration(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "old-item2", res)
 
+	var content []byte
 	assert.Eventually(t, func() bool {
-		return shadowHelper.ShadowRuns() == 1 && shadowHelper.MismatchCount() == 1
-	}, 1*time.Second, 10*time.Millisecond)
+		if shadowHelper.ShadowRuns() != 1 || shadowHelper.MismatchCount() != 1 {
+			return false
+		}
+		data, err := os.ReadFile(reportsPath)
+		if err != nil {
+			return false
+		}
+		content = data
+		return strings.Contains(string(content), "shadow output mismatch")
+	}, 2*time.Second, 10*time.Millisecond)
 
 	// 3. Mismatch log was written
-	content, err := os.ReadFile(reportsPath)
-	require.NoError(t, err)
 	assert.Contains(t, string(content), "shadow output mismatch")
 }
 

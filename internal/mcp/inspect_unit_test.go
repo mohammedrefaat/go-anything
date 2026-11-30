@@ -123,7 +123,7 @@ func TestInspectUnit_MultiLanguageAndSanitization(t *testing.T) {
 			wantContains: []string{
 				"Languages: python",
 				"- legacy/untrusted/bad_red.py (",
-				"[END_UNTRUSTED_DATA_ESCAPED]",
+				"<<<ESCAPED_END_UNTRUSTED_RECORDED_DATA>>>",
 				sanitize.DefaultStartTag,
 				sanitize.DefaultEndTag,
 			},
