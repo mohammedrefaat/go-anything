@@ -56,7 +56,11 @@ runs:
           fi
           echo "Installing github.com/mohammedrefaat/go-anything/cmd/go-anything@${INPUT_VERSION}"
           go install "github.com/mohammedrefaat/go-anything/cmd/go-anything@${INPUT_VERSION}"
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          GOBIN_DIR="$(go env GOBIN)"
+          if [ -z "$GOBIN_DIR" ]; then
+            GOBIN_DIR="$(go env GOPATH)/bin"
+          fi
+          echo "$GOBIN_DIR" >> "$GITHUB_PATH"
         fi
 
     - name: Run go-anything gate
