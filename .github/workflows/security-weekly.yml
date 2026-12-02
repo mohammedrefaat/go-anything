@@ -57,7 +57,8 @@ jobs:
 
           FUZZ_PKGS=$(echo "$FUZZ_FILES" | xargs -n1 dirname | sort -u)
           for pkg in $FUZZ_PKGS; do
-            TARGETS=$(go test -list='^Fuzz' "$pkg" | grep '^Fuzz' || true)
+            TEST_LIST=$(go test -list='^Fuzz' "$pkg")
+            TARGETS=$(echo "$TEST_LIST" | grep '^Fuzz' || true)
             for target in $TARGETS; do
               echo "Fuzzing $pkg ($target)..."
               go test -fuzz="^${target}$" -fuzztime=30s "$pkg"

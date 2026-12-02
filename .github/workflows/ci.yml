@@ -32,6 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
+        id: setup-go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -62,7 +63,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/go/bin
-          key: ${{ runner.os }}-go-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+          key: ${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
 
       - name: Install staticcheck and govulncheck
         run: |
@@ -105,6 +106,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
+        id: setup-go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -114,7 +116,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/go/bin
-          key: ${{ runner.os }}-go-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+          key: ${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
 
       - name: Install staticcheck and govulncheck
         shell: bash
@@ -172,6 +174,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
+        id: setup-go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -181,7 +184,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/go/bin
-          key: ${{ runner.os }}-go-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+          key: ${{ runner.os }}-go-${{ steps.setup-go.outputs.go-version }}-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
 
       - name: Install staticcheck and govulncheck
         run: |
