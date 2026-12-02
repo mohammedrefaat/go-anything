@@ -202,15 +202,16 @@ func TestM6_ExitGate_HTTPTransport_FastAPI(t *testing.T) {
 	baseURL := fmt.Sprintf("http://127.0.0.1:%d", port)
 
 	// Wait for server health endpoint
-	client := &http.Client{Timeout: 5 * time.Second}
+	probeClient := &http.Client{Timeout: 2 * time.Second}
 	require.Eventually(t, func() bool {
-		resp, err := client.Get(baseURL + "/health")
+		resp, err := probeClient.Get(baseURL + "/health")
 		if err != nil {
 			return false
 		}
 		defer resp.Body.Close()
 		return resp.StatusCode == http.StatusOK
-	}, 10*time.Second, 100*time.Millisecond, "python http server did not become healthy")
+	}, 30*time.Second, 100*time.Millisecond, "python http server did not become healthy")
+	client := &http.Client{Timeout: 5 * time.Second}
 
 	comp := comparator.New()
 	red := redactor.New()

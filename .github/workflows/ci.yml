@@ -24,6 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Preserve LF line endings on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -93,6 +97,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
+      - name: Preserve LF line endings on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -101,6 +109,25 @@ jobs:
         with:
           go-version-file: 'go.mod'
           cache: true
+
+      - name: Cache Go security & lint tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/go/bin
+          key: ${{ runner.os }}-go-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+
+      - name: Install staticcheck and govulncheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          if ! command -v staticcheck >/dev/null 2>&1; then
+            go install "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}"
+          fi
+          if ! command -v govulncheck >/dev/null 2>&1; then
+            go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          fi
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Build all packages
         run: go build ./...
@@ -137,6 +164,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Preserve LF line endings on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -145,6 +176,23 @@ jobs:
         with:
           go-version-file: 'go.mod'
           cache: true
+
+      - name: Cache Go security & lint tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/go/bin
+          key: ${{ runner.os }}-go-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+
+      - name: Install staticcheck and govulncheck
+        run: |
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          if ! command -v staticcheck >/dev/null 2>&1; then
+            go install "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}"
+          fi
+          if ! command -v govulncheck >/dev/null 2>&1; then
+            go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          fi
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Prepare dogfood fixture workspace
         id: prep-dogfood

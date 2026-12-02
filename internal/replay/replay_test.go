@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -212,16 +213,17 @@ func TestReplaySequences_StatefulExecution(t *testing.T) {
 		},
 	}
 
-	serverCreated := 0
+	var serverCreated atomic.Int32
 	factory := func(ctx context.Context, port int, workDir string) (adapterkit.Replay, error) {
 		assert.Greater(t, port, 0)
 		assert.DirExists(t, workDir)
-		serverCreated++
+		serverCreated.Add(1)
 		return &mockReplayDriver{}, nil
 	}
 
 	report, err := engine.ReplaySequences(ctx, "shop", [][]*adapterkit.Case{seq1, seq2}, factory)
 	require.NoError(t, err)
+	assert.Equal(t, int32(2), serverCreated.Load())
 
 	assert.Equal(t, 4, report.TotalCases)
 	assert.Equal(t, 4, report.PassedCases)
