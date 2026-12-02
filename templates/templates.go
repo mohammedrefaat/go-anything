@@ -244,7 +244,7 @@ hand; the state machine must advance through the tools.
 
 ## MCP server tools
 
-All 32 CLI commands are wired and Go 1.27+ is targeted. Over ` + "`go-anything mcp`" + ` (` + "`stdio`" + `), only the generated tools below are exposed:
+All 32 CLI commands are wired and Go 1.27.4+ is targeted. Over ` + "`go-anything mcp`" + ` (` + "`stdio`" + `), only the generated tools below are exposed:
 
 ` + strings.TrimSpace(mcpToolsSection) + `
 

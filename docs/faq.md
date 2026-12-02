@@ -5,7 +5,7 @@
 
 ### What languages can go-anything migrate?
 As of v1.1, `go-anything` supports:
-- **Go modernization:** Upgrading legacy Go (e.g. Go 1.12) to modern Go 1.27+ with standard tooling.
+- **Go modernization:** Upgrading legacy Go (e.g. Go 1.12) to modern Go 1.27.4+ with standard tooling.
 - **Node.js / TypeScript:** Full support for CommonJS, ESM, Express/Fastify, and microservices.
 - **JavaScript:** Pure Node.js and JavaScript applications.
 - **Python:** CLI utilities, background workers, and FastAPI/Flask services.

@@ -16,19 +16,7 @@ Every official release of `go-anything` is built and published automatically via
 
 ## Installation Channels
 
-### 1. Homebrew (macOS & Linux)
-```bash
-brew tap mohammedrefaat/tap
-brew install go-anything
-```
-
-### 2. Scoop (Windows)
-```powershell
-scoop bucket add go-anything https://github.com/mohammedrefaat/scoop-bucket.git
-scoop install go-anything
-```
-
-### 3. Prebuilt GitHub Release Binaries
+### 1. Prebuilt GitHub Release Binaries
 Download the matching archive for your operating system from [Releases](https://github.com/mohammedrefaat/go-anything/releases):
 ```bash
 # Verify checksum
@@ -42,7 +30,7 @@ cosign verify-blob \
   checksums.txt
 ```
 
-### 4. Direct Go Install
+### 2. Direct Go Install
 ```bash
 go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
 ```

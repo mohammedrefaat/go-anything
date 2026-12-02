@@ -87,7 +87,10 @@ async function install() {
       }
     }
 
-    if (expectedHash && localHash !== expectedHash) {
+    if (!expectedHash) {
+      throw new Error(`SHA256 checksum for ${archiveName} not found in checksums.txt. Installation aborted for security.`);
+    }
+    if (localHash !== expectedHash) {
       throw new Error(`SHA256 checksum mismatch for ${archiveName}!\nExpected: ${expectedHash}\nActual:   ${localHash}`);
     }
     console.log(`[go-anything npm] Cryptographic SHA-256 checksum verified: ${localHash}`);
@@ -105,8 +108,11 @@ async function install() {
 
     console.log(`[go-anything npm] go-anything binary installed successfully to ${BIN_DIR}`);
   } catch (err) {
-    console.warn(`[go-anything npm] Automatic binary installation failed: ${err.message}`);
-    console.warn(`[go-anything npm] Please install go-anything using prebuilt binaries or via Go: go install github.com/${REPO}/cmd/go-anything@v${VERSION}`);
+    if (fs.existsSync(tmpArchive)) fs.unlinkSync(tmpArchive);
+    if (fs.existsSync(tmpChecksums)) fs.unlinkSync(tmpChecksums);
+    console.error(`[go-anything npm] Automatic binary installation failed: ${err.message}`);
+    console.error(`[go-anything npm] Please install go-anything using prebuilt binaries or via Go: go install github.com/${REPO}/cmd/go-anything@v${VERSION}`);
+    process.exitCode = 1;
   }
 }
 

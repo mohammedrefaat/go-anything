@@ -6,7 +6,7 @@ Thank you for your interest in contributing to `go-anything`! We welcome contrib
 
 ## Development Prerequisites
 
-- **Go 1.27+**
+- **Go 1.27.4+**
 - Git
 - Standard Go toolchain tools (`gofmt`, `go vet`, `staticcheck`, `govulncheck`)
 
