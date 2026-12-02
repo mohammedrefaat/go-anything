@@ -10,10 +10,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  STATICCHECK_VERSION: v0.8.2
+  GOVULNCHECK_VERSION: v1.10.0
+
 jobs:
-  test:
-    name: Build & Test
+  lint-and-security:
+    name: Lint & Security
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,10 +53,21 @@ jobs:
       - name: Run Go Vet
         run: go vet ./...
 
+      - name: Cache Go security & lint tools
+        id: cache-tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/go/bin
+          key: ${{ runner.os }}-go-tools-${{ env.STATICCHECK_VERSION }}-${{ env.GOVULNCHECK_VERSION }}
+
       - name: Install staticcheck and govulncheck
         run: |
-          go install honnef.co/go/tools/cmd/staticcheck@latest
-          go install golang.org/x/vuln/cmd/govulncheck@latest
+          if [ ! -x "$(go env GOPATH)/bin/staticcheck" ]; then
+            go install "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}"
+          fi
+          if [ ! -x "$(go env GOPATH)/bin/govulncheck" ]; then
+            go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          fi
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Run staticcheck
@@ -56,13 +76,81 @@ jobs:
       - name: Run govulncheck
         run: govulncheck ./...
 
-      - name: Run Tests
-        run: go test -v -race ./...
+      - name: Check GoReleaser configuration
+        if: hashFiles('.goreleaser.yaml', '.goreleaser.yml') != ''
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: check
 
-      - name: Dogfood go-anything gate on fixture unit
+  test-matrix:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Build all packages
+        run: go build ./...
+
+      - name: Run Tests
+        shell: bash
         run: |
+          set -euo pipefail
+          if [ "${{ runner.os }}" != "Windows" ] || command -v gcc >/dev/null 2>&1; then
+            CGO_ENABLED=1 go test -race -coverprofile=coverage.out ./...
+          else
+            echo "::warning::CGO compiler (gcc) not available on Windows runner; running tests without -race"
+            go test -coverprofile=coverage.out ./...
+          fi
+
+      - name: Publish Coverage Summary
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOTAL=$(go tool cover -func=coverage.out | awk '/^total:/ {print $3}')
+          {
+            echo "### Go Test Coverage (${{ matrix.os }})"
+            echo ""
+            echo "| Metric | Value |"
+            echo "| :--- | :--- |"
+            echo "| **Total Statement Coverage** | \`${TOTAL}\` |"
+            echo "| **Race Detector** | Enabled (\`-race\`) |"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  dogfood:
+    name: Dogfood Gate & Composite Action
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Prepare dogfood fixture workspace
+        id: prep-dogfood
+        run: |
+          set -euo pipefail
           TMPDIR=$(mktemp -d)
-          trap 'rm -rf "$TMPDIR"' EXIT
           cp -r testdata/dogfood_service/. "$TMPDIR/"
           go run ./cmd/go-anything modernize "$TMPDIR"
           mkdir -p "$TMPDIR/.go-anything/cases/pkg"
@@ -86,4 +174,22 @@ jobs:
           if not updated:
               sys.exit("pkg/currency unit file not found")
           ' "$TMPDIR"
-          go run ./cmd/go-anything gate --unit=pkg/currency --profile=full --allow-missing-tools --dir="$TMPDIR"
+          echo "tmpdir=$TMPDIR" >> "$GITHUB_OUTPUT"
+
+      - name: Run dogfood gate via CLI
+        run: |
+          go run ./cmd/go-anything gate --unit=pkg/currency --profile=full --allow-missing-tools --dir="${{ steps.prep-dogfood.outputs.tmpdir }}"
+
+      - name: Test local composite GitHub Action
+        id: composite-action
+        uses: ./
+        with:
+          unit: pkg/currency
+          profile: full
+          dir: ${{ steps.prep-dogfood.outputs.tmpdir }}
+          allow-missing-tools: 'true'
+          version: local
+
+      - name: Cleanup dogfood workspace
+        if: always()
+        run: rm -rf "${{ steps.prep-dogfood.outputs.tmpdir }}"
