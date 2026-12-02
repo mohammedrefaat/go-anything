@@ -26,4 +26,3 @@ Thumbs.db
 !.ignore
 !.ignore/**
 !.goreleaser.yaml
-!.release-please-manifest.json
