@@ -47,8 +47,6 @@ runs:
           BIN_DIR="$(mktemp -d)"
           (cd "$ACTION_PATH" && go build -o "$BIN_DIR/go-anything" ./cmd/go-anything)
           echo "$BIN_DIR" >> "$GITHUB_PATH"
-        elif command -v go-anything >/dev/null 2>&1 && [ "$INPUT_VERSION" = "latest" ]; then
-          echo "Using pre-installed go-anything: $(go-anything version)"
         else
           if ! command -v go >/dev/null 2>&1; then
             echo "::error::Go toolchain is required to install go-anything ($INPUT_VERSION)"
