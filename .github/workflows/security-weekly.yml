@@ -1,0 +1,74 @@
+name: security-weekly
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GOVULNCHECK_VERSION: v1.10.0
+
+jobs:
+  vulncheck-and-fuzz:
+    name: Weekly Vulnerability & Fuzz Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Install govulncheck
+        run: |
+          go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Run govulncheck
+        run: govulncheck ./...
+
+      - name: Run Go Fuzz Tests (if present)
+        shell: bash
+        run: |
+          set -euo pipefail
+          FUZZ_FILES=$(grep -rl '^func Fuzz' --include='*_test.go' . || true)
+          if [ -z "$FUZZ_FILES" ]; then
+            echo "No Fuzz* tests found in repository; skipping fuzzing."
+            {
+              echo "### Weekly Security & Fuzz Scan"
+              echo ""
+              echo "- **govulncheck**: Passed (\`${GOVULNCHECK_VERSION}\`)"
+              echo "- **Go Fuzzing**: Skipped (no \`func Fuzz*\` targets found in \`*_test.go\`)"
+              echo ""
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          FUZZ_PKGS=$(echo "$FUZZ_FILES" | xargs -n1 dirname | sort -u)
+          for pkg in $FUZZ_PKGS; do
+            TEST_LIST=$(go test -list='^Fuzz' "$pkg")
+            TARGETS=$(echo "$TEST_LIST" | grep '^Fuzz' || true)
+            for target in $TARGETS; do
+              echo "Fuzzing $pkg ($target)..."
+              go test -fuzz="^${target}$" -fuzztime=30s "$pkg"
+            done
+          done
+
+          {
+            echo "### Weekly Security & Fuzz Scan"
+            echo ""
+            echo "- **govulncheck**: Passed (\`${GOVULNCHECK_VERSION}\`)"
+            echo "- **Go Fuzzing**: Passed (30s per target)"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"

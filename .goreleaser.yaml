@@ -53,6 +53,9 @@ checksum:
   name_template: 'checksums.txt'
   algorithm: sha256
 
+sboms:
+  - artifacts: archive
+
 signs:
   - id: cosign-all
     cmd: cosign
@@ -75,28 +78,7 @@ changelog:
       - Merge branch
 
 release:
-  draft: false
+  draft: true
+  use_existing_draft: true
   prerelease: auto
-  mode: replace
-
-homebrew_casks:
-  - name: go-anything
-    skip_upload: true
-    repository:
-      owner: mohammedrefaat
-      name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: "https://github.com/mohammedrefaat/go-anything"
-    description: "Strangler-fig migration engine to Go with behavioral evidence verification"
-    license: "Apache-2.0"
-
-scoops:
-  - name: go-anything
-    skip_upload: true
-    repository:
-      owner: mohammedrefaat
-      name: scoop-bucket
-      token: "{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}"
-    homepage: "https://github.com/mohammedrefaat/go-anything"
-    description: "Strangler-fig migration engine to Go with behavioral evidence verification"
-    license: "Apache-2.0"
+  mode: keep-existing
