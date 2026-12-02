@@ -38,7 +38,13 @@ archives:
     formats:
       - tar.gz
     name_template: >-
-      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+      {{ .ProjectName }}_{{ .Version }}_
+      {{- if eq .Os "darwin" }}macOS
+      {{- else if eq .Os "linux" }}Linux
+      {{- else if eq .Os "windows" }}Windows
+      {{- else }}{{ .Os }}{{ end }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
     format_overrides:
       - goos: windows
         formats:
@@ -57,7 +63,7 @@ sboms:
   - artifacts: archive
 
 signs:
-  - id: cosign-all
+  - id: cosign-archives
     cmd: cosign
     signature: "${artifact}.sigstore.json"
     args:
@@ -65,7 +71,17 @@ signs:
       - "--bundle=${signature}"
       - "${artifact}"
       - "--yes"
-    artifacts: all
+    artifacts: archive
+
+  - id: cosign-checksum
+    cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - "sign-blob"
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - "--yes"
+    artifacts: checksum
 
 changelog:
   sort: asc

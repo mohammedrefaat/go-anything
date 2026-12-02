@@ -9,13 +9,13 @@ const REPO = "mohammedrefaat/go-anything";
 const BIN_DIR = path.join(__dirname, "..", "bin");
 
 const PLATFORM_MAP = {
-  darwin: "darwin",
-  linux: "linux",
-  win32: "windows"
+  darwin: "macOS",
+  linux: "Linux",
+  win32: "Windows"
 };
 
 const ARCH_MAP = {
-  x64: "amd64",
+  x64: "x86_64",
   arm64: "arm64"
 };
 

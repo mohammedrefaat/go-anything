@@ -10,11 +10,11 @@ Official prebuilt binaries are published for every tagged release on [GitHub Rel
 
 | Operating System | Architecture | Artifact Name | Format |
 | :--- | :--- | :--- | :--- |
-| **Linux** | `amd64` (x86_64) | `go-anything_<version>_linux_amd64.tar.gz` | Tarball (`tar.gz`) |
-| **Linux** | `arm64` (AArch64) | `go-anything_<version>_linux_arm64.tar.gz` | Tarball (`tar.gz`) |
-| **macOS** | `arm64` (Apple Silicon) | `go-anything_<version>_darwin_arm64.tar.gz` | Tarball (`tar.gz`) |
-| **macOS** | `amd64` (Intel) | `go-anything_<version>_darwin_amd64.tar.gz` | Tarball (`tar.gz`) |
-| **Windows** | `amd64` (x86_64) | `go-anything_<version>_windows_amd64.zip` | Zip Archive (`.zip`) |
+| **Linux** | `amd64` (x86_64) | `go-anything_<version>_Linux_x86_64.tar.gz` | Tarball (`tar.gz`) |
+| **Linux** | `arm64` (AArch64) | `go-anything_<version>_Linux_arm64.tar.gz` | Tarball (`tar.gz`) |
+| **macOS** | `arm64` (Apple Silicon) | `go-anything_<version>_macOS_arm64.tar.gz` | Tarball (`tar.gz`) |
+| **macOS** | `amd64` (Intel) | `go-anything_<version>_macOS_x86_64.tar.gz` | Tarball (`tar.gz`) |
+| **Windows** | `amd64` (x86_64) | `go-anything_<version>_Windows_x86_64.zip` | Zip Archive (`.zip`) |
 
 All release artifacts are built using pure Go (`CGO_ENABLED=0`) with `-trimpath` flags and cryptographically signed using keyless [Sigstore Cosign](https://github.com/sigstore/cosign).
 
