@@ -160,9 +160,9 @@ func TestM6_ExitGate_SubprocessTransport_CLI(t *testing.T) {
 // TestM6_ExitGate_HTTPTransport_FastAPI validates HTTP sidecar transport, request/response
 // recording, endpoint parity, and zero secret leakage.
 func TestM6_ExitGate_HTTPTransport_FastAPI(t *testing.T) {
-	pythonBin, err := exec.LookPath("python")
+	pythonBin, err := exec.LookPath("python3")
 	if err != nil {
-		pythonBin, err = exec.LookPath("python3")
+		pythonBin, err = exec.LookPath("python")
 	}
 	if err != nil {
 		t.Skip("python runtime not available on PATH")
@@ -188,14 +188,15 @@ func TestM6_ExitGate_HTTPTransport_FastAPI(t *testing.T) {
 
 	cmd := exec.CommandContext(ctx, pythonBin, appScript, fmt.Sprintf("%d", port))
 	cmd.Dir = fixtureDir
-	var stderrBuf bytes.Buffer
-	cmd.Stderr = &stderrBuf
+	var outputBuf bytes.Buffer
+	cmd.Stdout = &outputBuf
+	cmd.Stderr = &outputBuf
 	require.NoError(t, cmd.Start())
 	defer func() {
 		cancel()
 		_ = cmd.Wait()
 		if t.Failed() {
-			t.Logf("Python HTTP server stderr: %s", stderrBuf.String())
+			t.Logf("Python HTTP server (%s) output: %s", pythonBin, outputBuf.String())
 		}
 	}()
 

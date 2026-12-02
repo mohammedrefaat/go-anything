@@ -10,6 +10,7 @@ import os
 import json
 import urllib.parse
 from http.server import HTTPServer, BaseHTTPRequestHandler
+import socketserver
 
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
@@ -117,8 +118,18 @@ class PythonServiceHTTPHandler(BaseHTTPRequestHandler):
         pass
 
 
+class _NoDNSHTTPServer(HTTPServer):
+    """Avoid slow reverse-DNS lookups (socket.getfqdn) on macOS CI runners."""
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = host
+        self.server_port = port
+
+
 def run_standalone(host="127.0.0.1", port=8080):
-    server = HTTPServer((host, port), PythonServiceHTTPHandler)
+    server = _NoDNSHTTPServer((host, port), PythonServiceHTTPHandler)
     server.serve_forever()
 
 
