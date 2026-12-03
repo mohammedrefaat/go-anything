@@ -66,5 +66,16 @@ Two items remain **Partially Resolved** by design or external dependency:
 | ID | Severity | Finding | Status | Evidence |
 | :--- | :---: | :--- | :---: | :--- |
 | **AUD-12** | **P1** | Missing GitHub issue templates and PR template. | **Resolved** | Added `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, `source_adapter_request.yml`, `config.yml`) and `.github/PULL_REQUEST_TEMPLATE.md`. |
-| **AUD-13** | **P1** | GitHub Discussions is disabled and no adoption playbook exists. | **Partially Resolved** | `ADOPTION_PLAYBOOK.md` is added with onboarding flow, privacy-first metrics, and Discussions setup steps; enabling GitHub Discussions (`has_discussions`) remains a manual GitHub repository settings toggle outside git. |
-| **AUD-14** | **P2** | GitHub Pages landing page (`docs/index.html`) lacks Quickstart card and `v1.1.4` links. | **Resolved** | `docs/index.html` updated with Quickstart & Demo navigation and cards. |
+| **AUD-13** | **P1** | GitHub Discussions is disabled and no adoption playbook exists. | **Partially Resolved** | `ADOPTION_PLAYBOOK.md` provides onboarding flow, privacy-first metrics, and 5 Discussions categories with formats (`Announcements`, `Q&A`, `Ideas`, `Show and Tell`, `Migration Experiences`); `has_discussions` on GitHub remains `false` (manual Settings toggle). |
+| **AUD-14** | **P2** | GitHub Pages landing page (`docs/index.html`) lacks Quickstart card and `v1.1.4` links. | **Partially Resolved** | `docs/index.html` now includes Quickstart, User Guide, Features, Architecture, Roadmap, and a corrected GitHub `STATUS.md` link (fixing the broken `../STATUS.md` relative path under `/docs` Pages root); `has_pages` on GitHub remains `false` (manual Settings → Pages toggle). |
+
+---
+
+## Post-v1.1.4 Priority 2 Review
+
+| Item | Finding | Status | Action / Recommendation |
+| :--- | :--- | :---: | :--- |
+| **Changelog Date** | `CHANGELOG.md` listed `v1.1.4` as `2026-12-02`, whereas GitHub Release `v1.1.4` was published at `2026-12-03T10:24:34Z`. | **Resolved** | Updated `## [1.1.4] - 2026-12-03` and added `## [Unreleased]` in `CHANGELOG.md`. |
+| **GitHub Pages Readiness** | `docs/index.html` linked `../STATUS.md` (which 404s when `/docs` is served as Pages root) and omitted `USER_GUIDE.md`, `features.md`, `architecture.md`, and `roadmap.md`; `has_pages` is `false`. | **Partially Resolved** | Fixed `STATUS.md` link to GitHub blob URL and added missing doc cards in `docs/index.html`; maintainer must enable **Settings → Pages → `main` (`/docs`)**. |
+| **GitHub Discussions** | `has_discussions` is `false` on GitHub. | **Manual Action** | Category formats and activation steps are ready in `ADOPTION_PLAYBOOK.md`; maintainer must enable **Settings → General → Features → Discussions**. |
+| **Post-v1.1.4 `record` Fix (`3844b0e`)** | `3844b0e` (`fix(record): marshal structured JSON bodies when recording curl requests`) landed on `main` 26 minutes after `v1.1.4` was published. Without it, `record --curl` with JSON bodies (used in the Quickstart) fails to marshal structured JSON bodies. | **Patch Recommended (`v1.1.5`)** | **Recommend cutting a `v1.1.5` patch release** from `main` so first-time users installing the latest release binary get the `record --curl` fix along with the updated `README.ar.md`, installer tests, and `.gitignore` hygiene. |

@@ -20,13 +20,14 @@ This playbook outlines how first-time users discover, evaluate, adopt, and contr
 Repository-level settings are not modified automatically by scripts. Before announcing `v1.1.4`, a maintainer should verify:
 
 1. **Enable GitHub Discussions:**
-   - Go to **Settings → General → Features → Discussions** and enable it.
-   - Configure categories:
-     - **Announcements** (maintainer-only releases & roadmap updates)
-     - **Questions & Answers** (Q&A format with accepted answers)
-     - **Ideas** (feature & adapter proposals)
-     - **Show and Tell** (community migrations & benchmarks)
-     - **Migration Experiences** (lessons learned, edge cases, semantic traps)
+   - Go to **Settings → General → Features → Discussions** and check **Discussions**.
+   - Configure the following 5 categories (with recommended discussion format):
+     - **Announcements** (*Announcement* — maintainer-only releases, security notices & roadmap updates)
+     - **Q&amp;A** (*Question / Answer* — troubleshooting, installation, and usage questions with accepted answers)
+     - **Ideas** (*Open-ended discussion* — feature proposals & new source/target adapter ideas)
+     - **Show and Tell** (*Open-ended discussion* — community migrations, case studies & benchmarks)
+     - **Migration Experiences** (*Open-ended discussion* — lessons learned, edge cases & Go semantic traps)
+   - Pin a brief welcome thread in **Announcements** linking to `README.md`, `docs/quickstart.md`, and `SECURITY.md`.
 2. **Verify Repository Metadata:**
    - Homepage URL: set to GitHub Pages URL if `docs/` Pages deployment is enabled.
    - Topics: `golang`, `go`, `software-migration`, `legacy-modernization`, `ai-agents`, `mcp`, `differential-testing`, `strangler-pattern`, `developer-tools`.

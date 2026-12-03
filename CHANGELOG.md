@@ -5,7 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.4] - 2026-12-02
+## [Unreleased]
+
+### Fixed
+- **HTTP Curl Recording (`cmd/go-anything/record.go`)**: Marshal structured JSON request bodies (`default: json.Marshal`) when replaying/recording `--curl` POST requests (`3844b0e`, recommended for `v1.1.5` patch release).
+- **Documentation & Hygiene**: Updated `README.ar.md` with the self-contained Python-to-Go Quickstart, fixed `docs/index.html` `STATUS.md` link for GitHub Pages `/docs` root, expanded `packaging/test_install.{sh,ps1}` for Cosign failure, checksum mismatch, and verified install, added `install-windows` CI job, and removed tracked Python `__pycache__`/`.pyc` files.
+
+## [1.1.4] - 2026-12-03
 
 Launch readiness and developer-experience release improving installation reliability, documentation consistency, first-time user onboarding, and community workflows.
 
