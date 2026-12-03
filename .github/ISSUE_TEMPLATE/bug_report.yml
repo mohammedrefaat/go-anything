@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a reproducible bug in go-anything CLI, MCP server, or adapters
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting a bug! Please do not include secrets, tokens, or unredacted production payloads.
+  - type: input
+    id: version
+    attributes:
+      label: go-anything Version
+      description: Output of `go-anything version`
+      placeholder: "go-anything 1.1.4 (profile: full, jobs: 8)"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating System & Architecture
+      placeholder: "Ubuntu 24.04 x86_64 / macOS 15 arm64 / Windows 11 x86_64"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact CLI commands or minimal fixture steps to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true

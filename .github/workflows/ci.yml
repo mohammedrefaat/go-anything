@@ -244,3 +244,26 @@ jobs:
       - name: Cleanup dogfood workspace
         if: always()
         run: rm -rf "${{ steps.prep-dogfood.outputs.tmpdir }}"
+
+  quickstart-and-install:
+    name: Quickstart & Install Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Verify install.sh platform matrix
+        run: bash packaging/test_install.sh
+
+      - name: Verify npm installer unit tests
+        run: node --test packaging/npm/test/install.test.js
+
+      - name: Run Quickstart demo end-to-end
+        run: bash demo/quickstart/run_quickstart.sh

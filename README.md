@@ -65,10 +65,18 @@ See [docs/features.md](docs/features.md) for detailed capabilities and use cases
 
 ## Quickstart
 
-### 1. Install (GitHub Releases or `go install`)
+### 1. Install
 
-**Option A — Prebuilt Binary ([GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases)):**
-Download the archive for Linux (`amd64`/`arm64`), macOS (`arm64`/`amd64`), or Windows (`amd64`), verify with `checksums.txt` / Cosign, and place `go-anything` on your `PATH`. See [docs/install.md](docs/install.md) for copy-paste scripts.
+**Option A — Verified Installer Scripts ([GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases)):**
+```bash
+# Linux / macOS (verifies Cosign signature + SHA-256 checksum)
+curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.sh | bash
+```
+```powershell
+# Windows PowerShell (verifies Cosign signature + SHA-256 checksum)
+irm https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.ps1 | iex
+```
+See [docs/install.md](docs/install.md) for manual verification steps and the release trust model.
 
 **Option B — Go Toolchain (`Go 1.27.4+`):**
 ```bash
@@ -80,29 +88,42 @@ Verify installation:
 go-anything version && go-anything doctor
 ```
 
-### 2. Run a 5-Minute Vertical Slice
+### 2. Run the 5-Minute Self-Contained Demo
+
+Try the included Python pricing service in [`demo/quickstart/`](demo/quickstart/)—no external dependencies required:
 
 ```bash
-# 1. Initialize workspace (--source: go | python | typescript | javascript)
-go-anything init --source=go --name=sample-service /path/to/my-service
-cd /path/to/my-service
-go-anything status
-
-# 2. Record behavioral cases inside the sandbox
-go-anything record --unit unit-healthcheck --cmd "./legacy-service --health" --dir .
-
-# 3. Implement and build the ported Go unit under modern/
-go build -o ./bin/modern-health ./modern/health/main.go
-
-# 4. Replay recorded cases & verify
-go-anything replay --unit unit-healthcheck --target ./bin/modern-health --dir .
-go-anything verify unit-healthcheck --target ./bin/modern-health --profile replay --dir .
-
-# 5. Human-only approval, promotion, and retirement (CLI-only)
-go-anything approve unit-healthcheck --skip-shadow
-go-anything promote unit-healthcheck
-go-anything lift unit-healthcheck
+# Automated end-to-end run (initializes, records 5 cases, builds Go port, replays & diffs)
+bash demo/quickstart/run_quickstart.sh
 ```
+
+Or step through it manually (full guide in [docs/quickstart.md](docs/quickstart.md)):
+
+```bash
+WORK_DIR=$(mktemp -d) && cp -r demo/quickstart/. "$WORK_DIR/" && cd "$WORK_DIR"
+go-anything init --source=python --name=pricing-service .
+go-anything analyze --source=python --dir=.
+
+# Terminal 1: start Python baseline
+PORT=8081 python3 python/app.py
+
+# Terminal 2: record happy & error-path (trap) cases
+go-anything record --unit=pricing --kind=happy --url=http://127.0.0.1:8081/health --dir=.
+go-anything record --unit=pricing --kind=happy --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"' --dir=.
+go-anything record --unit=pricing --kind=trap --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":0}"' --dir=.
+
+# Terminal 3: start Go port
+PORT=8082 go run ./go
+
+# Terminal 2: replay & verify parity
+go-anything replay --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+go-anything diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+```
+
+### 3. Manual vs. AI-Assisted Workflows
+
+- **Manual Workflow:** Engineers write the Go implementation directly, run `replay` / `diff` / `gate`, and control `approve`, `promote`, and `lift`.
+- **AI-Assisted Workflow (MCP):** Run `go-anything setup` to register the 14-tool `stdio` MCP server (`go-anything mcp`) with Claude Code, Cursor, Codex, Gemini, or OpenCode. The agent receives sanitized unit metadata and diff mismatches, writes Go code in scope, and runs `verify_diff` / `run_gate`—while `approve`, `promote`, `lift`, and routing remain **human-only CLI commands**. See [docs/quickstart.md](docs/quickstart.md).
 
 ---
 
@@ -146,7 +167,7 @@ Reproducible local benchmarks from `demo/real-world/` ([full case studies](docs/
 | **Python Task Worker** | Process-level CLI tasks (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` → `14.796 ms` | **5.69x faster** (`+472%` tasks/s) |
 
 **Methodology & Reproducibility:**
-- **Host & Versions (as recorded):** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` (exact CPU/RAM specs vary by host machine).
+- **Host & Versions (as recorded):** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.4+` required by `go.mod` to build `go-anything`).
 - **Iterations & Warm-up:**
   - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): `20` warm-up requests, `500` timed requests. Reproduce: `make demo-node`.
   - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): `5` warm-up runs, `200` Python / `1,000` Go timed subprocess invocations (includes process startup overhead). Reproduce: `make demo-python`.

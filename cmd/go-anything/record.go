@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -254,7 +255,8 @@ Exit Codes:
 				input.Env[k] = v
 			}
 		}
-		execFn := createHTTPExecutionFunc(input.Path, effectsMgr)
+		targetURL := resolveCurlTargetURL(*curlStr, *urlStr, input.Path)
+		execFn := createHTTPExecutionFunc(targetURL, effectsMgr)
 		res, err := rec.RecordCase(ctx, *unitID, *input, kind, execFn)
 		if err != nil {
 			return exitErrorf(ExitCodeInternal, "HTTP recording failed: %w", err)
@@ -268,9 +270,13 @@ Exit Codes:
 			WorkspaceRoot: absPath,
 			Store:         store,
 		})
+		recordPath := *urlStr
+		if parsed, err := url.Parse(*urlStr); err == nil && parsed.Scheme != "" && parsed.Host != "" {
+			recordPath = parsed.RequestURI()
+		}
 		input := adapterkit.CaseInput{
 			Method: "GET",
-			Path:   *urlStr,
+			Path:   recordPath,
 		}
 		if effectsMgr != nil {
 			input.Env = effectsMgr.Env()
@@ -394,6 +400,20 @@ func createCommandExecutionFunc(runner sandbox.Runner, command string, cmdArgs [
 
 		return output, nil
 	}
+}
+
+func resolveCurlTargetURL(curlCmd, baseURL, parsedPath string) string {
+	if tokens, err := recorder.SplitTokens(curlCmd); err == nil {
+		for _, tok := range tokens {
+			if strings.HasPrefix(tok, "http://") || strings.HasPrefix(tok, "https://") {
+				return tok
+			}
+		}
+	}
+	if baseURL != "" {
+		return strings.TrimRight(baseURL, "/") + "/" + strings.TrimLeft(parsedPath, "/")
+	}
+	return parsedPath
 }
 
 func createHTTPExecutionFunc(targetURL string, effectsMgr *effects.Manager) recorder.ExecutionFunc {

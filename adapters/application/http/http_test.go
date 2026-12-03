@@ -134,3 +134,40 @@ func TestHTTPAdapter_ExecuteGetAndPost(t *testing.T) {
 	assert.NotEmpty(t, outErr.ErrorMessage)
 	assert.Contains(t, outErr.Stdout, "internal server error occurred")
 }
+
+func TestHTTPAdapter_RebasesAbsoluteURLOntoBaseURL(t *testing.T) {
+	recordedSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusTeapot)
+		fmt.Fprint(w, "wrong server")
+	}))
+	defer recordedSrv.Close()
+
+	targetSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"path":  r.URL.Path,
+			"query": r.URL.RawQuery,
+		})
+	}))
+	defer targetSrv.Close()
+
+	adapter := httpadapter.NewAdapter(httpadapter.WithBaseURL(targetSrv.URL))
+	defer adapter.Close()
+
+	out, err := adapter.ExecuteCase(context.Background(), &adapterkit.Case{
+		CaseID: "http-rebase-01",
+		UnitID: "http-test",
+		Kind:   adapterkit.KindHappy,
+		Input: adapterkit.CaseInput{
+			Method: "GET",
+			Path:   recordedSrv.URL + "/health?verbose=1",
+		},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, out.StatusCode)
+	bodyMap, ok := out.Body.(map[string]any)
+	require.True(t, ok)
+	assert.Equal(t, "/health", bodyMap["path"])
+	assert.Equal(t, "verbose=1", bodyMap["query"])
+}

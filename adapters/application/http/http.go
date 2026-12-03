@@ -274,24 +274,32 @@ func (a *Adapter) Execute(ctx context.Context, input adapterkit.CaseInput) (*ada
 
 func (a *Adapter) buildURL(path string) string {
 	if strings.HasPrefix(path, "http://") || strings.HasPrefix(path, "https://") {
-		return path
+		if a.baseURL == "" {
+			return path
+		}
+		if parsed, err := url.Parse(path); err == nil {
+			path = parsed.RequestURI()
+		} else {
+			return path
+		}
 	}
 
 	if a.baseURL == "" {
 		return path
 	}
 
+	base := strings.TrimRight(a.baseURL, "/")
 	if path == "" || path == "/" {
-		return a.baseURL
+		return base
 	}
 
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
 	}
 
-	u, err := url.Parse(a.baseURL + path)
+	u, err := url.Parse(base + path)
 	if err != nil {
-		return a.baseURL + path
+		return base + path
 	}
 	return u.String()
 }

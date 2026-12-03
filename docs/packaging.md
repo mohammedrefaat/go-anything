@@ -6,35 +6,50 @@
 
 ## Release Pipeline
 
-Every official release of `go-anything` is built and published automatically via GitHub Actions using **GoReleaser**:
-- Cross-compiled for Linux (`amd64`, `arm64`), macOS (`amd64`, `arm64`), and Windows (`amd64`).
-- Cryptographically signed with **Cosign** (keyless OIDC via GitHub).
-- Generates reproducible `checksums.txt` SHA-256 digests.
-- Automated SBOM generation is planned for `v1.3.0` (see [GO_ANYTHING_FIX_AND_SECURITY_PLAN.md](GO_ANYTHING_FIX_AND_SECURITY_PLAN.md)).
+Every official release of `go-anything` is built and published automatically via GitHub Actions (`.github/workflows/release.yml`) using **GoReleaser**:
+
+- **Cross-compiled binaries** (`CGO_ENABLED=0`, `-trimpath`) for:
+  - Linux (`x86_64`, `arm64`) — `.tar.gz`
+  - macOS (`x86_64`, `arm64`) — `.tar.gz`
+  - Windows (`x86_64`) — `.zip`
+- **SHA-256 checksums:** `checksums.txt` covering all release archives.
+- **Keyless Cosign signatures:** `.sigstore.json` bundles for `checksums.txt` and every archive, signed via GitHub Actions OIDC (`https://token.actions.githubusercontent.com`).
+- **Software Bill of Materials (SBOM):** Syft-generated `.sbom.json` for every archive.
+- **SLSA Build Provenance Attestation:** Generated via `actions/attest-build-provenance` for archives, SBOMs, and `checksums.txt`.
 
 ---
 
 ## Installation Channels
 
-### 1. Prebuilt GitHub Release Binaries
-Download the matching archive for your operating system from [Releases](https://github.com/mohammedrefaat/go-anything/releases):
-```bash
-# Verify checksum
-sha256sum -c checksums.txt
+### 1. Prebuilt GitHub Release Binaries (Recommended)
 
-# Verify signature with cosign
+Use [`packaging/install.sh`](../packaging/install.sh) (Linux/macOS) or [`packaging/install.ps1`](../packaging/install.ps1) (Windows), or verify manually:
+
+```bash
+# Verify signature with Cosign
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
   --certificate-identity-regexp "^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   checksums.txt
+
+# Verify checksum
+sha256sum --ignore-missing -c checksums.txt
 ```
 
+See [docs/install.md](install.md) for full platform instructions and the release trust model.
+
 ### 2. Direct Go Install
+
 ```bash
 go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
 ```
+
 *(Matches the `github.com/mohammedrefaat/go-anything` module path in `go.mod`; v2+ Go module installs require a `/v2` module path suffix.)*
+
+### 3. npm Wrapper (`packaging/npm`)
+
+The `packaging/npm` package wraps the GitHub Release binary with SHA-256 verification during `postinstall`. Note that Homebrew and Scoop packages are not currently published.
 
 ---
 

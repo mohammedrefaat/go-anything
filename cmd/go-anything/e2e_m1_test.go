@@ -96,7 +96,7 @@ func TestE2E_M1_HTTPReplay(t *testing.T) {
 		switch r.URL.Path {
 		case "/health":
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(fmt.Sprintf(`{"status":"healthy","uptime_ms":%d}`, time.Now().UnixNano())))
+			_, _ = w.Write([]byte(fmt.Sprintf(`{"status":"healthy","uptime_ms":%d}`, 100+(time.Now().UnixNano()%900))))
 		case "/users/1":
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{"role":"admin","name":"Alice","id":1}`))

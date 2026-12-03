@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.4] - 2026-12-02
+
+Launch readiness and developer-experience release improving installation reliability, documentation consistency, first-time user onboarding, and community workflows.
+
+### Added
+- **Verified Cross-Platform Installers**: Added [`packaging/install.sh`](packaging/install.sh) and [`packaging/install.ps1`](packaging/install.ps1) with dynamic latest-release resolution, exact GoReleaser asset naming (`Linux`/`macOS`/`Windows`, `x86_64`/`arm64`), fail-closed Cosign + SHA-256 verification, and automated tests (`packaging/test_install.sh`, `packaging/test_install.ps1`, `packaging/npm/test/install.test.js`).
+- **Self-Contained Quickstart Fixture**: Added [`demo/quickstart/`](demo/quickstart/) (a deterministic Python HTTP service with health & pricing endpoints, input validation, and Go port) plus CI Quickstart validation in `.github/workflows/ci.yml`.
+- **Community & Adoption Infrastructure**: Added GitHub issue templates (`.github/ISSUE_TEMPLATE/`), `.github/PULL_REQUEST_TEMPLATE.md`, `LAUNCH_READINESS_AUDIT.md`, and `ADOPTION_PLAYBOOK.md`.
+
+### Changed
+- **Documentation & Installer Alignment**: Updated `docs/install.md`, `docs/packaging.md`, `docs/roadmap.md`, `docs/USER_GUIDE.md`, `README.md`, and `action.yml` to match actual `v1.1.x` release assets (including `.sbom.json` and `.sigstore.json`), fail-closed Cosign verification, and explicit Manual vs. AI-Assisted workflows.
+- **npm Wrapper (`packaging/npm/`)**: Updated to `1.1.4`, read version dynamically from `package.json`, and reject unsupported `win32/arm64` cleanly.
+
+## [1.1.3] - 2026-12-02
+
+### Changed
+- Removed `release-please` automation in favor of manual release tags.
+
+## [1.1.2] - 2026-12-02
+
+### Changed
+- Version bump to `v1.1.2` in release manifest prior to manual tag transition.
+
+## [1.1.1] - 2026-12-02
+
+### Changed
+- **Release Pipeline & Asset Naming**: Updated `.goreleaser.yaml` to use readable OS/arch names (`Linux`, `macOS`, `Windows`, `x86_64`, `arm64`), draft-then-publish release flow, and archive/checksum Cosign signing with SLSA build provenance attestation.
+- **Documentation & CI Hardening**: Streamlined `README.md` and `README.ar.md`, bumped `go.mod` to Go `1.27.4`, added `docs/features.md` and `docs/roadmap.md`, and hardened CI workflows (`staticcheck`, `govulncheck`, race detector, dogfood gate).
+
 ## [1.1.0] - 2026-11-29
 
 Minor release introducing hot-path strangler sidecars, end-to-end porting pipeline, differential fuzzing & benchmarking, expanded MCP agent surface, multi-tool configuration, real-world external ports, the JavaScript source adapter, and Part A hardening from `docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`.
@@ -40,7 +69,7 @@ Minor release introducing hot-path strangler sidecars, end-to-end porting pipeli
   - External Port #2 (Python Worker): Pinned commit `9f1d82acbf267bb894d01b63ef293b6e8281a1a7`, 100% case replay match, 5.69x p50 latency speedup, +472% throughput (`demo/real-world/python-worker`).
   - Dedicated JavaScript source adapter (`adapters/source/javascript`): Implements `adapterkit.LanguageAdapter` and passes full conformance suite (`conformance.RunSuite`).
   - Comprehensive documentation suite: `docs/how-it-works.md`, `docs/faq.md`, `docs/pitfalls.md`, `docs/packaging.md`, `docs/privacy.md`, `docs/real-world.md`, `docs/whole-apps.md`, and static documentation site (`docs/index.html`).
-  - Distribution channels: GoReleaser Homebrew tap, Scoop bucket, and npm wrapper package (`packaging/npm`).
+  - Distribution channels: npm wrapper package (`packaging/npm`).
 
 ### Security
 - **CI Enforcement & Supply-Chain Hardening (A3 / F4, F10)**: Restored `.github/workflows/ci.yml` with `staticcheck ./...`, `govulncheck ./...`, `go mod verify`, and dogfood `gate`; pinned all third-party GitHub Actions across workflows by 40-char commit SHA; scoped `release.yml` `id-token: write` and `contents: write` permissions strictly to the signing/release job.

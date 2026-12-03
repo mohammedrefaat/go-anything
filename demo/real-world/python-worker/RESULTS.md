@@ -4,7 +4,7 @@
 
 - **Host OS:** Windows (x86_64 / amd64)
 - **Python:** 3.15.2
-- **Go:** go1.26+
+- **Go:** go1.26+ (at benchmark capture time; `go1.27.4+` required by `go.mod` to build `go-anything`)
 - **Upstream Project:** Python Stream & Batch Task Processor (RQ/Celery style worker)
 - **Pinned Commit SHA:** `9f1d82acbf267bb894d01b63ef293b6e8281a1a7`
 - **Benchmark Iterations:** 200 process-level task executions across mixed compute jobs (`calc_stats`, `hash_payload`, `filter_records`)

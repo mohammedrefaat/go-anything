@@ -1,12 +1,13 @@
 {
   "name": "go-anything",
-  "version": "1.1.0",
+  "version": "1.1.4",
   "description": "Cross-platform npm installer for go-anything migration engine",
   "bin": {
     "go-anything": "bin/go-anything"
   },
   "scripts": {
-    "postinstall": "node scripts/install.js"
+    "postinstall": "node scripts/install.js",
+    "test": "node --test test/install.test.js"
   },
   "files": [
     "bin",
