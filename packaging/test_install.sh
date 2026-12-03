@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_SH="${SCRIPT_DIR}/install.sh"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 assert_eq() {
   local expected="$1"
@@ -35,4 +36,107 @@ if VERSION=1.1.4 GO_ANYTHING_TEST_OS="Linux" GO_ANYTHING_TEST_ARCH="armv7l" bash
   exit 1
 fi
 
-echo "PASS: install.sh dry-run platform & architecture matrix verified"
+# End-to-end local mock archive tests (Cosign failure, checksum mismatch, verified install)
+TMP_ROOT="$(mktemp -d)"
+cleanup() {
+  rm -rf "$TMP_ROOT"
+}
+trap cleanup EXIT
+
+OS_NAME="$(uname -s)"
+case "$OS_NAME" in
+  Linux) TEST_OS="Linux" ;;
+  Darwin) TEST_OS="macOS" ;;
+  *)
+    echo "SKIP: E2E mock archive test on unsupported uname '$OS_NAME'"
+    exit 0
+    ;;
+esac
+
+RAW_ARCH="$(uname -m)"
+case "$RAW_ARCH" in
+  x86_64|amd64) TEST_ARCH="x86_64" ;;
+  arm64|aarch64) TEST_ARCH="arm64" ;;
+  *)
+    echo "SKIP: E2E mock archive test on unsupported arch '$RAW_ARCH'"
+    exit 0
+    ;;
+esac
+
+MOCK_RELEASE="${TMP_ROOT}/release/v1.1.4"
+BUILD_DIR="${TMP_ROOT}/build"
+INSTALL_DIR="${TMP_ROOT}/installed"
+BIN_PASS="${TMP_ROOT}/bin-pass"
+BIN_FAIL="${TMP_ROOT}/bin-fail"
+mkdir -p "$MOCK_RELEASE" "$BUILD_DIR" "$INSTALL_DIR" "$BIN_PASS" "$BIN_FAIL"
+
+go build -ldflags "-X main.Version=1.1.4" -o "${BUILD_DIR}/go-anything" "${REPO_ROOT}/cmd/go-anything"
+
+ARTIFACT="go-anything_1.1.4_${TEST_OS}_${TEST_ARCH}.tar.gz"
+tar -czf "${MOCK_RELEASE}/${ARTIFACT}" -C "$BUILD_DIR" go-anything
+
+if command -v sha256sum >/dev/null 2>&1; then
+  REAL_HASH="$(sha256sum "${MOCK_RELEASE}/${ARTIFACT}" | awk '{print $1}')"
+elif command -v shasum >/dev/null 2>&1; then
+  REAL_HASH="$(shasum -a 256 "${MOCK_RELEASE}/${ARTIFACT}" | awk '{print $1}')"
+else
+  echo "FAIL: neither sha256sum nor shasum found" >&2
+  exit 1
+fi
+BAD_HASH="0000000000000000000000000000000000000000000000000000000000000000"
+
+printf '{"mock":"bundle"}\n' > "${MOCK_RELEASE}/checksums.txt.sigstore.json"
+
+cat > "${BIN_PASS}/cosign" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "${BIN_PASS}/cosign"
+
+cat > "${BIN_FAIL}/cosign" <<'EOF'
+#!/usr/bin/env bash
+exit 1
+EOF
+chmod +x "${BIN_FAIL}/cosign"
+
+BASE_URL="file://${TMP_ROOT}/release"
+
+# 1. Cosign verification failure must abort fail-closed
+printf '%s  %s\n' "$REAL_HASH" "$ARTIFACT" > "${MOCK_RELEASE}/checksums.txt"
+if PATH="${BIN_FAIL}:${PATH}" GO_ANYTHING_BASE_URL="$BASE_URL" \
+  bash "$INSTALL_SH" --version 1.1.4 --install-dir "$INSTALL_DIR" >/dev/null 2>&1; then
+  echo "FAIL: expected Cosign verification failure to abort installation" >&2
+  exit 1
+fi
+if [ -e "${INSTALL_DIR}/go-anything" ]; then
+  echo "FAIL: binary must not be installed when Cosign verification fails" >&2
+  exit 1
+fi
+
+# 2. Checksum mismatch must abort fail-closed
+printf '%s  %s\n' "$BAD_HASH" "$ARTIFACT" > "${MOCK_RELEASE}/checksums.txt"
+if PATH="${BIN_PASS}:${PATH}" GO_ANYTHING_BASE_URL="$BASE_URL" \
+  bash "$INSTALL_SH" --version 1.1.4 --install-dir "$INSTALL_DIR" >/dev/null 2>&1; then
+  echo "FAIL: expected SHA-256 checksum mismatch to abort installation" >&2
+  exit 1
+fi
+if [ -e "${INSTALL_DIR}/go-anything" ]; then
+  echo "FAIL: binary must not be installed when checksum verification fails" >&2
+  exit 1
+fi
+
+# 3. Successful verified installation (Cosign + SHA-256)
+printf '%s  %s\n' "$REAL_HASH" "$ARTIFACT" > "${MOCK_RELEASE}/checksums.txt"
+PATH="${BIN_PASS}:${PATH}" GO_ANYTHING_BASE_URL="$BASE_URL" \
+  bash "$INSTALL_SH" --version 1.1.4 --install-dir "$INSTALL_DIR" >/dev/null
+
+VERSION_OUT="$("${INSTALL_DIR}/go-anything" version)"
+case "$VERSION_OUT" in
+  "go-anything 1.1.4"*) ;;
+  *)
+    echo "FAIL: unexpected version output: ${VERSION_OUT}" >&2
+    exit 1
+    ;;
+esac
+
+echo "PASS: install.sh platform matrix, Cosign failure, checksum mismatch, and verified install tests passed (${VERSION_OUT})"

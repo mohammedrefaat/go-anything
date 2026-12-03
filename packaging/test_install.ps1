@@ -22,12 +22,16 @@ if (-not $failed) {
     throw "Expected ARM64 on Windows to fail with unsupported architecture error"
 }
 
-# 3. End-to-end local mock archive extraction & 'go-anything version' execution
+# 3. End-to-end local mock archive tests (Cosign failure, checksum mismatch, verified install)
 $tmpRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("ga-e2e-install-" + [System.Guid]::NewGuid().ToString("N"))
 $mockServerDir = Join-Path $tmpRoot "release\v1.1.4"
 $buildDir = Join-Path $tmpRoot "build"
 $installDir = Join-Path $tmpRoot "installed"
-New-Item -ItemType Directory -Path $mockServerDir, $buildDir, $installDir | Out-Null
+$mockBinPass = Join-Path $tmpRoot "bin-pass"
+$mockBinFail = Join-Path $tmpRoot "bin-fail"
+New-Item -ItemType Directory -Path $mockServerDir, $buildDir, $installDir, $mockBinPass, $mockBinFail | Out-Null
+
+$origPath = $env:Path
 
 try {
     $exePath = Join-Path $buildDir "go-anything.exe"
@@ -38,20 +42,73 @@ try {
     $archivePath = Join-Path $mockServerDir $archiveName
     Compress-Archive -Path $exePath -DestinationPath $archivePath -Force
 
-    $hash = (Get-FileHash -Algorithm SHA256 -Path $archivePath).Hash.ToLowerInvariant()
-    Set-Content -Path (Join-Path $mockServerDir "checksums.txt") -Value "$hash  $archiveName"
+    $realHash = (Get-FileHash -Algorithm SHA256 -Path $archivePath).Hash.ToLowerInvariant()
+    $badHash = "0" * 64
+    Set-Content -Path (Join-Path $mockServerDir "checksums.txt.sigstore.json") -Value '{"mock":"bundle"}'
 
-    # Verify fail-closed when cosign is not skipped and fails/missing (simulate by checking -SkipCosign works with warning)
+    # Mock cosign binaries
+    Set-Content -Path (Join-Path $mockBinPass "cosign.cmd") -Value "@echo off`r`nexit /b 0" -Encoding Ascii
+    Set-Content -Path (Join-Path $mockBinFail "cosign.cmd") -Value "@echo off`r`nexit /b 1" -Encoding Ascii
+
     $fileBaseUrl = "file:///" + ($tmpRoot -replace '\\', '/') + "/release"
-    $installOut = & $installPs1 -Version "1.1.4" -TestArch "AMD64" -BaseUrl $fileBaseUrl -InstallDir $installDir -SkipCosign 2>&1
-    $versionOut = & (Join-Path $installDir "go-anything.exe") version
+
+    # 3a. Cosign verification failure must abort fail-closed before installing
+    Set-Content -Path (Join-Path $mockServerDir "checksums.txt") -Value "$realHash  $archiveName"
+    $env:Path = "$mockBinFail;$origPath"
+    $cosignFailed = $false
+    try {
+        & $installPs1 -Version "1.1.4" -TestArch "AMD64" -BaseUrl $fileBaseUrl -InstallDir $installDir | Out-Null
+    } catch {
+        if ($_.Exception.Message -like "*Cosign signature verification failed*") {
+            $cosignFailed = $true
+        } else {
+            throw "Unexpected error on Cosign failure: $($_.Exception.Message)"
+        }
+    }
+    if (-not $cosignFailed) {
+        throw "Expected Cosign verification failure to abort installation"
+    }
+    if (Test-Path (Join-Path $installDir "go-anything.exe")) {
+        throw "Binary must not be installed when Cosign verification fails"
+    }
+
+    # 3b. Checksum mismatch must abort fail-closed before installing
+    Set-Content -Path (Join-Path $mockServerDir "checksums.txt") -Value "$badHash  $archiveName"
+    $env:Path = "$mockBinPass;$origPath"
+    $checksumFailed = $false
+    try {
+        & $installPs1 -Version "1.1.4" -TestArch "AMD64" -BaseUrl $fileBaseUrl -InstallDir $installDir | Out-Null
+    } catch {
+        if ($_.Exception.Message -like "*SHA-256 checksum mismatch*") {
+            $checksumFailed = $true
+        } else {
+            throw "Unexpected error on checksum mismatch: $($_.Exception.Message)"
+        }
+    }
+    if (-not $checksumFailed) {
+        throw "Expected SHA-256 checksum mismatch to abort installation"
+    }
+    if (Test-Path (Join-Path $installDir "go-anything.exe")) {
+        throw "Binary must not be installed when checksum verification fails"
+    }
+
+    # 3c. Successful verified installation (Cosign + SHA-256)
+    Set-Content -Path (Join-Path $mockServerDir "checksums.txt") -Value "$realHash  $archiveName"
+    $env:Path = "$mockBinPass;$origPath"
+    & $installPs1 -Version "1.1.4" -TestArch "AMD64" -BaseUrl $fileBaseUrl -InstallDir $installDir | Out-Null
+    $installedExe = Join-Path $installDir "go-anything.exe"
+    if (-not (Test-Path $installedExe)) {
+        throw "Expected installed binary at $installedExe"
+    }
+    $versionOut = & $installedExe version
     if ($versionOut -notlike "go-anything 1.1.4*") {
         throw "Unexpected version output: $versionOut"
     }
 
-    Write-Host "PASS: install.ps1 matrix and E2E mock archive test passed ($versionOut)" -ForegroundColor Green
+    Write-Host "PASS: install.ps1 matrix, Cosign failure, checksum mismatch, and verified install tests passed ($versionOut)" -ForegroundColor Green
 }
 finally {
+    $env:Path = $origPath
     if (Test-Path $tmpRoot) {
         Remove-Item -Recurse -Force $tmpRoot
     }

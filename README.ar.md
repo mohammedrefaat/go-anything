@@ -67,10 +67,18 @@
 
 ## البدء السريع (5 دقائق)
 
-### 1. التثبيت (GitHub Releases أو `go install`)
+### 1. التثبيت
 
-**الخيار أ — ملفات التنفيذ المترجمة مسبقاً ([GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases)):**
-نزّل الأرشيف المتوافق مع نظامك (`Linux` أو `macOS` أو `Windows`)، وتحقق من التوقيع عبر `checksums.txt` / Cosign، ثم أضف `go-anything` إلى `PATH`. راجع [docs/install.md](docs/install.md) للأوامر الكاملة.
+**الخيار أ — سكربتات التثبيت الموثقة ([GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases)):**
+```bash
+# Linux / macOS (يتحقق من توقيع Cosign وبصمة SHA-256)
+curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.sh | bash
+```
+```powershell
+# Windows PowerShell (يتحقق من توقيع Cosign وبصمة SHA-256)
+irm https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.ps1 | iex
+```
+راجع [docs/install.md](docs/install.md) لخطوات التحقق اليدوي ونموذج الثقة للإصدارات.
 
 **الخيار ب — عبر أداة Go (`Go 1.27.4+`):**
 ```bash
@@ -82,29 +90,42 @@ go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
 go-anything version && go-anything doctor
 ```
 
-### 2. تجربة عملية سريعة
+### 2. تشغيل العرض التوضيحي المستقل (5 دقائق)
+
+جرّب خدمة التسعير المكتوبة بلغة Python في [`demo/quickstart/`](demo/quickstart/) — دون أي اعتماديات خارجية:
 
 ```bash
-# 1. تهيئة مساحة العمل (--source: go | python | typescript | javascript)
-go-anything init --source=go --name=sample-service /path/to/my-service
-cd /path/to/my-service
-go-anything status
-
-# 2. تسجيل الحالات السلوكية داخل البيئة المعزولة
-go-anything record --unit unit-healthcheck --cmd "./legacy-service --health" --dir .
-
-# 3. بناء الوحدة المنفذة بلغة Go تحت مجلد modern/
-go build -o ./bin/modern-health ./modern/health/main.go
-
-# 4. إعادة التشغيل والتحقق
-go-anything replay --unit unit-healthcheck --target ./bin/modern-health --dir .
-go-anything verify unit-healthcheck --target ./bin/modern-health --profile replay --dir .
-
-# 5. الاعتماد والترقية والإزالة بيد الإنسان فقط (CLI فقط)
-go-anything approve unit-healthcheck --skip-shadow
-go-anything promote unit-healthcheck
-go-anything lift unit-healthcheck
+# تشغيل آلي كامل (تهيئة، تسجيل 5 حالات، بناء نسخة Go، إعادة التشغيل والمقارنة)
+bash demo/quickstart/run_quickstart.sh
 ```
+
+أو نفّذ الخطوات يدوياً (الدليل الكامل في [docs/quickstart.md](docs/quickstart.md)):
+
+```bash
+WORK_DIR=$(mktemp -d) && cp -r demo/quickstart/. "$WORK_DIR/" && cd "$WORK_DIR"
+go-anything init --source=python --name=pricing-service .
+go-anything analyze --source=python --dir=.
+
+# الطرفية 1: تشغيل خدمة Python الأصلية
+PORT=8081 python3 python/app.py
+
+# الطرفية 2: تسجيل حالات المسار السليم ومسارات الخطأ (trap)
+go-anything record --unit=pricing --kind=happy --url=http://127.0.0.1:8081/health --dir=.
+go-anything record --unit=pricing --kind=happy --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"' --dir=.
+go-anything record --unit=pricing --kind=trap --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":0}"' --dir=.
+
+# الطرفية 3: تشغيل نسخة Go
+PORT=8082 go run ./go
+
+# الطرفية 2: إعادة التشغيل والتحقق من التطابق
+go-anything replay --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+go-anything diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+```
+
+### 3. سير العمل اليدوي مقابل المدعوم بالذكاء الاصطناعي
+
+- **سير العمل اليدوي:** يكتب المهندسون كود Go مباشرةً، ويشغّلون `replay` و`diff` و`gate`، ويتحكمون في `approve` و`promote` و`lift`.
+- **سير العمل المدعوم بالذكاء الاصطناعي (MCP):** شغّل `go-anything setup` لتسجيل خادم MCP ذي 14 أداة عبر `stdio` (`go-anything mcp`) مع Claude Code أو Cursor أو Codex أو Gemini أو OpenCode. يتلقى الوكيل بيانات وصفية منقّحة للوحدة وفروقات الاختبار، ويكتب كود Go ضمن النطاق، ويشغّل `verify_diff` و`run_gate` — بينما تبقى أوامر `approve` و`promote` و`lift` وتوجيه الحركة **أوامر CLI بيد الإنسان فقط**. راجع [docs/quickstart.md](docs/quickstart.md).
 
 ---
 
