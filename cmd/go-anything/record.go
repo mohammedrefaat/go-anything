@@ -442,6 +442,12 @@ func createHTTPExecutionFunc(targetURL string, effectsMgr *effects.Manager) reco
 				bodyReader = strings.NewReader(b)
 			case []byte:
 				bodyReader = bytes.NewReader(b)
+			default:
+				data, err := json.Marshal(b)
+				if err != nil {
+					return nil, fmt.Errorf("failed to marshal request body: %w", err)
+				}
+				bodyReader = bytes.NewReader(data)
 			}
 		}
 

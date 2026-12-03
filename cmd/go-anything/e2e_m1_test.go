@@ -356,3 +356,66 @@ func TestE2E_M1_StatusReflectsLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, stdout.String(), "Recorded")
 }
+
+func TestE2E_RecordCurl_JSONBodyAndReplay(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "ga-e2e-curl-*")
+	require.NoError(t, err)
+	defer os.RemoveAll(tempDir)
+
+	var stdout, stderr bytes.Buffer
+	err = runCLI([]string{"init", "--source=python", "--name=quote-service", tempDir}, &stdout, &stderr)
+	require.NoError(t, err)
+
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/quote" || r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		var body struct {
+			SKU string `json:"sku"`
+			Qty int    `json:"qty"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":"invalid json"}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"sku":   body.SKU,
+			"qty":   body.Qty,
+			"total": 1500 * body.Qty,
+		})
+	})
+
+	origSrv := httptest.NewServer(handler)
+	defer origSrv.Close()
+
+	portedSrv := httptest.NewServer(handler)
+	defer portedSrv.Close()
+
+	curlCmd := fmt.Sprintf(`curl -X POST %s/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"`, origSrv.URL)
+	stdout.Reset()
+	stderr.Reset()
+	err = runCLI([]string{
+		"record",
+		"--unit=pricing",
+		"--kind=happy",
+		"--curl=" + curlCmd,
+		"--dir=" + tempDir,
+	}, &stdout, &stderr)
+	require.NoError(t, err, "record --curl failed: %s", stderr.String())
+
+	stdout.Reset()
+	stderr.Reset()
+	err = runCLI([]string{
+		"replay",
+		"--unit=pricing",
+		"--target=" + portedSrv.URL,
+		"--dir=" + tempDir,
+	}, &stdout, &stderr)
+	require.NoError(t, err, "replay failed: %s\n%s", stderr.String(), stdout.String())
+	assert.Contains(t, stdout.String(), "PASS: 100% replay matched (1/1 cases)")
+}
