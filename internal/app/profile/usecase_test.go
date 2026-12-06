@@ -147,3 +147,36 @@ func TestProfile_ValidationErrors(t *testing.T) {
 	_, err := uc.Run(context.Background(), profile.Input{})
 	assert.ErrorContains(t, err, "unit ID is required")
 }
+
+func TestProfile_LargeInt64CallCount(t *testing.T) {
+	port := &fakeProfilePort{
+		profileUnitFunc: func(ctx context.Context, dir, unitID, language string, top int) (*profile.ProfileExecutionResult, error) {
+			return &profile.ProfileExecutionResult{
+				Language:        "python",
+				Profiler:        "cProfile",
+				TotalDurationMS: 42.0,
+				Candidates: []profile.Candidate{
+					{
+						FunctionName:      "hot_loop",
+						File:              "loop.py",
+						Line:              10,
+						SelfPercent:       90.0,
+						CumulativePercent: 95.0,
+						CallCount:         5_000_000_000,
+						IsPureHeuristic:   true,
+						PurityReason:      "pure loop (heuristic)",
+					},
+				},
+			}, nil
+		},
+	}
+
+	out, err := profile.New(port).Run(context.Background(), profile.Input{UnitID: "unit-loop", Top: 5})
+	require.NoError(t, err)
+	require.Len(t, out.Candidates, 1)
+	assert.Equal(t, int64(5_000_000_000), out.Candidates[0].CallCount)
+
+	data, err := json.Marshal(out)
+	require.NoError(t, err)
+	require.NoError(t, schemas.ValidateV2("profile.report.schema.json", data))
+}

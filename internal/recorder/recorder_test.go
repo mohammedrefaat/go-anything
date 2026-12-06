@@ -293,3 +293,29 @@ func TestRecordCase_DualRunAndJSONLPersistence(t *testing.T) {
 		t.Errorf("expected rules.json to contain wildcards, got 0")
 	}
 }
+
+func TestSaveCase_PathTraversalRejected(t *testing.T) {
+	store := state.NewStore(t.TempDir())
+	rec := New(Config{Store: store})
+
+	tests := []struct {
+		name   string
+		unitID string
+	}{
+		{name: "empty", unitID: ""},
+		{name: "dot", unitID: "."},
+		{name: "parent", unitID: ".."},
+		{name: "relative_escape", unitID: "../outside"},
+		{name: "nested_escape", unitID: "pkg/../../outside"},
+		{name: "absolute_unix", unitID: "/etc/passwd"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := rec.SaveCase(tc.unitID, &adapterkit.Case{UnitID: tc.unitID})
+			if err == nil {
+				t.Fatalf("expected error for unitID %q, got nil", tc.unitID)
+			}
+		})
+	}
+}

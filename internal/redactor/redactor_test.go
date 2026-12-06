@@ -471,3 +471,26 @@ func TestRedactValueEmbeddedJSON(t *testing.T) {
 		t.Fatalf("expected recursive redaction error, got %v", err)
 	}
 }
+
+func FuzzRedactString(f *testing.F) {
+	f.Add("")
+	f.Add("AKIAIOSFODNN7EXAMPLE")
+	f.Add("Authorization: Bearer ghp_1234567890abcdef1234567890abcdef1234")
+	f.Add(`{"email":"buyer@megacorp.internal","token":"sk_test_fakekey123456789012345678"}`)
+	f.Add("-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0Y1234567890abcdef\n-----END RSA PRIVATE KEY-----")
+
+	r := New()
+	f.Fuzz(func(t *testing.T, input string) {
+		out1, _, err := r.RedactString(input)
+		if err != nil {
+			t.Fatalf("RedactString returned unexpected error: %v", err)
+		}
+		out2, _, err := r.RedactString(input)
+		if err != nil {
+			t.Fatalf("RedactString second call returned unexpected error: %v", err)
+		}
+		if out1 != out2 {
+			t.Fatalf("RedactString non-deterministic output: %q vs %q", out1, out2)
+		}
+	})
+}
