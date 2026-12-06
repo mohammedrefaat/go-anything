@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -253,7 +254,28 @@ func (r *Recorder) SaveCase(unitID string, c *adapterkit.Case) error {
 	defer r.mu.Unlock()
 
 	casesDir := r.cfg.Store.CasesDir()
-	caseFile := filepath.Join(casesDir, filepath.FromSlash(unitID)+".jsonl")
+
+	cleanUnit := filepath.Clean(filepath.FromSlash(unitID))
+	if cleanUnit == "" || cleanUnit == "." || filepath.IsAbs(cleanUnit) || strings.HasPrefix(cleanUnit, "..") {
+		return fmt.Errorf("invalid unit ID %q: path traversal forbidden", unitID)
+	}
+
+	baseAbs, err := filepath.Abs(casesDir)
+	if err != nil {
+		return fmt.Errorf("failed to resolve cases directory: %w", err)
+	}
+
+	caseFileCandidate := filepath.Join(baseAbs, cleanUnit+".jsonl")
+	caseFile, err := filepath.Abs(caseFileCandidate)
+	if err != nil {
+		return fmt.Errorf("failed to resolve case file path: %w", err)
+	}
+
+	basePrefix := baseAbs + string(os.PathSeparator)
+	if caseFile != baseAbs && !strings.HasPrefix(caseFile, basePrefix) {
+		return fmt.Errorf("invalid unit ID %q: path escapes cases directory", unitID)
+	}
+
 	if err := os.MkdirAll(filepath.Dir(caseFile), 0755); err != nil {
 		return fmt.Errorf("failed to create cases directory: %w", err)
 	}
