@@ -160,6 +160,19 @@ func TestExitGate_TwoRunsProduceIdenticalOutputWithWildcards(t *testing.T) {
 	}
 }
 
+func TestSaveCase_TrailingSlashInUnitID(t *testing.T) {
+	store := state.NewStore(t.TempDir())
+	rec := New(Config{Store: store})
+
+	if err := rec.SaveCase("pkg/", &adapterkit.Case{UnitID: "pkg/"}); err != nil {
+		t.Fatalf("SaveCase failed: %v", err)
+	}
+
+	if _, err := os.Stat(filepath.Join(store.CasesDir(), "pkg", ".jsonl")); err != nil {
+		t.Fatalf("case file was not saved at the reader's expected path: %v", err)
+	}
+}
+
 func TestRecordCase_DualRunAndJSONLPersistence(t *testing.T) {
 	tempWorkspace := t.TempDir()
 	store := state.NewStore(tempWorkspace)

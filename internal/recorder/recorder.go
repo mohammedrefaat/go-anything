@@ -265,7 +265,7 @@ func (r *Recorder) SaveCase(unitID string, c *adapterkit.Case) error {
 		return fmt.Errorf("failed to resolve cases directory: %w", err)
 	}
 
-	caseFileCandidate := filepath.Join(baseAbs, cleanUnit+".jsonl")
+	caseFileCandidate := filepath.Join(baseAbs, filepath.FromSlash(unitID+".jsonl"))
 	caseFile, err := filepath.Abs(caseFileCandidate)
 	if err != nil {
 		return fmt.Errorf("failed to resolve case file path: %w", err)
