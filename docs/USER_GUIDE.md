@@ -134,7 +134,7 @@ go install ./cmd/go-anything
 
 # Verify the CLI installation
 go-anything version
-# Output: go-anything 1.1.4 (profile: full, jobs: 8)
+# Output: go-anything 1.1.6 (profile: full, jobs: 8)
 ```
 
 Alternatively, build a standalone binary locally:

@@ -124,6 +124,14 @@ async function install(options = {}) {
       ]);
     } else {
       execFileSync('tar', ['-xzf', tmpArchive, '-C', binDir]);
+      const extractedBin = path.join(binDir, 'go-anything');
+      if (fs.existsSync(extractedBin)) {
+        fs.chmodSync(extractedBin, 0o755);
+      }
+      const cliShim = path.join(binDir, 'cli.js');
+      if (fs.existsSync(cliShim)) {
+        fs.chmodSync(cliShim, 0o755);
+      }
     }
 
     if (fs.existsSync(tmpArchive)) fs.unlinkSync(tmpArchive);

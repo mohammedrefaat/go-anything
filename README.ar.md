@@ -3,8 +3,8 @@
   <img src="assets/go-anything.svg" alt="شخصية Go تحوّل الأكواد متعددة اللغات إلى وحدات Go نظيفة ومعيارية" width="440" />
 
   <h1>go-anything</h1>
-  <p><strong>ترحيل تدريجي وموثق بالأدلة إلى لغة Go — وحدةً بـوحدة.</strong></p>
-  <p>استبدل عمليات إعادة الكتابة الشاملة عالية المخاطر بترحيل تدريجي (Strangler Pattern) مدعوم بأدلة السلوك المسجلة، وبوابات الجودة الآلية، وتحكم بشري كامل في الإطلاق.</p>
+  <p><strong>إطار عمل مدعوم بالذكاء الاصطناعي وموثق بالأدلة لتحديث التطبيقات القديمة إلى لغة Go بأمان وبشكل تدريجي.</strong></p>
+  <p>لا يقوم <code>go-anything</code> بترجمة الكود بشكل أعمى؛ بل ينسّق عملية الترحيل، ويلتقط السلوك الفعلي للنظام، ويتحقق من تطبيق Go عبر إعادة التشغيل السلوكي والاختبار التفاضلي، ويضبط التحول في بيئة الإنتاج. يكتب المهندسون أو وكلاء الذكاء الاصطناعي كود Go، بينما يجعل <code>go-anything</code> الترحيل قابلاً للقياس والتحقق.</p>
 
   <p>
     <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -167,13 +167,13 @@ flowchart LR
 | **Node.js REST API** (`typicode/json-server`) | 5 نقاط نهاية HTTP مختلطة (`/health`, `/items`, `POST /items`, 404) | 100% (9/9) | `0.368 ms` ← `0.266 ms` | **أسرع بـ 1.38x** (`+41.7%` req/s) |
 | **Python Task Worker** | مهام CLI على مستوى العملية (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` ← `14.796 ms` | **أسرع بـ 5.69x** (`+472%` tasks/s) |
 
-**المنهجية وإعادة الإنتاج:**
-- **البيئة والإصدارات المسجلة:** Windows (`x86_64`/`amd64`)، Node.js `v26.12.1`، Python `3.15.2`، Go `go1.26+` (مواصفات المعالج والذاكرة تعتمد على جهاز التشغيل).
-- **التكرارات والإحماء (Warm-up):**
-  - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): `20` طلب إحماء، و`500` طلب مقاس. إعادة التجربة: `make demo-node`.
-  - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): `5` تشغيلات إحماء، و`200` استدعاء Python مقابل `1,000` استدعاء Go على مستوى العملية (يشمل زمن بدء العملية). إعادة التجربة: `make demo-python`.
+**المنهجية والشفافية وإعادة الإنتاج:**
+- **البيئة المسجلة:** Windows (`x86_64`/`amd64`)، Node.js `v26.12.1`، Python `3.15.2`، Go `go1.26+` وقت القياس (`go1.27.4+` مطلوب لبناء `go-anything`). لم تُسجَّل مواصفات المعالج والذاكرة (CPU/RAM) أو الانحراف المعياري في ملفات `raw_bench_*.json` التاريخية.
+- **نطاق المقارنة وزمن بدء التشغيل:**
+  - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): طلبات HTTP متسلسلة من طرف إلى طرف ضد خادم محلي يعمل مسبقاً (لا يشمل زمن بدء العملية)؛ `20` طلب إحماء، و`500` طلب مقاس. إعادة التجربة: `make demo-node`.
+  - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): تشغيل على مستوى العملية (`subprocess.run`) **يشمل زمن بدء العملية** في كل تكرار؛ `5` تشغيلات إحماء، و`200` استدعاء Python و`200` استدعاء Go في الملفات المسجلة (`bench.py` يستخدم `1,000` افتراضياً لـ Go عند إعادة التشغيل). إعادة التجربة: `make demo-python`.
 - **البيانات الخام والسكربتات:** [`node-rest-api/RESULTS.md`](demo/real-world/node-rest-api/RESULTS.md) ([`raw_bench_node.json`](demo/real-world/node-rest-api/raw_bench_node.json), [`raw_bench_go.json`](demo/real-world/node-rest-api/raw_bench_go.json)) · [`python-worker/RESULTS.md`](demo/real-world/python-worker/RESULTS.md) ([`raw_bench_python.json`](demo/real-world/python-worker/raw_bench_python.json), [`raw_bench_go.json`](demo/real-world/python-worker/raw_bench_go.json)).
-- **تنبيه مهم:** هذه النتائج خاصة بهذه الأحمال والبيئات المحددة فقط، وليست ضماناً بأن كل تطبيق سيحقق نفس نسبة التسريع.
+- **تنبيه مهم:** هذه قياسات محلية تاريخية لهذه الأحمال والبيئات المحددة فقط، وليست ضمانات أداء مستقلة لكل تطبيق. راجع [docs/real-world.md](docs/real-world.md) لإجراء القياس القابل لإعادة الإنتاج.
 
 ---
 

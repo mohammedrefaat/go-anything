@@ -7,9 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-06
+
+Launch-readiness, documentation consistency, and distribution verification release.
+
+### Changed
+- **Positioning & Documentation Consistency**: Updated `README.md`, `README.ar.md`, and `docs/index.html` with clear framework positioning; updated current release references across `docs/roadmap.md`, `docs/USER_GUIDE.md`, `action.yml`, `ADOPTION_PLAYBOOK.md`, `LAUNCH_READINESS_AUDIT.md`, and `.github/ISSUE_TEMPLATE/bug_report.yml` (preserving `profile_version: "1.1.0"`).
+- **Benchmark Transparency (`README.md`, `README.ar.md`, `docs/real-world.md`)**: Qualified historical benchmark results (`1.38x` Node.js, `5.69x` Python worker), corrected Python Go-run iteration count (`200`), documented process-startup vs. end-to-end HTTP scope, noted missing hardware/variance metadata, and added a reproducible contributor benchmark procedure.
+- **npm Wrapper (`packaging/npm/`) & Packaging Docs (`docs/packaging.md`)**: Bumped `packaging/npm/package.json` to `1.1.6`, added cross-platform `bin/cli.js` shim and `LICENSE`, added non-Windows `chmod 0755` handling, and explicitly documented that `packaging/npm` is unreleased on npm and verifies SHA-256 only (not Cosign).
+
+### Added
+- **Missing-Cosign Fail-Closed Installer Tests**: Added explicit missing-`cosign` fail-closed test cases to `packaging/test_install.sh` and `packaging/test_install.ps1` and updated `packaging/npm/test/install.test.js` with `bin/cli.js` shim verification.
+
+## [1.1.5] - 2026-12-06
+
+Patch release fixing `record --curl` JSON body marshaling, hardening path handling and fuzzing, and expanding CI and installer verification.
+
 ### Fixed
-- **HTTP Curl Recording (`cmd/go-anything/record.go`)**: Marshal structured JSON request bodies (`default: json.Marshal`) when replaying/recording `--curl` POST requests (`3844b0e`, recommended for `v1.1.5` patch release).
-- **Documentation & Hygiene**: Updated `README.ar.md` with the self-contained Python-to-Go Quickstart, fixed `docs/index.html` `STATUS.md` link for GitHub Pages `/docs` root, expanded `packaging/test_install.{sh,ps1}` for Cosign failure, checksum mismatch, and verified install, added `install-windows` CI job, and removed tracked Python `__pycache__`/`.pyc` files.
+- **HTTP Curl Recording (`cmd/go-anything/record.go`)**: Marshal structured JSON request bodies (`default: json.Marshal`) when replaying/recording `--curl` POST requests (`3844b0e`).
+- **Security & Path Hardening**: Fixed code scanning alert #12 for uncontrolled path expressions (`c7a6dea`), matched case reader paths for unit IDs with trailing slashes (`6c8f2ab`), and hardened paths, counts, and fuzzing (`ac22cf4`).
+- **Documentation & Hygiene**: Updated `README.ar.md` with the self-contained Python-to-Go Quickstart, fixed `docs/index.html` `STATUS.md` link for GitHub Pages `/docs` root, expanded `packaging/test_install.{sh,ps1}` for Cosign failure, checksum mismatch, and verified install, added `install-windows` CI job, and removed tracked Python `__pycache__`/`.pyc` files (`bdbc42e`, `d102905`).
 
 ## [1.1.4] - 2026-12-03
 

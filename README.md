@@ -3,8 +3,8 @@
   <img src="assets/go-anything.svg" alt="A Gopher transforms multi-language code into clean, modular Go blocks" width="440" />
 
   <h1>go-anything</h1>
-  <p><strong>Incremental, evidence-based migration to Go—one verified unit at a time.</strong></p>
-  <p>Replace high-risk big-bang rewrites with a strangler migration backed by recorded behavioral parity, quality gates, and human-only cutover controls.</p>
+  <p><strong>An AI-assisted, evidence-driven framework for modernizing legacy applications to Go, safely and incrementally.</strong></p>
+  <p>go-anything does not blindly translate your code. It orchestrates the migration process, captures existing behavior, verifies the Go implementation through behavioral replay and differential testing, and controls production cutovers. Engineers or AI agents implement the Go code; go-anything makes the migration measurable and verifiable.</p>
 
   <p>
     <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -166,13 +166,13 @@ Reproducible local benchmarks from `demo/real-world/` ([full case studies](docs/
 | **Node.js REST API** (`typicode/json-server`) | 5 mixed HTTP endpoints (`/health`, `/items`, `POST /items`, 404) | 100% (9/9) | `0.368 ms` → `0.266 ms` | **1.38x faster** (`+41.7%` req/s) |
 | **Python Task Worker** | Process-level CLI tasks (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` → `14.796 ms` | **5.69x faster** (`+472%` tasks/s) |
 
-**Methodology & Reproducibility:**
-- **Host & Versions (as recorded):** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.4+` required by `go.mod` to build `go-anything`).
-- **Iterations & Warm-up:**
-  - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): `20` warm-up requests, `500` timed requests. Reproduce: `make demo-node`.
-  - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): `5` warm-up runs, `200` Python / `1,000` Go timed subprocess invocations (includes process startup overhead). Reproduce: `make demo-python`.
+**Methodology, Transparency & Reproducibility:**
+- **Recorded Environment:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.4+` required by `go.mod` to build `go-anything`). Hardware specs (CPU/RAM) and variance/standard deviation were not recorded in the historical `raw_bench_*.json` runs.
+- **Comparison Scope & Overhead:**
+  - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): End-to-end sequential HTTP requests against a long-running local server (excludes process startup overhead); `20` warm-up requests, `500` timed requests. Reproduce: `make demo-node`.
+  - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): Per-invocation subprocess execution (`subprocess.run`) including **process startup overhead** on every iteration; `5` warm-up runs, `200` Python and `200` Go timed runs in the recorded JSONs (`bench.py` defaults Go to `1,000` on re-runs). Reproduce: `make demo-python`.
 - **Raw Data & Scripts:** [`node-rest-api/RESULTS.md`](demo/real-world/node-rest-api/RESULTS.md) ([`raw_bench_node.json`](demo/real-world/node-rest-api/raw_bench_node.json), [`raw_bench_go.json`](demo/real-world/node-rest-api/raw_bench_go.json)) · [`python-worker/RESULTS.md`](demo/real-world/python-worker/RESULTS.md) ([`raw_bench_python.json`](demo/real-world/python-worker/raw_bench_python.json), [`raw_bench_go.json`](demo/real-world/python-worker/raw_bench_go.json)).
-- **Scope Caveat:** These numbers reflect only these specific workloads and environments—they are **not** a guarantee that every application will achieve the same speedup.
+- **Scope Caveat:** These are historical local measurements for these specific workloads and environments—they are **not** independently reproducible performance guarantees across arbitrary applications. See [docs/real-world.md](docs/real-world.md) for the reproducible benchmark procedure.
 
 ---
 

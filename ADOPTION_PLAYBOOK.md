@@ -1,4 +1,4 @@
-# Go Anything — Open Source Adoption Playbook (v1.1.4)
+# Go Anything — Open Source Adoption Playbook (v1.1.6)
 
 This playbook outlines how first-time users discover, evaluate, adopt, and contribute to `go-anything` without mandatory telemetry or invasive tracking.
 
@@ -17,22 +17,16 @@ This playbook outlines how first-time users discover, evaluate, adopt, and contr
 
 ## 2. Manual GitHub Community Activation Steps
 
-Repository-level settings are not modified automatically by scripts. Before announcing `v1.1.4`, a maintainer should verify:
+Repository-level settings are not modified automatically by scripts. Before announcing `v1.1.6`, a maintainer should verify:
 
-1. **Enable GitHub Discussions:**
-   - Go to **Settings → General → Features → Discussions** and check **Discussions**.
-   - Configure the following 5 categories (with recommended discussion format):
-     - **Announcements** (*Announcement* — maintainer-only releases, security notices & roadmap updates)
-     - **Q&amp;A** (*Question / Answer* — troubleshooting, installation, and usage questions with accepted answers)
-     - **Ideas** (*Open-ended discussion* — feature proposals & new source/target adapter ideas)
-     - **Show and Tell** (*Open-ended discussion* — community migrations, case studies & benchmarks)
-     - **Migration Experiences** (*Open-ended discussion* — lessons learned, edge cases & Go semantic traps)
-   - Pin a brief welcome thread in **Announcements** linking to `README.md`, `docs/quickstart.md`, and `SECURITY.md`.
+1. **GitHub Discussions (Enabled — `has_discussions: true`):**
+   - Currently active categories: **Announcements**, **General**, **Ideas**, **Polls**, **Q&amp;A**, and **Show and Tell**.
+   - **Remaining manual step:** Create the **Migration Experiences** (*Open-ended discussion* — lessons learned, edge cases & Go semantic traps) category in **Settings → General → Features → Discussions** (and optionally prune unused default categories such as **Polls**), then pin a welcome thread in **Announcements** linking to `README.md`, `docs/quickstart.md`, and `SECURITY.md`.
 2. **Verify Repository Metadata:**
-   - Homepage URL: set to GitHub Pages URL if `docs/` Pages deployment is enabled.
-   - Topics: `golang`, `go`, `software-migration`, `legacy-modernization`, `ai-agents`, `mcp`, `differential-testing`, `strangler-pattern`, `developer-tools`.
-3. **Enable GitHub Pages (optional):**
-   - **Settings → Pages → Deploy from branch `main` (`/docs`)** to serve `docs/index.html`.
+   - **Description & Topics:** Configured (`ai-agents`, `code-migration`, `developer-tools`, `differential-testing`, `go`, `golang`, `legacy-modernization`, `mcp`, `strangler-pattern`).
+   - **Remaining manual step (Homepage URL):** Currently unset in GitHub repo settings; set to `https://mohammedrefaat.github.io/go-anything/` under **Settings → General**.
+3. **GitHub Pages (Enabled — `has_pages: true`):**
+   - Deployed at `https://mohammedrefaat.github.io/go-anything/` serving `docs/index.html`.
 
 ---
 

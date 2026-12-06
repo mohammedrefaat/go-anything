@@ -29,17 +29,17 @@ test('resolveTarget rejects unsupported architectures including win32/arm64', ()
 
 test('buildArchiveName matches GoReleaser template', () => {
   const target = resolveTarget('linux', 'x64');
-  assert.equal(buildArchiveName('v1.1.4', target), 'go-anything_1.1.4_Linux_x86_64.tar.gz');
-  assert.equal(buildArchiveName('1.1.4', target), 'go-anything_1.1.4_Linux_x86_64.tar.gz');
+  assert.equal(buildArchiveName('v1.1.6', target), 'go-anything_1.1.6_Linux_x86_64.tar.gz');
+  assert.equal(buildArchiveName('1.1.6', target), 'go-anything_1.1.6_Linux_x86_64.tar.gz');
 });
 
 test('parseChecksum matches exact archive filename', () => {
   const content = [
-    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  go-anything_1.1.4_Linux_arm64.tar.gz',
-    'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB  go-anything_1.1.4_Linux_x86_64.tar.gz'
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  go-anything_1.1.6_Linux_arm64.tar.gz',
+    'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB  go-anything_1.1.6_Linux_x86_64.tar.gz'
   ].join('\n');
   assert.equal(
-    parseChecksum(content, 'go-anything_1.1.4_Linux_x86_64.tar.gz'),
+    parseChecksum(content, 'go-anything_1.1.6_Linux_x86_64.tar.gz'),
     'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
   );
   assert.equal(parseChecksum(content, 'missing.tar.gz'), null);
@@ -74,7 +74,7 @@ test('install aborts fail-closed on checksum mismatch', async () => {
   const server = http.createServer((req, res) => {
     if (req.url.endsWith('checksums.txt')) {
       res.writeHead(200);
-      res.end('0000000000000000000000000000000000000000000000000000000000000000  go-anything_1.1.4_Linux_x86_64.tar.gz\n');
+      res.end('0000000000000000000000000000000000000000000000000000000000000000  go-anything_1.1.6_Linux_x86_64.tar.gz\n');
       return;
     }
     res.writeHead(200);
@@ -89,7 +89,7 @@ test('install aborts fail-closed on checksum mismatch', async () => {
       () => install({
         platform: 'linux',
         arch: 'x64',
-        version: '1.1.4',
+        version: '1.1.6',
         binDir: tmpDir,
         baseUrl: `http://127.0.0.1:${port}`
       }),
@@ -100,4 +100,13 @@ test('install aborts fail-closed on checksum mismatch', async () => {
     server.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('package.json bin shim exists and version matches 1.1.6', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  assert.equal(pkg.version, '1.1.6');
+  const binRel = pkg.bin['go-anything'];
+  assert.ok(binRel, 'package.json must define bin.go-anything');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', binRel)), `bin shim ${binRel} must exist`);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'LICENSE')), 'LICENSE must exist in packaging/npm');
 });

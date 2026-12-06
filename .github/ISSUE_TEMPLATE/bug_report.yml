@@ -11,7 +11,7 @@ body:
     attributes:
       label: go-anything Version
       description: Output of `go-anything version`
-      placeholder: "go-anything 1.1.4 (profile: full, jobs: 8)"
+      placeholder: "go-anything 1.1.6 (profile: full, jobs: 8)"
     validations:
       required: true
   - type: input

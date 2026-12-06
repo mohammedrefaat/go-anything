@@ -47,9 +47,9 @@ go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
 
 *(Matches the `github.com/mohammedrefaat/go-anything` module path in `go.mod`; v2+ Go module installs require a `/v2` module path suffix.)*
 
-### 3. npm Wrapper (`packaging/npm`)
+### 3. npm Wrapper (`packaging/npm` — Unreleased / Source-Only)
 
-The `packaging/npm` package wraps the GitHub Release binary with SHA-256 verification during `postinstall`. Note that Homebrew and Scoop packages are not currently published.
+The `packaging/npm` wrapper is maintained in-repo with SHA-256 verification during `postinstall` (and does **not** invoke Cosign automatically). It is **not yet published to the npm registry**, and Homebrew/Scoop packages are not currently published.
 
 ---
 
