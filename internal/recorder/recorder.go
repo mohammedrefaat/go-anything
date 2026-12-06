@@ -260,24 +260,30 @@ func (r *Recorder) SaveCase(unitID string, c *adapterkit.Case) error {
 		return fmt.Errorf("invalid unit ID %q: path traversal forbidden", unitID)
 	}
 
+	relPath := filepath.Clean(filepath.FromSlash(unitID + ".jsonl"))
+	if !filepath.IsLocal(relPath) {
+		return fmt.Errorf("invalid unit ID %q: path escapes cases directory", unitID)
+	}
+
 	baseAbs, err := filepath.Abs(casesDir)
 	if err != nil {
 		return fmt.Errorf("failed to resolve cases directory: %w", err)
 	}
 
-	caseFileCandidate := filepath.Join(baseAbs, filepath.FromSlash(unitID+".jsonl"))
-	caseFile, err := filepath.Abs(caseFileCandidate)
-	if err != nil {
-		return fmt.Errorf("failed to resolve case file path: %w", err)
-	}
-
-	basePrefix := baseAbs + string(os.PathSeparator)
-	if caseFile != baseAbs && !strings.HasPrefix(caseFile, basePrefix) {
-		return fmt.Errorf("invalid unit ID %q: path escapes cases directory", unitID)
-	}
-
-	if err := os.MkdirAll(filepath.Dir(caseFile), 0755); err != nil {
+	if err := os.MkdirAll(baseAbs, 0755); err != nil {
 		return fmt.Errorf("failed to create cases directory: %w", err)
+	}
+
+	root, err := os.OpenRoot(baseAbs)
+	if err != nil {
+		return fmt.Errorf("failed to open cases root: %w", err)
+	}
+	defer root.Close()
+
+	if relDir := filepath.Dir(relPath); relDir != "." {
+		if err := root.MkdirAll(relDir, 0755); err != nil {
+			return fmt.Errorf("failed to create unit case directory: %w", err)
+		}
 	}
 
 	data, err := json.Marshal(c)
@@ -285,14 +291,14 @@ func (r *Recorder) SaveCase(unitID string, c *adapterkit.Case) error {
 		return fmt.Errorf("failed to marshal case: %w", err)
 	}
 
-	f, err := os.OpenFile(caseFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	f, err := root.OpenFile(relPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err != nil {
 		return fmt.Errorf("failed to open case file: %w", err)
 	}
 	defer f.Close()
 
 	if _, err := f.Write(append(data, '\n')); err != nil {
-		return fmt.Errorf("failed to write case to %s: %w", caseFile, err)
+		return fmt.Errorf("failed to write case to %s: %w", relPath, err)
 	}
 	return f.Sync()
 }

@@ -15,7 +15,7 @@ type Candidate struct {
 	Line              int     `json:"line,omitempty"`
 	SelfPercent       float64 `json:"self_percent"`
 	CumulativePercent float64 `json:"cumulative_percent"`
-	CallCount         int     `json:"call_count"`
+	CallCount         int64   `json:"call_count"`
 	IsPureHeuristic   bool    `json:"is_pure_heuristic"`
 	PurityReason      string  `json:"purity_reason"`
 }

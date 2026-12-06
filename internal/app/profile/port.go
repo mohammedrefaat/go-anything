@@ -129,13 +129,14 @@ func (p *DefaultProfilePort) runPythonCProfile(ctx context.Context, dir, unitID 
 	var candidates []Candidate
 	for _, e := range rep.Entries {
 		isPure, reason := evaluatePurity(e.Function, "")
+		calls := max(e.Calls, 0)
 		candidates = append(candidates, Candidate{
 			FunctionName:      e.Function,
 			File:              e.Filename,
 			Line:              e.LineNumber,
 			SelfPercent:       e.HotnessScore * 100,
 			CumulativePercent: e.HotnessScore * 100,
-			CallCount:         int(e.Calls),
+			CallCount:         calls,
 			IsPureHeuristic:   isPure,
 			PurityReason:      reason,
 		})
