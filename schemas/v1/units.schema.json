@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v1/units.schema.json",
+  "$id": "https://schemas.gograft.dev/v1/units.schema.json",
   "title": "Unit",
   "description": "Durable lifecycle state and metadata for a single migration unit.",
   "type": "object",

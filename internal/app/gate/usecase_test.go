@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/gate"
-	internalgate "github.com/mohammedrefaat/go-anything/internal/gate"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/schemas"
+	"github.com/mohammedrefaat/gograft/internal/app/gate"
+	internalgate "github.com/mohammedrefaat/gograft/internal/gate"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/schemas"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -47,7 +47,7 @@ func (f *fakeGatePort) GenerateScorecard(ctx context.Context, dir string, unitID
 	if f.generateScorecardFunc != nil {
 		return f.generateScorecardFunc(ctx, dir, unitID, report)
 	}
-	return "/path/to/.go-anything/reports/scorecard-" + unitID + ".md", nil
+	return "/path/to/.gograft/reports/scorecard-" + unitID + ".md", nil
 }
 
 func (f *fakeGatePort) SaveEvidence(ctx context.Context, dir string, ev *adapterkit.Evidence) error {

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/adapters/source/typescript"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit/conformance"
+	"github.com/mohammedrefaat/gograft/adapters/source/typescript"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit/conformance"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

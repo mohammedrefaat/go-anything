@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/hotpath"
-	"github.com/mohammedrefaat/go-anything/internal/sandbox"
+	"github.com/mohammedrefaat/gograft/internal/app/hotpath"
+	"github.com/mohammedrefaat/gograft/internal/sandbox"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

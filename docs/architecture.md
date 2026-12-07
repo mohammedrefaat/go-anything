@@ -1,12 +1,12 @@
-# go-anything: Architecture & Implementation Plan (v3)
+# gograft: Architecture & Implementation Plan (v3)
 
 Nov 18, 2026 · @mohammed refaat
 
 ## Vision and scope
 
-`go-anything` migrates an application to Go one unit at a time and proves each unit matches the original's recorded behavior before it ships.
+`gograft` migrates an application to Go one unit at a time and proves each unit matches the original's recorded behavior before it ships.
 
-It is not a code translator. The coding agent writes the Go; `go-anything` orders the work, records evidence, replays it, enforces gates, and keeps the migration state outside any chat session.
+It is not a code translator. The coding agent writes the Go; `gograft` orders the work, records evidence, replays it, enforces gates, and keeps the migration state outside any chat session.
 
 **Tagline:** Rewrite your app in Go, one piece at a time, with behavior proven against recorded cases. Parity is claimed only for recorded and fuzzed inputs, never for unobserved behavior.
 
@@ -58,13 +58,13 @@ flowchart TD
 
     subgraph FrontDoor["Live Traffic Front Door"]
         Proxy["Go Front Door (CLI passthrough / HTTP ReverseProxy)"]
-        KillSwitch["Kill Switch (GO_ANYTHING_UNIT_<id>=original)"]
+        KillSwitch["Kill Switch (GOGRAFT_UNIT_<id>=original)"]
         FallbackCounter["Atomic Fallback Counter"]
         Proxy --> KillSwitch
         KillSwitch --> FallbackCounter
     end
 
-    subgraph CoreEngine["go-anything Core Engine"]
+    subgraph CoreEngine["gograft Core Engine"]
         Host["internal/adapterhost"]
         Redactor["internal/redactor (In-memory fail-closed)"]
         Sandbox["internal/sandbox (Linux ns / Best-effort)"]
@@ -86,12 +86,12 @@ flowchart TD
         AppAdapters["Application Adapters (CLI, HTTP, Library, Worker)"]
     end
 
-    subgraph Stores["Durable Local Stores (.go-anything/)"]
-        ManifestStore[".go-anything/manifest.json"]
-        UnitStore[".go-anything/units/<unit>.json"]
-        CaseStore[".go-anything/cases/<unit>.jsonl"]
-        EvidenceStore[".go-anything/evidence/ (Commit-tied)"]
-        LocalStore[".go-anything/local/ (Gitignored leases & locks)"]
+    subgraph Stores["Durable Local Stores (.gograft/)"]
+        ManifestStore[".gograft/manifest.json"]
+        UnitStore[".gograft/units/<unit>.json"]
+        CaseStore[".gograft/cases/<unit>.jsonl"]
+        EvidenceStore[".gograft/evidence/ (Commit-tied)"]
+        LocalStore[".gograft/local/ (Gitignored leases & locks)"]
     end
 
     Dev --> Proxy
@@ -109,7 +109,7 @@ People use the CLI and agents use the MCP server; both call the same core, so ru
 **Workspace in the migrated project:**
 
 ```text
-.go-anything/
+.gograft/
   manifest.json   index of units, schema_version
   units/          one durable state file per unit
   local/          leases and locks (gitignored)
@@ -119,9 +119,9 @@ People use the CLI and agents use the MCP server; both call the same core, so ru
   evidence/       gate reports tied to a git commit
 ```
 
-**Repository layout of `go-anything` itself:**
+**Repository layout of `gograft` itself:**
 
-- `cmd/go-anything/` for the CLI and `go-anything mcp`
+- `cmd/gograft/` for the CLI and `gograft mcp`
 - `pkg/adapterkit/` for the public adapter contract, schema Go types, and `pkg/adapterkit/conformance/`
 - `internal/`:
   - Core lifecycle & stores: `state`, `frontdoor`, `lift`, `migrate`
@@ -139,7 +139,7 @@ People use the CLI and agents use the MCP server; both call the same core, so ru
 `pkg/adapterkit` and `schemas/` are a versioned public contract that lets contributors write adapters without forking the core; the contract may change until v1.0.
 
 1. **Transport-agnostic:** `LanguageAdapter` and `Replay` work over an abstract `Transport` (`InProcess`, `Subprocess`, `HTTP`, `CShared`), never assuming in-process execution.
-2. **Schema versioning:** every JSON or JSONL file in `.go-anything/` carries a `schema_version` header. A breaking change needs a major bump and a `go-anything migrate` command.
+2. **Schema versioning:** every JSON or JSONL file in `.gograft/` carries a `schema_version` header. A breaking change needs a major bump and a `gograft migrate` command.
 3. **Pluggable agent templates:** `CLAUDE.md`, `.cursorrules` and Codex or Gemini skill files are loaded as templates, not hardcoded strings.
 
 **Who owns what:**
@@ -166,14 +166,14 @@ stateDiagram-v2
     InProgress --> InProgress: verify_diff failures (Iterate)
     InProgress --> Verified: All checks pass (Commit-tied evidence)
     Verified --> Shadow: Shadow mode enabled (Live comparisons)
-    Shadow --> Approved: Human CLI sign-off (go-anything approve)
-    Verified --> Approved: go-anything approve --skip-shadow
+    Shadow --> Approved: Human CLI sign-off (gograft approve)
+    Verified --> Approved: gograft approve --skip-shadow
     Approved --> Cutover: Route switched & kill switch verified
     Cutover --> Completed: Fallback traffic = 0 & lift verified
     Completed --> [*]
 ```
 
-Every unit has its own state file under `.go-anything/units/`, never in an agent conversation. The server rejects any transition whose evidence is missing; a failed verification sends the unit back to In progress, and the original stays authoritative until Completed.
+Every unit has its own state file under `.gograft/units/`, never in an agent conversation. The server rejects any transition whose evidence is missing; a failed verification sends the unit back to In progress, and the original stays authoritative until Completed.
 
 **Claims:** an agent claims a unit with a lease (`owner` and `expires_at`) kept in the gitignored `local/` folder, so claims never appear in pull requests. An expired lease returns the unit to Ready, so a crashed agent never blocks the migration. State files are written atomically under a file lock.
 
@@ -193,14 +193,14 @@ Every unit has its own state file under `.go-anything/units/`, never in an agent
 
 ## Security and data safety
 
-`go-anything` records traffic and shows diffs to AI agents, so these controls are on by default; none of them is a guarantee.
+`gograft` records traffic and shows diffs to AI agents, so these controls are on by default; none of them is a guarantee.
 
 1. **Fail-closed redaction (core, `internal/redactor`).** It runs in memory before anything reaches disk. Built-in detectors cover `Authorization`, `Cookie`, `Set-Cookie`, JWTs, API keys, PEM blocks, emails and card-number patterns. If a payload cannot be parsed, or a high-confidence secret appears in an unexpected field, the case is dropped and the recording step fails unless `--unsafe-allow-unredacted` is passed.
 2. **Format-preserving substitution.** A redacted value is replaced by a synthetic one of the same shape: a token of the same length and prefix, a card number that passes the Luhn check on a test BIN, an email on a reserved domain. The original then runs on the substituted input and its response is recorded, so replay compares like with like. A field the original checks against real data (a signature or MAC) is marked `unreplayable` and excluded, not faked.
 3. **Restricted recording and replay.** The original runs with no network (`--allow-network` opts in), an environment allowlist, a temporary working copy, and time and memory limits. Where Linux namespaces are available the runner uses them; elsewhere it warns that isolation is best effort. Running the original is still code execution, so the repository must be trusted first.
 4. **Adapter threat model.** External adapters are executables with the user's privileges. They are installed explicitly, never downloaded automatically, checked against a pinned checksum, and limited to the capabilities they declare.
 5. **Prompt-injection risk.** Recorded traffic can carry instructions aimed at the agent. When `inspect_unit` or `verify_diff` returns payloads, strings are truncated, control characters are stripped, and values are wrapped in data delimiters with a warning. That lowers the risk without removing it. The real control is that no MCP tool can promote, lift or change routing.
-6. **Local only.** `go-anything mcp` speaks `stdio` with no network listener, and the tool sends no telemetry and uploads nothing. `go-anything doctor` checks for committed secrets, gitignore coverage of raw captures, and unsafe settings.
+6. **Local only.** `gograft mcp` speaks `stdio` with no network listener, and the tool sends no telemetry and uploads nothing. `gograft doctor` checks for committed secrets, gitignore coverage of raw captures, and unsafe settings.
 
 ## Recording and verification
 
@@ -242,11 +242,11 @@ The default is a Go front door: it becomes the app's entry point, serves migrate
 
 Each adapter picks its bridge and declares limits: ABI compatibility, memory ownership, error mapping and concurrency are checked per bridge, and C ABI is never assumed.
 
-Every wired unit has a kill switch, `GO_ANYTHING_UNIT_<id>=original`, that sends it back to the original without a redeploy. The front door counts each fallback, and `lift` requires that count to be zero.
+Every wired unit has a kill switch, `GOGRAFT_UNIT_<id>=original`, that sends it back to the original without a redeploy. The front door counts each fallback, and `lift` requires that count to be zero.
 
 ## Go source adapter: legacy Go to modern Go
 
-Go is the first source adapter (`go-anything init --source=go`, aliased as `go-anything modernize`) because both sides are Go: old and new run in one process, with no bridge and none of the cross-language traps.
+Go is the first source adapter (`gograft init --source=go`, aliased as `gograft modernize`) because both sides are Go: old and new run in one process, with no bridge and none of the cross-language traps.
 
 **Analysis** uses `go/packages`, `go/types` and the call graph from `golang.org/x/tools`. A unit is a package, waves come from the import graph, and import cycles move together.
 
@@ -297,7 +297,7 @@ Concurrency speeds up recording, replay and analysis, but results must stay dete
 
 ## Quality gate and parity scorecard
 
-A unit reaches `verified` only when every check below passes and its report is stored in `.go-anything/evidence/`, tied to the current git commit.
+A unit reaches `verified` only when every check below passes and its report is stored in `.gograft/evidence/`, tied to the current git commit.
 
 | Check | Tool |
 | --- | --- |
@@ -310,7 +310,7 @@ A unit reaches `verified` only when every check below passes and its report is s
 | API compatibility | `apidiff` or `gorelease` for Go to Go; contract checks elsewhere |
 | Benchmark | `bench` records latency and allocations; informational, never blocking |
 
-**Scorecard:** after a pass, `.go-anything/reports/scorecard.md` summarizes each unit so it can go into a pull request. It shows cases by kind, mismatches, coverage of the original where the runtime supports it, the race detector result, and the fields marked `unreplayable`.
+**Scorecard:** after a pass, `.gograft/reports/scorecard.md` summarizes each unit so it can go into a pull request. It shows cases by kind, mismatches, coverage of the original where the runtime supports it, the race detector result, and the fields marked `unreplayable`.
 
 Example line: `Units 12/12 · Cases 4,820 (happy, edge, trap, fuzz, captured) · Mismatches 0 · Original coverage 71%`. A zero for mismatches is never shown alone, because it says nothing about behavior nobody recorded.
 
@@ -318,7 +318,7 @@ Example line: `Units 12/12 · Cases 4,820 (happy, edge, trap, fuzz, captured) ·
 
 Shadow mode runs the Go handler beside the original on real requests, returns the original's response, and logs every difference; it checks recorded confidence against live traffic.
 
-**Modes:** `GO_ANYTHING_MODE=old|shadow|new`, set globally or per unit.
+**Modes:** `GOGRAFT_MODE=old|shadow|new`, set globally or per unit.
 
 **Defaults:**
 
@@ -333,11 +333,11 @@ Shadow mode runs the Go handler beside the original on real requests, returns th
 
 **State caveat:** the shadow reads state after the original has already written it, which can produce false mismatches. Compare idempotent reads, or give the shadow a snapshot.
 
-**Production capture:** traffic mirroring at the gateway or a sidecar, broker consumers and traces feed the recorder, and everything passes through fail-closed redaction first. A read-only observability source such as `platform-mcp` can supply decoded traffic. `go-anything` stays a separate engine, so the observability tool never gains control over routing.
+**Production capture:** traffic mirroring at the gateway or a sidecar, broker consumers and traces feed the recorder, and everything passes through fail-closed redaction first. A read-only observability source such as `platform-mcp` can supply decoded traffic. `gograft` stays a separate engine, so the observability tool never gains control over routing.
 
 ## MCP server and agent workflow
 
-`go-anything mcp` exposes the migration to any coding agent over `stdio`, and the server enforces the state machine, so an agent cannot skip a gate or promote unverified code.
+`gograft mcp` exposes the migration to any coding agent over `stdio`, and the server enforces the state machine, so an agent cannot skip a gate or promote unverified code.
 
 | Tool | Purpose |
 | --- | --- |
@@ -372,9 +372,9 @@ All foundational and architectural pre-M0 decisions are settled and documented i
 - [x] **License:** Apache-2.0, for its explicit patent grant while staying permissive
 - [x] **State store:** JSON and JSONL files with atomic writes and file locks, so state is reviewable in pull requests
 - [x] **First non-Go adapter:** Python, with subprocess and HTTP transports first
-- [x] **`modernize`:** a mode of the Go adapter (`go-anything init --source=go`) with `go-anything modernize` as an alias
+- [x] **`modernize`:** a mode of the Go adapter (`gograft init --source=go`) with `gograft modernize` as an alias
 - [x] **Sandbox backend:** Native Linux namespaces with `bubblewrap` fallback; best-effort isolation with env stripping and invalid proxy sinks on Windows/macOS ([ADR-001](decisions/adr-001-sandbox-backend.md))
-- [x] **Cross-machine claims:** Pull-request and branch ownership is sufficient through v1.0; local leases in `.go-anything/local/` coordinate agents on a single machine without an external claim service ([ADR-002](decisions/adr-002-cross-machine-claims.md))
+- [x] **Cross-machine claims:** Pull-request and branch ownership is sufficient through v1.0; local leases in `.gograft/local/` coordinate agents on a single machine without an external claim service ([ADR-002](decisions/adr-002-cross-machine-claims.md))
 
 **Risks**
 

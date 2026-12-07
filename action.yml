@@ -1,5 +1,5 @@
-name: "go-anything Quality Gate"
-description: "Run go-anything behavioral parity and quality gate checks against a migration unit."
+name: "gograft Quality Gate"
+description: "Run gograft behavioral parity and quality gate checks against a migration unit."
 author: "mohammedrefaat"
 
 branding:
@@ -23,7 +23,7 @@ inputs:
     required: false
     default: "false"
   version:
-    description: "go-anything version to install (e.g. 'v1.1.6', 'latest', or 'local' to build from the local action source)"
+    description: "gograft version to install (e.g. 'v1.1.6', 'latest', or 'local' to build from the local action source)"
     required: false
     default: "local"
 
@@ -35,7 +35,7 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Set up go-anything CLI
+    - name: Set up gograft CLI
       shell: bash
       env:
         INPUT_VERSION: ${{ inputs.version }}
@@ -43,17 +43,17 @@ runs:
       run: |
         set -euo pipefail
         if [ "$INPUT_VERSION" = "local" ]; then
-          echo "Building go-anything from local action source: $ACTION_PATH"
+          echo "Building gograft from local action source: $ACTION_PATH"
           BIN_DIR="$(mktemp -d)"
-          (cd "$ACTION_PATH" && go build -o "$BIN_DIR/go-anything" ./cmd/go-anything)
+          (cd "$ACTION_PATH" && go build -o "$BIN_DIR/gograft" ./cmd/gograft)
           echo "$BIN_DIR" >> "$GITHUB_PATH"
         else
           if ! command -v go >/dev/null 2>&1; then
-            echo "::error::Go toolchain is required to install go-anything ($INPUT_VERSION)"
+            echo "::error::Go toolchain is required to install gograft ($INPUT_VERSION)"
             exit 1
           fi
-          echo "Installing github.com/mohammedrefaat/go-anything/cmd/go-anything@${INPUT_VERSION}"
-          go install "github.com/mohammedrefaat/go-anything/cmd/go-anything@${INPUT_VERSION}"
+          echo "Installing github.com/mohammedrefaat/gograft/cmd/gograft@${INPUT_VERSION}"
+          go install "github.com/mohammedrefaat/gograft/cmd/gograft@${INPUT_VERSION}"
           GOBIN_DIR="$(go env GOBIN)"
           if [ -z "$GOBIN_DIR" ]; then
             GOBIN_DIR="$(go env GOPATH)/bin"
@@ -61,7 +61,7 @@ runs:
           echo "$GOBIN_DIR" >> "$GITHUB_PATH"
         fi
 
-    - name: Run go-anything gate
+    - name: Run gograft gate
       id: run-gate
       shell: bash
       env:
@@ -78,7 +78,7 @@ runs:
 
         OUTPUT_FILE="$(mktemp)"
         set +e
-        go-anything "${ARGS[@]}" 2>&1 | tee "$OUTPUT_FILE"
+        gograft "${ARGS[@]}" 2>&1 | tee "$OUTPUT_FILE"
         EXIT_CODE=${PIPESTATUS[0]}
         set -e
 
@@ -92,7 +92,7 @@ runs:
         echo "gate-status=${STATUS}" >> "$GITHUB_OUTPUT"
 
         {
-          echo "### ${ICON} go-anything Quality Gate (\`${INPUT_UNIT}\`)"
+          echo "### ${ICON} gograft Quality Gate (\`${INPUT_UNIT}\`)"
           echo ""
           echo "| Property | Value |"
           echo "| :--- | :--- |"

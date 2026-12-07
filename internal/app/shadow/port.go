@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/frontdoor"
+	"github.com/mohammedrefaat/gograft/internal/frontdoor"
 )
 
 // ShadowPort abstracts starting, inspecting, and stopping shadow traffic operations.
@@ -19,7 +19,7 @@ type ShadowPort interface {
 	StopShadow(ctx context.Context, dir, unitID string) (*Output, error)
 }
 
-// shadowStateRecord stores active shadow daemon or listener state under .go-anything/local/.
+// shadowStateRecord stores active shadow daemon or listener state under .gograft/local/.
 type shadowStateRecord struct {
 	UnitID          string    `json:"unit_id"`
 	Active          bool      `json:"active"`
@@ -43,7 +43,7 @@ func NewDefaultShadowPort() *DefaultShadowPort {
 }
 
 func shadowFilePath(dir, unitID string) string {
-	return filepath.Join(dir, ".go-anything", "local", fmt.Sprintf("%s.shadow.json", unitID))
+	return filepath.Join(dir, ".gograft", "local", fmt.Sprintf("%s.shadow.json", unitID))
 }
 
 // StartShadow persists active shadow state and ensures the local directory exists.

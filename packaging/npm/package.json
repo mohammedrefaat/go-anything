@@ -1,9 +1,9 @@
 {
-  "name": "go-anything",
+  "name": "gograft",
   "version": "1.1.6",
-  "description": "Cross-platform npm installer for go-anything migration engine",
+  "description": "Cross-platform npm installer for gograft migration engine",
   "bin": {
-    "go-anything": "bin/cli.js"
+    "gograft": "bin/cli.js"
   },
   "scripts": {
     "postinstall": "node scripts/install.js",
@@ -18,10 +18,10 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mohammedrefaat/go-anything.git"
+    "url": "https://github.com/mohammedrefaat/gograft.git"
   },
   "bugs": {
-    "url": "https://github.com/mohammedrefaat/go-anything/issues"
+    "url": "https://github.com/mohammedrefaat/gograft/issues"
   },
-  "homepage": "https://github.com/mohammedrefaat/go-anything"
+  "homepage": "https://github.com/mohammedrefaat/gograft"
 }

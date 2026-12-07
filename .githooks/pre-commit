@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# go-anything pre-commit hook
+# gograft pre-commit hook
 # Runs on every commit to catch issues early.
 # Compatible with both native Git (core.hooksPath .githooks) and rycus86/githooks.
 #
@@ -19,12 +19,12 @@ NC='\033[0m' # No Color
 printf "${YELLOW}[pre-commit]${NC} Running checks...\n"
 
 # ---------------------------------------------------------------------------
-# 1. Block commits of .go-anything/local/ (leases/locks must stay gitignored)
+# 1. Block commits of .gograft/local/ (leases/locks must stay gitignored)
 # ---------------------------------------------------------------------------
-if git diff --cached --name-only | grep -q '^\.go-anything/local/'; then
-    printf "${RED}[pre-commit] BLOCKED:${NC} Files under .go-anything/local/ must never be committed.\n"
+if git diff --cached --name-only | grep -q '^\.gograft/local/'; then
+    printf "${RED}[pre-commit] BLOCKED:${NC} Files under .gograft/local/ must never be committed.\n"
     printf "  These are ephemeral leases and locks (Rule 1 / ADR-002).\n"
-    printf "  Run: git reset HEAD .go-anything/local/\n"
+    printf "  Run: git reset HEAD .gograft/local/\n"
     exit 1
 fi
 

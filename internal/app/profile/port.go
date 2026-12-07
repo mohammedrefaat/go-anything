@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/adapters/source/python"
-	"github.com/mohammedrefaat/go-anything/internal/state"
+	"github.com/mohammedrefaat/gograft/adapters/source/python"
+	"github.com/mohammedrefaat/gograft/internal/state"
 )
 
 // ProfileExecutionResult holds raw profiling results for a unit.
@@ -283,9 +283,9 @@ func (p *DefaultProfilePort) profileGo(ctx context.Context, dir, unitID string, 
 	}, nil
 }
 
-// SaveReport writes the profile report JSON to .go-anything/reports/profile_<unit>.json.
+// SaveReport writes the profile report JSON to .gograft/reports/profile_<unit>.json.
 func (p *DefaultProfilePort) SaveReport(ctx context.Context, dir, unitID string, out *Output) error {
-	reportsDir := filepath.Join(dir, ".go-anything", "reports")
+	reportsDir := filepath.Join(dir, ".gograft", "reports")
 	sanitized := strings.ReplaceAll(unitID, "/", "_")
 	reportPath := filepath.Join(reportsDir, fmt.Sprintf("profile_%s.json", sanitized))
 	if err := os.MkdirAll(filepath.Dir(reportPath), 0755); err != nil {

@@ -24,7 +24,7 @@ Launch-readiness, documentation consistency, and distribution verification relea
 Patch release fixing `record --curl` JSON body marshaling, hardening path handling and fuzzing, and expanding CI and installer verification.
 
 ### Fixed
-- **HTTP Curl Recording (`cmd/go-anything/record.go`)**: Marshal structured JSON request bodies (`default: json.Marshal`) when replaying/recording `--curl` POST requests (`3844b0e`).
+- **HTTP Curl Recording (`cmd/gograft/record.go`)**: Marshal structured JSON request bodies (`default: json.Marshal`) when replaying/recording `--curl` POST requests (`3844b0e`).
 - **Security & Path Hardening**: Fixed code scanning alert #12 for uncontrolled path expressions (`c7a6dea`), matched case reader paths for unit IDs with trailing slashes (`6c8f2ab`), and hardened paths, counts, and fuzzing (`ac22cf4`).
 - **Documentation & Hygiene**: Updated `README.ar.md` with the self-contained Python-to-Go Quickstart, fixed `docs/index.html` `STATUS.md` link for GitHub Pages `/docs` root, expanded `packaging/test_install.{sh,ps1}` for Cosign failure, checksum mismatch, and verified install, added `install-windows` CI job, and removed tracked Python `__pycache__`/`.pyc` files (`bdbc42e`, `d102905`).
 
@@ -59,11 +59,11 @@ Launch readiness and developer-experience release improving installation reliabi
 
 ## [1.1.0] - 2026-11-29
 
-Minor release introducing hot-path strangler sidecars, end-to-end porting pipeline, differential fuzzing & benchmarking, expanded MCP agent surface, multi-tool configuration, real-world external ports, the JavaScript source adapter, and Part A hardening from `docs/GO_ANYTHING_FIX_AND_SECURITY_PLAN.md`.
+Minor release introducing hot-path strangler sidecars, end-to-end porting pipeline, differential fuzzing & benchmarking, expanded MCP agent surface, multi-tool configuration, real-world external ports, the JavaScript source adapter, and Part A hardening from `docs/GOGRAFT_FIX_AND_SECURITY_PLAN.md`.
 
 ### Changed
-- **Release Versioning (ADR-009)**: Kept module path `github.com/mohammedrefaat/go-anything` on the `v1.x` release series (`v1.1.0`), with evidence `profile_version` (`"1.1.0"`) and `schema_version: "v2"` (`schemas/v2/`) decoupled from the product release version (ADR-008).
-- **Canonical Module & Owner Identity (A1 / F1)**: Standardized module path and repository owner to `mohammedrefaat` (`github.com/mohammedrefaat/go-anything`) across `go.mod`, all imports, packaging, Cosign identity regexes, and docs; recorded ADR-007 and added `TestCanonicalOwnerIdentity` regression guard.
+- **Release Versioning (ADR-009)**: Kept module path `github.com/mohammedrefaat/gograft` on the `v1.x` release series (`v1.1.0`), with evidence `profile_version` (`"1.1.0"`) and `schema_version: "v2"` (`schemas/v2/`) decoupled from the product release version (ADR-008).
+- **Canonical Module & Owner Identity (A1 / F1)**: Standardized module path and repository owner to `mohammedrefaat` (`github.com/mohammedrefaat/gograft`) across `go.mod`, all imports, packaging, Cosign identity regexes, and docs; recorded ADR-007 and added `TestCanonicalOwnerIdentity` regression guard.
 - **Code-Derived Documentation (A2 / F2, F3)**: Extended `tools/genstatus` to generate the 14-tool MCP table and human-only controls into `STATUS.md`, `SECURITY.md`, `CLAUDE.md`, `AGENTS.md`, and `templates/mcp_tools.md`, with `--check` and `TestMCPToolNamesMatchDocs` drift guards; updated `CLAUDE.md`, `AGENTS.md`, `README.md`, and templates to reflect Go 1.27+, all 32 wired commands, and 14 MCP tools.
 - **Gate Profiles & Evidence Schema v2 (A6 / F7)**: Added `staticcheck` to `FullProfileChecks()`, introduced `schemas/v2/evidence.schema.json` with `profile_version` (`1.1.0`) and `profile_checks`, and enforced fail-closed validation in `mark_verified` (`internal/state/machine.go`). Recorded ADR-008. **Upgrade note:** Units already `Verified` under the older `full` profile must re-run `gate` before `promote`.
 - **Multi-Language `inspect_unit` (A5 / F9)**: Updated `inspect_unit` to discover source files using registered adapter manifests across Go, Python, TypeScript, and JavaScript, capped at 50 files without leaking file contents, wrapped by the MCP sanitizer.
@@ -106,40 +106,40 @@ Minor release introducing hot-path strangler sidecars, end-to-end porting pipeli
 commands analyze, diff, gate, shadow, cutover are now wired
 
 ### Added
-- **CLI Commands (Task H1)**: Fully wired handlers for all 5 previously stubbed commands in `cmd/go-anything/`:
+- **CLI Commands (Task H1)**: Fully wired handlers for all 5 previously stubbed commands in `cmd/gograft/`:
   - `analyze`: Static code analysis, dependency wave extraction, and complexity/risk indexing (`--source`, `--json`, `--output`).
   - `diff`: Differential case comparison against target binary or service (`--unit`, `--target`, `--mode`, `--jobs`, `--case`, `--json`).
   - `gate`: Quality gate runner with evidence recording (`--unit`, `--profile`, `--allow-missing-tools`, `--scorecard`, `--json`).
   - `shadow`: Traffic shadow engine controller with subcommands `start`, `status`, `stop` (`--unit`, `--port`, `--sample-rate`, `--json`).
   - `cutover`: Strangler cutover routing and kill switch management with subcommands `plan`, `status`, `kill` (`--unit`, `--json`).
 - **Standardized CLI Exit Codes (Task H1)**: Standard exit code semantics documented and enforced across all subcommands: `0` (success), `1` (check/diff failure), `2` (usage error), `3` (internal error).
-- **CI Stubs Guard (Task H2)**: Added automated test `TestAllRegisteredCommandsHaveHandlers` in `cmd/go-anything/stubs_guard_test.go` and status verification script `tools/genstatus/main.go` generating `STATUS.md`, integrated into GitHub Actions CI workflow (`.github/workflows/ci.yml`).
+- **CI Stubs Guard (Task H2)**: Added automated test `TestAllRegisteredCommandsHaveHandlers` in `cmd/gograft/stubs_guard_test.go` and status verification script `tools/genstatus/main.go` generating `STATUS.md`, integrated into GitHub Actions CI workflow (`.github/workflows/ci.yml`).
 - **Documentation Verification (Task H3 & H4)**:
   - Added `docs/install.md` with step-by-step installation guides for Linux, macOS, and Windows.
   - Added prebuilt binary verification via SHA-256 (`checksums.txt`) and keyless Sigstore Cosign verification (`checksums.txt.sigstore.json`).
-  - Added programmatic link and anchor verification tests (`TestREADME_LinksAndAnchors`, `TestInstallDoc_LinksAndAnchors`) in `cmd/go-anything/readme_links_test.go`.
+  - Added programmatic link and anchor verification tests (`TestREADME_LinksAndAnchors`, `TestInstallDoc_LinksAndAnchors`) in `cmd/gograft/readme_links_test.go`.
 - **User Guide Updates (Task H5)**: Expanded `docs/USER_GUIDE.md` Section 4 with comprehensive documentation, flag specifications, example commands, exit codes, and Rule R-1 enforcement for all 5 wired commands.
 
 ### Changed
-- **CLI Dispatcher (`cmd/go-anything/main.go`)**: Replaced all stub messages ("will be wired in milestone M1-M4") with direct dispatching to concrete handler implementations in `internal/app/`.
+- **CLI Dispatcher (`cmd/gograft/main.go`)**: Replaced all stub messages ("will be wired in milestone M1-M4") with direct dispatching to concrete handler implementations in `internal/app/`.
 - **Discovery Documentation (`docs/V2_DISCOVERY.md`)**: Updated CLI command status tables from `STUBBED` to `WIRED`.
 - **README Milestone Roadmap (`README.md`)**: Updated Milestone M0–M7 table linking directly to proving CLI commands and automated tests, added "Known Limitations" section, and updated Quickstart with installation verification.
 - **Multilingual Readmes**: Appended canonical English versioning notice to all 10 localized README files (`README.<lang>.md`).
 
 ### Fixed
 - **Gate behavioral check wiring**: Correctly wired behavioral checks (`replay`, `error_paths`, `api_compat`) into `DefaultGatePort.RunGate`.
-- **Nested Unit Paths**: Ensured `os.MkdirAll` recursively creates nested unit directories in `.go-anything/cases/` and `.go-anything/local/`.
+- **Nested Unit Paths**: Ensured `os.MkdirAll` recursively creates nested unit directories in `.gograft/cases/` and `.gograft/local/`.
 - **Flag shorthand collision**: Resolved shorthand conflict on `gate -s` (`--scorecard` bool vs string).
 
 ### Security
-- **Rule R-1 Strict Boundary**: Enforced that `cutover` does not import `internal/lift` or perform code lift operations. Strangler retirement remains human-governed via `go-anything lift`.
+- **Rule R-1 Strict Boundary**: Enforced that `cutover` does not import `internal/lift` or perform code lift operations. Strangler retirement remains human-governed via `gograft lift`.
 - **Fail-Closed Redaction**: Ensured redaction remains core-owned and applied before writing fixtures to disk.
-- **Keyless Sigstore Cosign Verification**: Documented exact certificate identity regex (`^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$`) and OIDC issuer (`https://token.actions.githubusercontent.com`) for all release artifacts.
+- **Keyless Sigstore Cosign Verification**: Documented exact certificate identity regex (`^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$`) and OIDC issuer (`https://token.actions.githubusercontent.com`) for all release artifacts.
 
 ## [1.0.0] - 2026-11-20
 
 ### Added
-- Initial release of `go-anything`.
+- Initial release of `gograft`.
 - Strangler-fig migration orchestrator supporting Go, Python, and TypeScript source adapters.
 - 10-state unit lifecycle engine with durable file locking.
 - In-memory fail-closed secret redaction and dual-run volatility detection.

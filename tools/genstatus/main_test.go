@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/mcp"
+	"github.com/mohammedrefaat/gograft/internal/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

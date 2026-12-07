@@ -2,7 +2,7 @@
 
 **Date:** November 22, 2026  
 **Agent:** discovery  
-**Repository:** `github.com/mohammedrefaat/go-anything`  
+**Repository:** `github.com/mohammedrefaat/gograft`  
 **License:** Apache-2.0  
 **Target Environment:** Windows (powershell, Go 1.26+)
 
@@ -10,16 +10,16 @@
 
 ## 1. Executive Summary
 
-Task T0 provides a rigorous, ground-truth discovery comparing Section 1 of the architecture & task execution plan (`docs/architecture.md` and `docs/go-anything AI Agent Task Plan (v3.1).md`) against repository facts.
+Task T0 provides a rigorous, ground-truth discovery comparing Section 1 of the architecture & task execution plan (`docs/architecture.md` and `docs/gograft AI Agent Task Plan (v3.1).md`) against repository facts.
 
 ### Key Findings
 1. **Compilation Status:** `go build ./...` passes cleanly across all 40 packages with zero compile errors.
 2. **Test Suite Status:** `go test ./...` produces **617 passed, 3 failed across 40 packages**.
-   - Failures: `cmd/go-anything` (`TestM4_AgentAcceptanceRun`), `internal/mcp` (`TestMCP_All8Tools_EndToEnd/tool_6_run_gate`, `TestMCP_All8Tools_EndToEnd`).
+   - Failures: `cmd/gograft` (`TestM4_AgentAcceptanceRun`), `internal/mcp` (`TestMCP_All8Tools_EndToEnd/tool_6_run_gate`, `TestMCP_All8Tools_EndToEnd`).
    - Root Cause: Host execution environment is Windows lacking CGO (`CGO_ENABLED=0`), which skips `go test -race` (`StatusSkipped`). Commit `11f628b` tightened `requiredChecksPassed` in `internal/mcp/tools.go` and `validateEvidenceForUnit` in `internal/state/machine.go` to strictly require `race: pass` under the `full` evidence profile, causing `run_gate` to fail closed.
 3. **Packaging Configuration:** Multi-architecture releases configured in `.goreleaser.yaml` with `CGO_ENABLED=0` across Linux, Darwin, and Windows (amd64, arm64). Cosign keyless signing produces `.sigstore.json` bundles and SHA-256 checksums in `checksums.txt`. Homebrew and Scoop package manager configurations are not yet defined.
 4. **Schemas & Contract:** Both `schemas/v1alpha1/` and `schemas/v1/` contain all 6 core JSON Schemas (`cases`, `evidence`, `manifest`, `reports`, `rules`, `units`). `pkg/adapterkit` strictly defines `LanguageAdapter`, `Replay`, `Transport` (with `InProcess`, `Subprocess`, `HTTP`, `CShared`), capabilities, and field semantics without importing `internal/`. Conformance suite is implemented in `pkg/adapterkit/conformance/`.
-5. **CLI & MCP Server:** All 8 standard MCP tools are fully implemented. CLI commands for M0-M2, M4, and M7 are wired, while five CLI subcommands (`analyze`, `diff`, `gate`, `shadow`, `cutover`) remain stubbed in `cmd/go-anything/main.go`.
+5. **CLI & MCP Server:** All 8 standard MCP tools are fully implemented. CLI commands for M0-M2, M4, and M7 are wired, while five CLI subcommands (`analyze`, `diff`, `gate`, `shadow`, `cutover`) remain stubbed in `cmd/gograft/main.go`.
 
 ---
 
@@ -52,15 +52,15 @@ stateDiagram-v2
 
 | State | Description | Evidence Required to Enter | Legal From States | Legal To States | Enforcement Guard Logic (`internal/state/machine.go`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Planned** | Unit identified and positioned in a dependency wave | Initial unit declaration in `.go-anything/units/<id>.json` | Initial state | `Recorded` | Unit initialized with name, wave number, dependencies, risk rating, and evidence profile. |
-| **Recorded** | Baseline behavioral test cases recorded | Redacted cases with wildcards & traps saved to `.go-anything/cases/<id>.jsonl` | `Planned` | `Ready` | Transition allowed once cases are captured. |
+| **Planned** | Unit identified and positioned in a dependency wave | Initial unit declaration in `.gograft/units/<id>.json` | Initial state | `Recorded` | Unit initialized with name, wave number, dependencies, risk rating, and evidence profile. |
+| **Recorded** | Baseline behavioral test cases recorded | Redacted cases with wildcards & traps saved to `.gograft/cases/<id>.jsonl` | `Planned` | `Ready` | Transition allowed once cases are captured. |
 | **Ready** | Unit ready for implementation; all dependencies satisfied | All dependencies in `unit.Dependencies` must be in a verified or post-verified state | `Recorded`, `InProgress`, `Blocked` | `InProgress` | `checkDependenciesMet(unit)` verifies that every dependency unit exists and has `dep.State` in `Verified`, `Shadow`, `Approved`, `Cutover`, or `Completed`. Returns `ErrDependencyNotMet` otherwise. |
-| **In Progress** | Unit claimed by an agent or developer under active work | Active time-bounded local lease in `.go-anything/local/<id>.lease` | `Ready`, `Blocked`, `Verified` | `Ready`, `Blocked`, `Verified` | Requires non-empty `opts.Actor`. `AcquireLease(unit.ID, actor, ttl)` must succeed under OS file lock. From `Blocked`, removes `blocked_reason`. From `Verified`, re-opens unit with lease. |
+| **In Progress** | Unit claimed by an agent or developer under active work | Active time-bounded local lease in `.gograft/local/<id>.lease` | `Ready`, `Blocked`, `Verified` | `Ready`, `Blocked`, `Verified` | Requires non-empty `opts.Actor`. `AcquireLease(unit.ID, actor, ttl)` must succeed under OS file lock. From `Blocked`, removes `blocked_reason`. From `Verified`, re-opens unit with lease. |
 | **Blocked** | Work paused pending human architectural decision or ADR | Explicit reason documenting the blocker | `InProgress` | `Ready`, `InProgress` | Requires non-empty `opts.Reason`. Writes `unit.Metadata["blocked_reason"] = opts.Reason`. Automatically calls `ReleaseLease`. |
-| **Verified** | Go implementation verified against behavioral cases and toolchain | Commit-tied evidence record satisfying the declared profile | `InProgress` | `InProgress`, `Shadow`, `Approved` | `validateEvidenceForUnit`: Verifies evidence unit ID matches, `ev.CommitSHA` is 40-character hex, `ev.MismatchesCount == 0`. Profile check:<br>• **`replay`**: check `replay` is `pass`.<br>• **`full`**: checks `build`, `format`, `vet`, `race`, `replay`, `error_paths`, `api_compat` must all be `pass`; `govulncheck` or `vulncheck` must be `pass`; zero `fail` checks (fail-closed). Saves evidence to `.go-anything/evidence/` and releases lease. |
+| **Verified** | Go implementation verified against behavioral cases and toolchain | Commit-tied evidence record satisfying the declared profile | `InProgress` | `InProgress`, `Shadow`, `Approved` | `validateEvidenceForUnit`: Verifies evidence unit ID matches, `ev.CommitSHA` is 40-character hex, `ev.MismatchesCount == 0`. Profile check:<br>• **`replay`**: check `replay` is `pass`.<br>• **`full`**: checks `build`, `format`, `vet`, `race`, `replay`, `error_paths`, `api_compat` must all be `pass`; `govulncheck` or `vulncheck` must be `pass`; zero `fail` checks (fail-closed). Saves evidence to `.gograft/evidence/` and releases lease. |
 | **Shadow** | Ported unit running concurrently with original on real live traffic | Verification evidence plus shadow configuration | `Verified` | `Approved` | Enables front-door shadow routing (idempotent traffic only by default). |
 | **Approved** | Human sign-off recorded via CLI | Human operator identity recorded in audit record | `Shadow`, `Verified` | `Cutover` | Requires non-empty `opts.Actor`. Direct transition from `Verified` strictly requires `opts.SkipShadow == true` (`--skip-shadow`), otherwise returns `ErrInvalidTransition`. Strictly forbidden from MCP server. |
-| **Cutover** | Primary traffic routed to Go port; fallback kill switch active | Front door route switch and kill switch confirmation | `Approved` | `Completed` | Primary traffic directed to Go port. Reversible via `GO_ANYTHING_UNIT_<id>=original`. |
+| **Cutover** | Primary traffic routed to Go port; fallback kill switch active | Front door route switch and kill switch confirmation | `Approved` | `Completed` | Primary traffic directed to Go port. Reversible via `GOGRAFT_UNIT_<id>=original`. |
 | **Completed** | Full migration finalized; legacy original and bridge safely lifted | Zero fallback traffic observed during cutover window | `Cutover` | Terminal | `unit.FallbackCount == 0`. If `FallbackCount > 0`, returns `ErrFallbackCountNonZero`. Core quality gate must be re-run on final code. |
 
 ---
@@ -84,7 +84,7 @@ All 40 Go packages identified by `go list ./...` are mapped to their correspondi
 | 11 | `adapters/source/python` | Source Adapter | `init --source=python` | `record_cases`, `verify_diff` | **Active**: Python AST analysis, dependency resolution, Pytest/unittest discovery, subprocess replay. |
 | 12 | `adapters/source/python/cshared` | Source Adapter | — | — | **Experimental / Deferred**: Benchmarks CPython C-Shared extension pitfalls (GIL, signals, fork). |
 | 13 | `adapters/source/typescript` | Source Adapter | `init --source=typescript` | `record_cases`, `verify_diff` | **Active**: TypeScript AST parsing, `package.json` analysis, Jest/Mocha discovery, Node replay. |
-| 14 | `cmd/go-anything` | CLI & Entrypoints | All CLI subcommands | `mcp` entry point | **Active**: Root CLI application binary and entrypoint dispatch. |
+| 14 | `cmd/gograft` | CLI & Entrypoints | All CLI subcommands | `mcp` entry point | **Active**: Root CLI application binary and entrypoint dispatch. |
 | 15 | `internal/adapterhost` | Core Security | `doctor` | — | **Active**: Subprocess adapter host speaking JSON over stdio with pinned SHA-256 validation. |
 | 16 | `internal/analyzer` | Core Engine | `init`, `analyze` (stubbed) | `status` | **Active**: Source dependency inspection, package boundary resolution, and call graph analysis. |
 | 17 | `internal/bench` | Core Engine | `verify` | `run_gate` | **Active**: Latency and allocation benchmarking; outputs non-blocking scorecard metrics. |
@@ -92,11 +92,11 @@ All 40 Go packages identified by `go list ./...` are mapped to their correspondi
 | 19 | `internal/frontdoor` | Core Engine | `promote`, `lift` | — | **Active**: Front door management, kill switch status validation, fallback metrics tracking. |
 | 20 | `internal/gate` | Core Engine | `gate` (stubbed), `verify` | `run_gate` | **Active**: Quality gate runner coordinating toolchain linters, race detector, and behavioral checks. |
 | 21 | `internal/gate/analyzers` | Core Engine | `verify`, `gate` (stubbed) | `run_gate` | **Active**: Custom `go/analysis` rules detecting unhandled panics and orphaned goroutines. |
-| 22 | `internal/gate/scorecard` | Core Engine | `verify`, `gate` (stubbed) | `run_gate` | **Active**: Generates `.go-anything/reports/scorecard.md` with coverage and behavioral metrics. |
+| 22 | `internal/gate/scorecard` | Core Engine | `verify`, `gate` (stubbed) | `run_gate` | **Active**: Generates `.gograft/reports/scorecard.md` with coverage and behavioral metrics. |
 | 23 | `internal/lift` | Core Engine | `lift` | — | **Active**: Verifies zero fallback count and safely replaces legacy bridges with pure Go ports. |
 | 24 | `internal/mcp` | Agent Server | `mcp` | Hosts all 8 MCP tools | **Active**: MCP server over stdio speaking JSON-RPC 2.0 with zero network listeners. |
 | 25 | `internal/mcp/sanitize` | Agent Security | `mcp` | Used across all tool returns | **Active**: Sanitizer truncating payloads, stripping control characters, wrapping untrusted text. |
-| 26 | `internal/migrate` | Core Engine | `migrate` | — | **Active**: Schema migration engine upgrading `.go-anything/` workspaces from v1alpha1 to v1. |
+| 26 | `internal/migrate` | Core Engine | `migrate` | — | **Active**: Schema migration engine upgrading `.gograft/` workspaces from v1alpha1 to v1. |
 | 27 | `internal/planner` | Core Engine | `init`, `status` | `status` | **Active**: Topological dependency wave planner organizing units into sequential migration waves. |
 | 28 | `internal/recorder` | Core Engine | `record` | `record_cases` | **Active**: Sandboxed dual-run case recorder with volatility detection and automatic wildcarding. |
 | 29 | `internal/recorder/capture` | Core Engine | `record --capture` | — | **Active**: Passive HTTP production traffic mirror and case ingester with path traversal guards. |
@@ -120,18 +120,18 @@ All 40 Go packages identified by `go list ./...` are mapped to their correspondi
 
 ## 4. MCP Server Tool List & Security Boundaries
 
-`go-anything mcp` executes strictly over standard input and output (`stdio`). It speaks JSON-RPC 2.0 with zero network listeners and zero telemetry.
+`gograft mcp` executes strictly over standard input and output (`stdio`). It speaks JSON-RPC 2.0 with zero network listeners and zero telemetry.
 
 ### The 8 Allowed Tools
 
 | # | Tool Name | Description | Key Arguments | Safety & Constraints |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | `status` | Reports migration progress, next unit in dependency wave order, active leases, and blockers. | `dir` (optional) | Read-only. Output sanitized. Units sorted deterministically by wave, state priority, and ID. |
-| 2 | `claim_unit` | Claims a Ready unit by establishing a time-bounded local lease in `.go-anything/local/`. | `unit_id` (req), `actor`, `profile`, `ttl_seconds`, `dir` | Acquires OS file lock. Validates requested profile. Advances Planned/Recorded to Ready before claiming. |
+| 2 | `claim_unit` | Claims a Ready unit by establishing a time-bounded local lease in `.gograft/local/`. | `unit_id` (req), `actor`, `profile`, `ttl_seconds`, `dir` | Acquires OS file lock. Validates requested profile. Advances Planned/Recorded to Ready before claiming. |
 | 3 | `inspect_unit` | Shows original source files, sanitized sample cases, detected traps, and constraints. | `unit_id` (req), `dir` | Read-only. Wraps untrusted source and recorded case strings in data delimiters. |
 | 4 | `record_cases` | Runs the original application, applies fail-closed redaction, and saves sanitized JSONL cases. | `unit_id` (req), `url`, `command`, `dir` | Runs inside restricted sandbox. Fail-closed redaction applies before disk write. Advances state to Recorded. |
 | 5 | `verify_diff` | Replays recorded cases against ported implementation; returns PASS or top sanitized mismatches. | `unit_id` (req), `target` (req), `mode`, `dir` | Persists target URL/binary to unit metadata for downstream gate replay. Mismatches sorted by `case_id`. |
-| 6 | `run_gate` | Runs the quality gate suite and generates commit-tied evidence in `.go-anything/evidence/`. | `unit_id`, `allow_missing_tools`, `profile`, `dir` | Checks git working tree is clean. Verifies HEAD commit SHA. Requires all required profile checks to pass. |
+| 6 | `run_gate` | Runs the quality gate suite and generates commit-tied evidence in `.gograft/evidence/`. | `unit_id`, `allow_missing_tools`, `profile`, `dir` | Checks git working tree is clean. Verifies HEAD commit SHA. Requires all required profile checks to pass. |
 | 7 | `mark_verified` | Transitions unit to `Verified`. | `unit_id` (req), `commit_sha`, `actor`, `dir` | **Strict Guard**: Requires verified evidence file tied to current HEAD commit SHA. Rejects uncommitted changes. |
 | 8 | `handoff` | Writes `HANDOFF.md` summarizing progress and detailing instructions for the next agent session. | `summary` (req), `next_steps` (req), `dir` | Atomic temp-file write. Symlink evaluation bounds writes strictly within workspace root. |
 
@@ -177,7 +177,7 @@ When invoked, the MCP server returns an error response:
 | **JSON Schemas** | Schemas in `schemas/v1alpha1/`, frozen `v1` schemas in M7 | Both `schemas/v1alpha1/` and `schemas/v1/` exist and contain all 6 schemas | **CONFIRMED (AHEAD)** | `schemas/v1/` is already implemented with all 6 schemas: `cases`, `evidence`, `manifest`, `reports`, `rules`, and `units`. `internal/migrate` is already built. |
 | **Public Adapter Contract** | `pkg/adapterkit` public contract, zero imports of `internal/` | `pkg/adapterkit` imports no internal packages; exports `LanguageAdapter`, `Replay`, `Transport` | **CONFIRMED** | Rule 8 strictly maintained. Conformance test suite implemented in `pkg/adapterkit/conformance/`. |
 | **Sandbox Execution** | Linux namespaces with best-effort fallback on Windows/macOS (ADR-001) | `internal/sandbox` implements Linux namespace runner with fallback | **CONFIRMED** | Follows ADR-001. Fallback prints isolation warning and strips unlisted environment variables. |
-| **Leases and State Storage** | Durable state in `.go-anything/units/`, local leases in gitignored `local/` (ADR-002) | Implemented in `internal/state/store.go` and `machine.go` | **CONFIRMED** | Follows ADR-002. Atomic writes under OS file locks (`LockFileEx` / `flock`). Leases stored in `local/`. |
+| **Leases and State Storage** | Durable state in `.gograft/units/`, local leases in gitignored `local/` (ADR-002) | Implemented in `internal/state/store.go` and `machine.go` | **CONFIRMED** | Follows ADR-002. Atomic writes under OS file locks (`LockFileEx` / `flock`). Leases stored in `local/`. |
 | **CLI Command Set** | 19 CLI commands described across M0–M7 | All 19 commands fully wired (`analyze`, `diff`, `gate`, `shadow`, `cutover` wired to `internal/app/`) | **CONFIRMED** | All 19 CLI commands are wired and operational. |
 
 ---

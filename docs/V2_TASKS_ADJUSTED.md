@@ -2,7 +2,7 @@
 
 **Date:** November 22, 2026  
 **Origin:** Derived from Task T0 Discovery (`docs/V2_DISCOVERY.md`)  
-**Scope:** Actionable adjustments to `docs/go-anything AI Agent Task Plan (v3.1).md` across Milestones M0 through M7.
+**Scope:** Actionable adjustments to `docs/gograft AI Agent Task Plan (v3.1).md` across Milestones M0 through M7.
 
 ---
 
@@ -11,7 +11,7 @@
 Task T0 verified that the foundational architecture, 40 packages, schemas, and MCP tools are in place. However, real-world execution on Windows and non-CGO developer environments identified specific operational friction points that require formal adjustments in subsequent task descriptions and exit gates:
 
 1. **Host-Toolchain Incompatibility with Strict Gate Profile:** Commit `11f628b` tightened the `full` evidence profile to require `race: pass` without exception. On platforms lacking CGO (`CGO_ENABLED=0`), `go test -race` cannot execute, breaking MCP `run_gate` and acceptance tests.
-2. **Stubbed CLI Commands:** Five subcommands (`analyze`, `diff`, `gate`, `shadow`, `cutover`) in `cmd/go-anything/main.go` remain stubbed and must be explicitly scheduled for CLI wiring.
+2. **Stubbed CLI Commands:** Five subcommands (`analyze`, `diff`, `gate`, `shadow`, `cutover`) in `cmd/gograft/main.go` remain stubbed and must be explicitly scheduled for CLI wiring.
 3. **Advanced Schema Presence:** Schemas for `v1` and `internal/migrate` are already implemented ahead of Milestone M7, allowing M7 to pivot towards freeze verification and migration robustness.
 4. **Distribution Pipeline Gaps:** GoReleaser builds multi-arch archives and signs with Cosign, but lacks Scoop and Homebrew bucket automation.
 
@@ -33,51 +33,51 @@ Task T0 verified that the foundational architecture, 40 packages, schemas, and M
 
 ### Milestone M1: Sandboxed Record, Replay & Comparator (CLI Wiring)
 
-#### [ADJUSTED] Task T1.6: Wire `go-anything diff` CLI Subcommand
-- **Problem Discovered:** `cmd/go-anything/main.go` currently stubs `diff` with a placeholder message.
+#### [ADJUSTED] Task T1.6: Wire `gograft diff` CLI Subcommand
+- **Problem Discovered:** `cmd/gograft/main.go` currently stubs `diff` with a placeholder message.
 - **Adjustment:**
-  - Connect `cmd/go-anything/diff.go` to `internal/comparator` and `internal/replay`.
+  - Connect `cmd/gograft/diff.go` to `internal/comparator` and `internal/replay`.
   - Flags: `--unit <id>`, `--target <bin/url>`, `--mode <exact|structural_json|numeric_tolerance>`, `--jobs <N>`.
   - Output: Format structural differences with field-level paths, expected vs actual values, and masked secrets.
-- **Exit Gate:** `go-anything diff --unit <id> --target <target>` runs replay, compares outputs, and displays colored diffs sorted by `case_id`.
+- **Exit Gate:** `gograft diff --unit <id> --target <target>` runs replay, compares outputs, and displays colored diffs sorted by `case_id`.
 
 ---
 
 ### Milestone M2: Front Door, Kill Switch & Strangler Lift
 
-#### [ADJUSTED] Task T2.6: Wire `go-anything cutover` CLI Subcommand
-- **Problem Discovered:** `cmd/go-anything/main.go` currently stubs `cutover` with a placeholder message.
+#### [ADJUSTED] Task T2.6: Wire `gograft cutover` CLI Subcommand
+- **Problem Discovered:** `cmd/gograft/main.go` currently stubs `cutover` with a placeholder message.
 - **Adjustment:**
-  - Connect `cmd/go-anything/cutover.go` to `internal/frontdoor` and `internal/state`.
-  - Behavior: Verifies unit is in `Approved` state; switches primary routing in the front door configuration to the Go implementation; tests the kill switch (`GO_ANYTHING_UNIT_<id>=original`); advances unit state to `Cutover`.
-- **Exit Gate:** Invoking `go-anything cutover <unit>` verifies front door switch, tests kill switch fallback, and transitions unit state from `Approved` to `Cutover`.
+  - Connect `cmd/gograft/cutover.go` to `internal/frontdoor` and `internal/state`.
+  - Behavior: Verifies unit is in `Approved` state; switches primary routing in the front door configuration to the Go implementation; tests the kill switch (`GOGRAFT_UNIT_<id>=original`); advances unit state to `Cutover`.
+- **Exit Gate:** Invoking `gograft cutover <unit>` verifies front door switch, tests kill switch fallback, and transitions unit state from `Approved` to `Cutover`.
 
 ---
 
 ### Milestone M3: Go Source Modernization & Analysis
 
-#### [ADJUSTED] Task T3.8: Wire `go-anything analyze` CLI Subcommand
-- **Problem Discovered:** `cmd/go-anything/main.go` currently stubs `analyze` with a placeholder message.
+#### [ADJUSTED] Task T3.8: Wire `gograft analyze` CLI Subcommand
+- **Problem Discovered:** `cmd/gograft/main.go` currently stubs `analyze` with a placeholder message.
 - **Adjustment:**
-  - Connect `cmd/go-anything/analyze.go` to `internal/analyzer` and `internal/planner`.
+  - Connect `cmd/gograft/analyze.go` to `internal/analyzer` and `internal/planner`.
   - Behavior: Scans source code (`go/packages`, `go/types`), computes import graphs, detects cycles, and prints topological dependency waves in table and JSON formats.
   - Flags: `--source <go|python|typescript>`, `--json`, `--output <file>`.
-- **Exit Gate:** `go-anything analyze ./...` prints verified dependency waves matching `internal/planner` unit waves.
+- **Exit Gate:** `gograft analyze ./...` prints verified dependency waves matching `internal/planner` unit waves.
 
 ---
 
 ### Milestone M4: Quality Gate, Scorecard & MCP Full Automation
 
-#### [ADJUSTED] Task T4.9: Wire `go-anything gate` CLI Subcommand
-- **Problem Discovered:** `cmd/go-anything/main.go` currently stubs `gate` with a placeholder message.
+#### [ADJUSTED] Task T4.9: Wire `gograft gate` CLI Subcommand
+- **Problem Discovered:** `cmd/gograft/main.go` currently stubs `gate` with a placeholder message.
 - **Adjustment:**
-  - Connect `cmd/go-anything/gate.go` to `internal/gate` and `internal/gate/scorecard`.
+  - Connect `cmd/gograft/gate.go` to `internal/gate` and `internal/gate/scorecard`.
   - Flags: `--unit <id>`, `--profile <replay|full>`, `--allow-missing-tools`, `--scorecard`.
-  - Output: Execute the configured quality gate pipeline, print status table per check, generate `.go-anything/reports/scorecard.md`, and write commit-tied evidence to `.go-anything/evidence/`.
-- **Exit Gate:** `go-anything gate --unit <id> --profile full` executes all gate checks and writes commit-tied evidence identical to MCP `run_gate`.
+  - Output: Execute the configured quality gate pipeline, print status table per check, generate `.gograft/reports/scorecard.md`, and write commit-tied evidence to `.gograft/evidence/`.
+- **Exit Gate:** `gograft gate --unit <id> --profile full` executes all gate checks and writes commit-tied evidence identical to MCP `run_gate`.
 
 #### [ADJUSTED] Task T4.10: Re-run M4 Agent Acceptance in Non-CGO & CI Environments
-- **Adjustment:** Ensure `cmd/go-anything/m4_acceptance_test.go` (`TestM4_AgentAcceptanceRun`) tests both:
+- **Adjustment:** Ensure `cmd/gograft/m4_acceptance_test.go` (`TestM4_AgentAcceptanceRun`) tests both:
   1. Local agent flow with `allow_missing_tools: true` on Windows/macOS.
   2. Strict full profile with all tools passing on Linux CI.
 - **Exit Gate:** `TestM4_AgentAcceptanceRun` passes on both local developer workstations and CI runners.
@@ -86,12 +86,12 @@ Task T0 verified that the foundational architecture, 40 packages, schemas, and M
 
 ### Milestone M5: Shadow Mode & Production Capture
 
-#### [ADJUSTED] Task T5.5: Wire `go-anything shadow` CLI Subcommand
-- **Problem Discovered:** `cmd/go-anything/main.go` currently stubs `shadow` with a placeholder message.
+#### [ADJUSTED] Task T5.5: Wire `gograft shadow` CLI Subcommand
+- **Problem Discovered:** `cmd/gograft/main.go` currently stubs `shadow` with a placeholder message.
 - **Adjustment:**
-  - Connect `cmd/go-anything/shadow.go` to `internal/shadow` and `adapters/application/http/frontdoor`.
+  - Connect `cmd/gograft/shadow.go` to `internal/shadow` and `adapters/application/http/frontdoor`.
   - Flags: `--unit <id>`, `--port <N>`, `--sample-rate <float>`, `--allow-side-effects`, `--output <file>`.
-  - Behavior: Starts front door in shadow mode; clones incoming requests to the Go port; logs behavioral mismatches to `.go-anything/reports/shadow_mismatches.jsonl`.
+  - Behavior: Starts front door in shadow mode; clones incoming requests to the Go port; logs behavioral mismatches to `.gograft/reports/shadow_mismatches.jsonl`.
 - **Exit Gate:** Live traffic sent to shadow proxy records expected differences without impacting primary responses.
 
 #### [ADJUSTED] Task T5.6: Package Distribution Automation (Homebrew & Scoop)
@@ -121,7 +121,7 @@ Task T0 verified that the foundational architecture, 40 packages, schemas, and M
 - **Adjustment:**
   - Shift focus from initial schema drafting to comprehensive backwards-compatibility testing:
     1. Validate migration of workspaces initialized under `v1alpha1` containing legacy units, rules, and cases.
-    2. Verify `go-anything migrate` idempotency (running migrate on an already upgraded `v1` workspace produces zero changes).
+    2. Verify `gograft migrate` idempotency (running migrate on an already upgraded `v1` workspace produces zero changes).
     3. Run schema validation across all existing test fixtures.
 - **Exit Gate:** `TestMigrate_V1Alpha1_To_V1` and schema conformance tests pass with 100% assertions satisfied.
 

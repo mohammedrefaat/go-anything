@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // JSONComparator compares JSON structures enforcing missing vs null, integer vs float, and array ordering.

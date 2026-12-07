@@ -10,13 +10,13 @@ import (
 	"strings"
 	"sync"
 
-	cliadapter "github.com/mohammedrefaat/go-anything/adapters/application/cli"
-	httpadapter "github.com/mohammedrefaat/go-anything/adapters/application/http"
-	"github.com/mohammedrefaat/go-anything/internal/comparator"
-	"github.com/mohammedrefaat/go-anything/internal/recorder/effects"
-	"github.com/mohammedrefaat/go-anything/internal/replay"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	cliadapter "github.com/mohammedrefaat/gograft/adapters/application/cli"
+	httpadapter "github.com/mohammedrefaat/gograft/adapters/application/http"
+	"github.com/mohammedrefaat/gograft/internal/comparator"
+	"github.com/mohammedrefaat/gograft/internal/recorder/effects"
+	"github.com/mohammedrefaat/gograft/internal/replay"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // ReplayComparatorPort abstracts case loading, rules fetching, and replay execution.
@@ -34,12 +34,12 @@ func NewDefaultReplayComparatorPort() *DefaultReplayComparatorPort {
 	return &DefaultReplayComparatorPort{}
 }
 
-// LoadCases reads recorded test cases from .go-anything/cases/<unitID>.jsonl or .go-anything/cases/<baseID>.jsonl.
+// LoadCases reads recorded test cases from .gograft/cases/<unitID>.jsonl or .gograft/cases/<baseID>.jsonl.
 func (p *DefaultReplayComparatorPort) LoadCases(ctx context.Context, dir, unitID string) ([]*adapterkit.Case, error) {
-	casesPath := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl")
+	casesPath := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl")
 	file, err := os.Open(casesPath)
 	if err != nil {
-		altPath := filepath.Join(dir, ".go-anything", "cases", filepath.Base(unitID)+".jsonl")
+		altPath := filepath.Join(dir, ".gograft", "cases", filepath.Base(unitID)+".jsonl")
 		altFile, altErr := os.Open(altPath)
 		if altErr == nil {
 			file = altFile

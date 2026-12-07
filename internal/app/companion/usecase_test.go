@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/companion"
+	"github.com/mohammedrefaat/gograft/internal/app/companion"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -49,7 +49,7 @@ func TestCompanion_ToggleEnableDisable(t *testing.T) {
 
 func TestCompanion_Refresh(t *testing.T) {
 	tempDir := t.TempDir()
-	casesDir := filepath.Join(tempDir, ".go-anything", "cases")
+	casesDir := filepath.Join(tempDir, ".gograft", "cases")
 	require.NoError(t, os.MkdirAll(casesDir, 0755))
 
 	casesFile := filepath.Join(casesDir, "pkg-crypto.jsonl")

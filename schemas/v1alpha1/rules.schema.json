@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v1alpha1/rules.schema.json",
+  "$id": "https://schemas.gograft.dev/v1alpha1/rules.schema.json",
   "title": "Rules",
   "description": "Auto-detected wildcards, normalizers, and field semantics for comparison and replay.",
   "type": "object",

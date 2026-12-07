@@ -1,5 +1,5 @@
 // Package schemas contains JSON Schemas and versioned data contract definitions
-// for go-anything workspaces.
+// for gograft workspaces.
 package schemas
 
 import (

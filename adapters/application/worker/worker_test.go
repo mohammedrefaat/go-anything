@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -415,8 +415,8 @@ func TestWorker_StranglerUnitByUnit(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "legacy_python_celery", r3StillLegacy.Output.(map[string]any)["engine"])
 
-	// Step 4: Test per-unit kill switch fallback: GO_ANYTHING_UNIT_EMAIL_NOTIFIER=original
-	t.Setenv("GO_ANYTHING_UNIT_EMAIL_NOTIFIER", "original")
+	// Step 4: Test per-unit kill switch fallback: GOGRAFT_UNIT_EMAIL_NOTIFIER=original
+	t.Setenv("GOGRAFT_UNIT_EMAIL_NOTIFIER", "original")
 	assert.Equal(t, ModeLegacy, sidecar.GetEffectiveMode("email_notifier"))
 
 	r1Fallback, err := sidecar.Forward(ctx, t1)
@@ -425,7 +425,7 @@ func TestWorker_StranglerUnitByUnit(t *testing.T) {
 	assert.Equal(t, int64(1), sidecar.FallbackCount("email_notifier"))
 
 	// Clear kill switch override
-	t.Setenv("GO_ANYTHING_UNIT_EMAIL_NOTIFIER", "")
+	t.Setenv("GOGRAFT_UNIT_EMAIL_NOTIFIER", "")
 	assert.Equal(t, ModeGo, sidecar.GetEffectiveMode("email_notifier"))
 
 	// Step 5: Migrate Unit 2 ("report_generator") to Go worker handler

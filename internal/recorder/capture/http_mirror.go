@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // HTTPMirrorSource ingests mirrored HTTP traffic from gateways or sidecars.
@@ -52,7 +52,7 @@ func (h *HTTPMirrorSource) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid mirror query", http.StatusBadRequest)
 		return
 	}
-	unitID := r.Header.Get("X-Go-Anything-Unit")
+	unitID := r.Header.Get("X-Gograft-Unit")
 	if unitID == "" {
 		unitID = query.Get("unit_id")
 	}
@@ -63,7 +63,7 @@ func (h *HTTPMirrorSource) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	contentType := r.Header.Get("Content-Type")
 
 	// If payload is a structured JSON mirror envelope
-	if strings.Contains(contentType, "application/json") && r.Header.Get("X-Go-Anything-Envelope") == "true" {
+	if strings.Contains(contentType, "application/json") && r.Header.Get("X-Gograft-Envelope") == "true" {
 		bodyBytes, err := io.ReadAll(r.Body)
 		if err != nil {
 			http.Error(w, "failed to read body", http.StatusBadRequest)

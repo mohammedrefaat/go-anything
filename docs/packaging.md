@@ -1,12 +1,12 @@
 # Packaging & Distribution
 
-`go-anything` is distributed as signed, cross-platform standalone binaries with zero external runtime dependencies.
+`gograft` is distributed as signed, cross-platform standalone binaries with zero external runtime dependencies.
 
 ---
 
 ## Release Pipeline
 
-Every official release of `go-anything` is built and published automatically via GitHub Actions (`.github/workflows/release.yml`) using **GoReleaser**:
+Every official release of `gograft` is built and published automatically via GitHub Actions (`.github/workflows/release.yml`) using **GoReleaser**:
 
 - **Cross-compiled binaries** (`CGO_ENABLED=0`, `-trimpath`) for:
   - Linux (`x86_64`, `arm64`) — `.tar.gz`
@@ -29,7 +29,7 @@ Use [`packaging/install.sh`](../packaging/install.sh) (Linux/macOS) or [`packagi
 # Verify signature with Cosign
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$" \
+  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   checksums.txt
 
@@ -42,10 +42,10 @@ See [docs/install.md](install.md) for full platform instructions and the release
 ### 2. Direct Go Install
 
 ```bash
-go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
+go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
 ```
 
-*(Matches the `github.com/mohammedrefaat/go-anything` module path in `go.mod`; v2+ Go module installs require a `/v2` module path suffix.)*
+*(Matches the `github.com/mohammedrefaat/gograft` module path in `go.mod`; v2+ Go module installs require a `/v2` module path suffix.)*
 
 ### 3. npm Wrapper (`packaging/npm` — Unreleased / Source-Only)
 

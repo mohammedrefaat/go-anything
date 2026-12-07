@@ -1,18 +1,18 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
-# GoReleaser configuration for go-anything
+# GoReleaser configuration for gograft
 # Reference: https://goreleaser.com
 version: 2
 
-project_name: go-anything
+project_name: gograft
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - id: go-anything
-    binary: go-anything
-    main: ./cmd/go-anything
+  - id: gograft
+    binary: gograft
+    main: ./cmd/gograft
     env:
       - CGO_ENABLED=0
     goos:

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/mohammedrefaat/go-anything/internal/mcp/sanitize"
+	"github.com/mohammedrefaat/gograft/internal/mcp/sanitize"
 )
 
 // Standard JSON-RPC 2.0 error codes.
@@ -190,7 +190,7 @@ func (s *Server) handleRequest(ctx context.Context, req *JSONRPCRequest) *JSONRP
 					"tools": map[string]any{},
 				},
 				"serverInfo": map[string]any{
-					"name":    "go-anything",
+					"name":    "gograft",
 					"version": "v1alpha1",
 				},
 			},

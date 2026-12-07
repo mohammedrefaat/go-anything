@@ -8,10 +8,10 @@ import (
 
 const (
 	// EnvDisableAll is the global kill switch environment variable.
-	EnvDisableAll = "GO_ANYTHING_DISABLE_ALL"
+	EnvDisableAll = "GOGRAFT_DISABLE_ALL"
 
 	// EnvUnitPrefix is the per-unit kill switch environment variable prefix.
-	EnvUnitPrefix = "GO_ANYTHING_UNIT_"
+	EnvUnitPrefix = "GOGRAFT_UNIT_"
 
 	// OverrideOriginal is the token indicating traffic should drop back to original.
 	OverrideOriginal = "original"
@@ -28,7 +28,7 @@ func NormalizeUnitEnvKey(unitID string) string {
 	return s
 }
 
-// IsGlobalKillSwitchActive returns true if GO_ANYTHING_DISABLE_ALL is set to true, 1, or original.
+// IsGlobalKillSwitchActive returns true if GOGRAFT_DISABLE_ALL is set to true, 1, or original.
 func IsGlobalKillSwitchActive() bool {
 	v := strings.ToLower(strings.TrimSpace(os.Getenv(EnvDisableAll)))
 	return v == "true" || v == "1" || v == OverrideOriginal
@@ -36,9 +36,9 @@ func IsGlobalKillSwitchActive() bool {
 
 // IsUnitKillSwitchActive checks whether the kill switch is active for a specific unit.
 // Checks:
-// 1. Global disable (GO_ANYTHING_DISABLE_ALL=true)
-// 2. Unit environment variable (GO_ANYTHING_UNIT_<id>=original or GO_ANYTHING_UNIT_<NORMALIZED>=original)
-// 3. Local lockfile in .go-anything/local/<unit>.kill or .go-anything/local/<unit>.override
+// 1. Global disable (GOGRAFT_DISABLE_ALL=true)
+// 2. Unit environment variable (GOGRAFT_UNIT_<id>=original or GOGRAFT_UNIT_<NORMALIZED>=original)
+// 3. Local lockfile in .gograft/local/<unit>.kill or .gograft/local/<unit>.override
 func IsUnitKillSwitchActive(workspaceRoot, unitID string) bool {
 	if unitID == "" {
 		return false
@@ -61,9 +61,9 @@ func IsUnitKillSwitchActive(workspaceRoot, unitID string) bool {
 		return true
 	}
 
-	// 3. Local lockfile check in .go-anything/local/
+	// 3. Local lockfile check in .gograft/local/
 	if workspaceRoot != "" {
-		localDir := filepath.Join(workspaceRoot, ".go-anything", "local")
+		localDir := filepath.Join(workspaceRoot, ".gograft", "local")
 		killFile := filepath.Join(localDir, unitID+".kill")
 		if _, err := os.Stat(killFile); err == nil {
 			return true

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/gate/analyzers"
+	"github.com/mohammedrefaat/gograft/internal/gate/analyzers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

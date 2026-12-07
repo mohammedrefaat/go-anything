@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/redactor"
-	"github.com/mohammedrefaat/go-anything/internal/sandbox"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/redactor"
+	"github.com/mohammedrefaat/gograft/internal/sandbox"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 func TestIngest_ParseCurl(t *testing.T) {
@@ -248,7 +248,7 @@ func TestRecordCase_DualRunAndJSONLPersistence(t *testing.T) {
 		t.Errorf("expected wildcards for tx_id and created_at, got: %v", res.Wildcards)
 	}
 
-	// 2. Verify case persisted to .go-anything/cases/unit-checkout.jsonl
+	// 2. Verify case persisted to .gograft/cases/unit-checkout.jsonl
 	caseFilePath := filepath.Join(store.CasesDir(), "unit-checkout.jsonl")
 	caseData, err := os.ReadFile(caseFilePath)
 	if err != nil {

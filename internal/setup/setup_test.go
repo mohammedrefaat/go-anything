@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/setup"
+	"github.com/mohammedrefaat/gograft/internal/setup"
 	toml "github.com/pelletier/go-toml/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,7 +19,7 @@ func TestSetup_All5Tools_FreshInstallation(t *testing.T) {
 		Tool:       "all",
 		Dir:        tempDir,
 		Yes:        true,
-		BinaryPath: "/usr/local/bin/go-anything",
+		BinaryPath: "/usr/local/bin/gograft",
 	})
 	require.NoError(t, err)
 	assert.False(t, res.DryRun)
@@ -29,35 +29,35 @@ func TestSetup_All5Tools_FreshInstallation(t *testing.T) {
 	claudePath := filepath.Join(tempDir, ".mcp.json")
 	assert.FileExists(t, claudePath)
 	claudeData, _ := os.ReadFile(claudePath)
-	assert.Contains(t, string(claudeData), "go-anything")
+	assert.Contains(t, string(claudeData), "gograft")
 	assert.FileExists(t, filepath.Join(tempDir, "CLAUDE.md"))
 
 	// 2. Codex
 	codexPath := filepath.Join(tempDir, ".codex", "config.toml")
 	assert.FileExists(t, codexPath)
 	codexData, _ := os.ReadFile(codexPath)
-	assert.Contains(t, string(codexData), "[mcp_servers.go-anything]")
+	assert.Contains(t, string(codexData), "[mcp_servers.gograft]")
 	assert.FileExists(t, filepath.Join(tempDir, "AGENTS.md"))
 
 	// 3. Cursor
 	cursorPath := filepath.Join(tempDir, ".cursor", "mcp.json")
 	assert.FileExists(t, cursorPath)
 	cursorData, _ := os.ReadFile(cursorPath)
-	assert.Contains(t, string(cursorData), "go-anything")
+	assert.Contains(t, string(cursorData), "gograft")
 	assert.FileExists(t, filepath.Join(tempDir, ".cursorrules"))
 
 	// 4. Gemini
 	geminiPath := filepath.Join(tempDir, ".gemini", "settings.json")
 	assert.FileExists(t, geminiPath)
 	geminiData, _ := os.ReadFile(geminiPath)
-	assert.Contains(t, string(geminiData), "go-anything")
+	assert.Contains(t, string(geminiData), "gograft")
 	assert.FileExists(t, filepath.Join(tempDir, "GEMINI.md"))
 
 	// 5. OpenCode
 	openCodePath := filepath.Join(tempDir, "opencode.json")
 	assert.FileExists(t, openCodePath)
 	openCodeData, _ := os.ReadFile(openCodePath)
-	assert.Contains(t, string(openCodeData), "go-anything")
+	assert.Contains(t, string(openCodeData), "gograft")
 }
 
 func TestSetup_MergePreservesExistingEntriesAndBacksUp(t *testing.T) {
@@ -107,7 +107,7 @@ args = ["run"]
 	require.NoError(t, json.Unmarshal(cData, &claudeDoc))
 	servers := claudeDoc["mcpServers"].(map[string]any)
 	assert.Contains(t, servers, "weather-server", "existing weather-server must be preserved")
-	assert.Contains(t, servers, "go-anything", "go-anything must be added")
+	assert.Contains(t, servers, "gograft", "gograft must be added")
 
 	// Check Codex: both servers exist, backup exists
 	assert.FileExists(t, codexPath+".bak")
@@ -116,7 +116,7 @@ args = ["run"]
 	require.NoError(t, toml.Unmarshal(tData, &codexDoc))
 	codexServers := codexDoc["mcp_servers"].(map[string]any)
 	assert.Contains(t, codexServers, "database", "existing database server must be preserved")
-	assert.Contains(t, codexServers, "go-anything", "go-anything must be added")
+	assert.Contains(t, codexServers, "gograft", "gograft must be added")
 }
 
 func TestSetup_MalformedConfigRefusesWithoutClobbering(t *testing.T) {
@@ -138,7 +138,7 @@ func TestSetup_MalformedConfigRefusesWithoutClobbering(t *testing.T) {
 	assert.Equal(t, "{ malformed json ...", string(content))
 }
 
-func TestSetup_Uninstall_RemovesOnlyGoAnything(t *testing.T) {
+func TestSetup_Uninstall_RemovesOnlyGograft(t *testing.T) {
 	tempDir := t.TempDir()
 
 	// Install all
@@ -159,13 +159,13 @@ func TestSetup_Uninstall_RemovesOnlyGoAnything(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, res.Uninstall)
 
-	// Verify go-anything entry is removed from .mcp.json
+	// Verify gograft entry is removed from .mcp.json
 	claudePath := filepath.Join(tempDir, ".mcp.json")
 	var doc map[string]any
 	data, _ := os.ReadFile(claudePath)
 	require.NoError(t, json.Unmarshal(data, &doc))
 	servers := doc["mcpServers"].(map[string]any)
-	assert.NotContains(t, servers, "go-anything")
+	assert.NotContains(t, servers, "gograft")
 }
 
 func TestSetup_DryRun_DoesNotModifyDisk(t *testing.T) {

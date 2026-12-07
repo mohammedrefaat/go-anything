@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/adapters/source/golang"
-	"github.com/mohammedrefaat/go-anything/internal/planner"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/adapters/source/golang"
+	"github.com/mohammedrefaat/gograft/internal/planner"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -74,7 +74,7 @@ type API struct {
 `
 	require.NoError(t, os.WriteFile(filepath.Join(apiDir, "api.go"), []byte(apiSrc), 0644))
 
-	// 2. Initialize .go-anything store
+	// 2. Initialize .gograft store
 	wsStore, err := state.InitializeWorkspace(tempDir, "example.com/shop", "go")
 	require.NoError(t, err)
 
@@ -107,7 +107,7 @@ type API struct {
 	assert.Equal(t, "pkg/api", plan.Waves[2][0].ID)
 	assert.Contains(t, plan.Waves[2][0].Dependencies, "pkg/store")
 
-	// 4. Verify durable persistence under .go-anything/units/<unit>.json
+	// 4. Verify durable persistence under .gograft/units/<unit>.json
 	for _, expectedID := range []string{"pkg/core", "pkg/logger", "pkg/store", "pkg/api"} {
 		u, err := wsStore.GetUnit(expectedID)
 		require.NoError(t, err, "unit %s should be persisted in store", expectedID)

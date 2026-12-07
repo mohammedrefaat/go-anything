@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# go-anything pre-push hook
+# gograft pre-push hook
 # Runs the full verification gate before allowing a push (Rule 5).
 # Compatible with both native Git (core.hooksPath .githooks) and rycus86/githooks.
 #

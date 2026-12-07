@@ -1,7 +1,7 @@
 // Package skills provides AI coding agent skill definitions and tool integration assets.
 //
 // A skill is a small, reusable playbook an agent can load when a task matches
-// its description. The built-in skills mirror the go-anything workflow that the
+// its description. The built-in skills mirror the gograft workflow that the
 // MCP server enforces.
 package skills
 
@@ -25,7 +25,7 @@ type Skill struct {
 	Instructions string
 }
 
-// DefaultSkills returns the built-in go-anything skills.
+// DefaultSkills returns the built-in gograft skills.
 func DefaultSkills() []Skill {
 	return []Skill{
 		{
@@ -138,7 +138,7 @@ func RenderMarkdown(s Skill) string {
 // RenderAllMarkdown renders every built-in skill into a single Markdown document.
 func RenderAllMarkdown() string {
 	var sb strings.Builder
-	sb.WriteString("# go-anything agent skills\n\n")
+	sb.WriteString("# gograft agent skills\n\n")
 	sb.WriteString("Load a skill when a task matches its description.\n\n")
 	for i, s := range All() {
 		if i > 0 {

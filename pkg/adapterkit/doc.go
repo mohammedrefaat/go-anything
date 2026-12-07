@@ -1,5 +1,5 @@
 // Package adapterkit defines the public, transport-agnostic interface and data
-// contracts for language adapters and application runners in go-anything.
+// contracts for language adapters and application runners in gograft.
 //
 // Stability Notice:
 // In accordance with ADRs and the v3 specification, pkg/adapterkit and the

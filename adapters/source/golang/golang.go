@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/mohammedrefaat/go-anything/internal/analyzer"
-	"github.com/mohammedrefaat/go-anything/internal/planner"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/analyzer"
+	"github.com/mohammedrefaat/gograft/internal/planner"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // Adapter implements adapterkit.LanguageAdapter for Go source repositories.
@@ -142,7 +142,7 @@ func (a *Adapter) PlanMigration(ctx context.Context, repoPath string, store *sta
 		Waves:          waves,
 	}
 
-	// Persist to .go-anything store if provided
+	// Persist to .gograft store if provided
 	if store != nil {
 		if err := store.SaveManifest(manifest); err != nil {
 			return nil, nil, fmt.Errorf("failed to save manifest: %w", err)

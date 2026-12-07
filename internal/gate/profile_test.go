@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/gate"
+	"github.com/mohammedrefaat/gograft/internal/gate"
 	"github.com/stretchr/testify/assert"
 )
 

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/shadow"
-	"github.com/mohammedrefaat/go-anything/schemas"
+	"github.com/mohammedrefaat/gograft/internal/app/shadow"
+	"github.com/mohammedrefaat/gograft/schemas"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

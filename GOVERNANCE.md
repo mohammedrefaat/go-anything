@@ -1,12 +1,12 @@
 # Project Governance
 
-> Governance model, maintainer responsibilities, decision-making procedures, and certification standards for `go-anything`.
+> Governance model, maintainer responsibilities, decision-making procedures, and certification standards for `gograft`.
 
 ---
 
 ## 1. Overview and Principles
 
-`go-anything` is an open-source framework designed to migrate legacy applications to modern Go incrementally—one bounded unit at a time—using the strangler pattern backed by recorded behavioral evidence.
+`gograft` is an open-source framework designed to migrate legacy applications to modern Go incrementally—one bounded unit at a time—using the strangler pattern backed by recorded behavioral evidence.
 
 The project operates under four core governance principles:
 
@@ -43,12 +43,12 @@ The project defines three tiers of contributors and maintainers:
 
 ### 2.1 Core Maintainers
 
-Core Maintainers hold ultimate technical and operational responsibility for `go-anything`.
+Core Maintainers hold ultimate technical and operational responsibility for `gograft`.
 
 - **Scope:**
   - Core engine packages (`internal/state`, `internal/redactor`, `internal/sandbox`, `internal/gate`, `internal/replay`, `internal/comparator`, `internal/shadow`).
   - Public adapter API (`pkg/adapterkit`) and official JSON schemas (`schemas/v1/`).
-  - Command-line interface (`cmd/go-anything/`) and Model Context Protocol (MCP) server (`internal/mcp/`).
+  - Command-line interface (`cmd/gograft/`) and Model Context Protocol (MCP) server (`internal/mcp/`).
   - Security incident triage, patch deployment, and cryptographic release signing (`cosign`, `goreleaser`).
 - **Responsibilities:**
   - Guide architectural direction through Architecture Decision Records (ADRs).
@@ -60,7 +60,7 @@ Core Maintainers hold ultimate technical and operational responsibility for `go-
 
 ### 2.2 Adapter Maintainers
 
-Adapter Maintainers oversee language-specific and application-specific adapters that extend `go-anything`.
+Adapter Maintainers oversee language-specific and application-specific adapters that extend `gograft`.
 
 - **Scope:**
   - Source language adapters (`adapters/source/golang`, `adapters/source/python`, `adapters/source/typescript`, etc.).
@@ -82,7 +82,7 @@ Contributors encompass all individuals, teams, and autonomous AI agents submitti
   - Adhere to the coding standards, testing conventions, and verification steps in `CONTRIBUTING.md`.
   - Pass the mandatory Rule 5 verification gate (`gofmt -s -w .`, `go vet ./...`, `go test -race ./...`, `govulncheck ./...`) before marking any task ready for review.
   - Abide by the project Code of Conduct and security guidelines in `SECURITY.md`.
-  - For AI agent contributors: respect workspace boundaries, observe local lease mechanics in `.go-anything/local/`, never forge gate evidence, and never attempt to bypass server-enforced state transitions.
+  - For AI agent contributors: respect workspace boundaries, observe local lease mechanics in `.gograft/local/`, never forge gate evidence, and never attempt to bypass server-enforced state transitions.
 
 ### 2.4 Inactivity and Emeritus Status
 
@@ -92,7 +92,7 @@ Maintainers who have been inactive for six consecutive months may be transitione
 
 ## 3. Decision Making & Consensus
 
-`go-anything` uses a consensus-seeking model designed to balance rapid technical progress with thorough architectural rigor.
+`gograft` uses a consensus-seeking model designed to balance rapid technical progress with thorough architectural rigor.
 
 ```mermaid
 flowchart TD
@@ -154,7 +154,7 @@ An RFC is strictly required for:
 1. **Proposal Draft:** The author opens an issue or pull request using the RFC template, detailing:
    - Summary and Motivation
    - Proposed Technical Design
-   - Backward Compatibility & Migration Strategy (including `go-anything migrate` implications)
+   - Backward Compatibility & Migration Strategy (including `gograft migrate` implications)
    - Fail-Closed Security & Threat Model Impact
    - Alternatives Considered
 2. **Public Review Period:** The proposal remains open for community review and prototyping for a minimum of **14 calendar days**.
@@ -164,14 +164,14 @@ An RFC is strictly required for:
    - **Rejected:** The rationale is documented and the proposal is closed.
    - **Postponed:** Marked for re-evaluation in a future roadmap cycle.
 5. **Implementation & Stability Guarantees:**
-   - Changes must provide backwards compatibility or an automated migration via `go-anything migrate`.
+   - Changes must provide backwards compatibility or an automated migration via `gograft migrate`.
    - Deprecations must remain functional across at least one minor release cycle before removal.
 
 ---
 
 ## 5. Adapter Certification & Conformance Requirements
 
-`go-anything` maintains a strict decoupled boundary between the migration core and language adapters. External and third-party adapters can be plugged in without recompiling the core, but they must meet rigorous certification standards.
+`gograft` maintains a strict decoupled boundary between the migration core and language adapters. External and third-party adapters can be plugged in without recompiling the core, but they must meet rigorous certification standards.
 
 ### 5.1 The Conformance Test Suite
 
@@ -180,7 +180,7 @@ To be certified as an official or compatible adapter, an implementation must pas
 ```go
 import (
     "testing"
-    "github.com/mohammedrefaat/go-anything/pkg/adapterkit/conformance"
+    "github.com/mohammedrefaat/gograft/pkg/adapterkit/conformance"
 )
 
 func TestMyAdapter_Conformance(t *testing.T) {
@@ -219,20 +219,20 @@ Certified adapters must satisfy all eight verification checks executed by the co
 ### 5.3 Adapter Security Invariants
 
 - **Isolated Execution:** External adapters execute in a restricted sandbox (`internal/sandbox`) with an environment allowlist, CPU/memory limits, and network isolation by default.
-- **Supply Chain Integrity:** External adapter binaries must be explicitly registered with a pinned SHA-256 checksum in `.go-anything/manifest.json`. Unverified or dynamically downloaded adapters are strictly rejected.
+- **Supply Chain Integrity:** External adapter binaries must be explicitly registered with a pinned SHA-256 checksum in `.gograft/manifest.json`. Unverified or dynamically downloaded adapters are strictly rejected.
 - **Core Boundary Isolation:** Adapters must interact exclusively through `pkg/adapterkit` and may **never** import `internal/` packages.
 
 ---
 
 ## 6. Security Response & Vulnerability Management
 
-The `go-anything` security model prioritizes safe, local-first execution. Security policies, threat models, and vulnerability workflows are maintained in detail in [SECURITY.md](SECURITY.md).
+The `gograft` security model prioritizes safe, local-first execution. Security policies, threat models, and vulnerability workflows are maintained in detail in [SECURITY.md](SECURITY.md).
 
 ### 6.1 Vulnerability Reporting
 
 If you identify a security issue, vulnerability, or secret redaction bypass:
 - **Do not open a public issue.**
-- Submit a confidential report via [GitHub Security Advisories](https://github.com/mohammedrefaat/go-anything/security/advisories) or email the Core Maintainers directly.
+- Submit a confidential report via [GitHub Security Advisories](https://github.com/mohammedrefaat/gograft/security/advisories) or email the Core Maintainers directly.
 - Include reproduction steps, affected versions, and sample test fixtures where applicable.
 
 ### 6.2 Response SLA & Disclosure Workflow
@@ -250,7 +250,7 @@ If you identify a security issue, vulnerability, or secret redaction bypass:
 
 ## 7. Code of Conduct
 
-`go-anything` is dedicated to providing a respectful, harassment-free, and professional environment for all contributors, maintainers, and community members.
+`gograft` is dedicated to providing a respectful, harassment-free, and professional environment for all contributors, maintainers, and community members.
 
 ### 7.1 Community Standard
 

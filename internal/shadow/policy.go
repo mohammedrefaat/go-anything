@@ -13,7 +13,7 @@ import (
 const StartupWarning = "Shadow execution runs the Go handler on real requests. Non-idempotent handlers may repeat writes or external calls. Run against isolated data or stubs. You are responsible for the consequences."
 
 // DefaultReportsPath is the default path for shadow mismatch logs.
-const DefaultReportsPath = ".go-anything/reports/shadow_mismatches.jsonl"
+const DefaultReportsPath = ".gograft/reports/shadow_mismatches.jsonl"
 
 // Policy configures shadow traffic mirroring rules and safety guards.
 type Policy struct {

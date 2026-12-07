@@ -1,7 +1,7 @@
 {
   "name": "node-rest-api",
   "version": "1.0.0",
-  "description": "Baseline Node.js REST CRUD HTTP service for go-anything migration evaluation",
+  "description": "Baseline Node.js REST CRUD HTTP service for gograft migration evaluation",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

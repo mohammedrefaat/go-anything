@@ -2,14 +2,14 @@
 
 * **Status:** Resolved
 * **Date:** 2026-11-23
-* **Deciders:** go-anything core team / Task B1
+* **Deciders:** gograft core team / Task B1
 * **Consulted:** Architecture Plan v3, ADR-001, ADR-002, Task Plan v3.1, `adapters/source/python/cshared/DECISION.md`
 
 ---
 
 ## 1. Context & Problem Statement
 
-`go-anything` migrates monolithic or multi-service applications to Go one unit at a time following the strangler pattern. In polyglot environments (such as Python, TypeScript/Node.js, or Ruby hosts), ported Go units must be invoked from the legacy runtime before full cutover is complete.
+`gograft` migrates monolithic or multi-service applications to Go one unit at a time following the strangler pattern. In polyglot environments (such as Python, TypeScript/Node.js, or Ruby hosts), ported Go units must be invoked from the legacy runtime before full cutover is complete.
 
 Two architectural models exist for cross-language execution:
 1. **In-Process FFI (Foreign Function Interface / C-Shared / CGO):** Compiling Go into a shared library (`.so`, `.dylib`, `.dll`) via `c-shared` build mode and loading it into the host runtime via `ctypes`, `cffi`, or Node N-API.
@@ -17,14 +17,14 @@ Two architectural models exist for cross-language execution:
 
 ### The Pitfalls of In-Process FFI
 Research and benchmarking documented in `adapters/source/python/cshared/DECISION.md` demonstrated fatal operational hazards when embedding the Go runtime directly inside CPython or Node runtimes:
-- **CGO Prerequisites & Portability:** CGO requires a platform C compiler (GCC, Clang, MinGW), violating `go-anything`'s core commitment to pure statically compiled, zero-dependency release binaries (`CGO_ENABLED=0`).
+- **CGO Prerequisites & Portability:** CGO requires a platform C compiler (GCC, Clang, MinGW), violating `gograft`'s core commitment to pure statically compiled, zero-dependency release binaries (`CGO_ENABLED=0`).
 - **GIL Contention & Deadlocks:** Go goroutines calling back into Python or holding resources across Python C-API calls frequently deadlock against the Python Global Interpreter Lock (GIL).
 - **Runtime Signal Collisions:** The Go runtime uses Unix signals (`SIGURG` for non-cooperative goroutine preemption, `SIGIO`) that conflict with host language signal handlers, causing unpredictable process crashes.
 - **Unsafe `fork()` Semantics:** Go runtimes are multi-threaded from inception. Invoking `os.fork()` without an immediate `exec()` in common application servers (e.g., Gunicorn, uWSGI, Celery) leaves the Go runtime in an undefined, corrupted state.
 - **Memory Management & GC Clashes:** Unclear ownership of heap-allocated memory across FFI boundaries introduces memory leaks and double-free vulnerabilities.
 
 ### Decision Rationale
-To ensure absolute reliability, cross-platform portability, crash isolation, and zero host C-compiler dependencies, `go-anything` adopts an **Out-of-Process Sidecar Protocol First** architecture. The sidecar isolates memory, lifecycle, and runtime schedulers while exposing a deterministic, schema-validated communication channel.
+To ensure absolute reliability, cross-platform portability, crash isolation, and zero host C-compiler dependencies, `gograft` adopts an **Out-of-Process Sidecar Protocol First** architecture. The sidecar isolates memory, lifecycle, and runtime schedulers while exposing a deterministic, schema-validated communication channel.
 
 ---
 
@@ -64,8 +64,8 @@ flowchart LR
 
 ### Tier 2: Local IPC — Unix Domain Socket & Windows Named Pipes (High Performance)
 - **Protocol:** JSON-RPC 2.0 or MessagePack over local IPC streams:
-  - Linux & macOS: Unix Domain Sockets (`/tmp/go-anything-<unit>.sock` or `$XDG_RUNTIME_DIR`).
-  - Windows: Named Pipes (`\\.\pipe\go-anything-<unit>`).
+  - Linux & macOS: Unix Domain Sockets (`/tmp/gograft-<unit>.sock` or `$XDG_RUNTIME_DIR`).
+  - Windows: Named Pipes (`\\.\pipe\gograft-<unit>`).
 - **Characteristics:**
   - Bypasses kernel TCP/IP network stack overhead.
   - Supports connection pooling, multiplexed concurrent requests, and streaming responses.
@@ -83,7 +83,7 @@ flowchart LR
 
 ## 3. Function Contract Specification (`bridge.yaml`)
 
-Every ported unit exposing a sidecar bridge declares its interface contract in `.go-anything/bridge.yaml`. Both Go sidecar generators and host client wrappers compile against this manifest.
+Every ported unit exposing a sidecar bridge declares its interface contract in `.gograft/bridge.yaml`. Both Go sidecar generators and host client wrappers compile against this manifest.
 
 ### Schema Definition
 
@@ -93,8 +93,8 @@ unit: "pkg/billing"
 service: "billing-bridge"
 transport:
   default: "stdio"
-  socket_path: "/tmp/go-anything-billing.sock"
-  pipe_name: "\\\\.\\pipe\\go-anything-billing"
+  socket_path: "/tmp/gograft-billing.sock"
+  pipe_name: "\\\\.\\pipe\\gograft-billing"
 functions:
   - name: "calculate_tax"
     description: "Computes sales tax based on currency and customer jurisdiction."
@@ -265,8 +265,8 @@ The core requirement of the strangler pattern is instant, zero-downtime reversib
 
 ### Kill-Switch Activation
 The bridge client checks for kill-switch activation via environment variables:
-1. **Global Kill-Switch:** `GO_ANYTHING_BRIDGE=off` disables all sidecar invocations across the application.
-2. **Per-Unit Kill-Switch:** `GO_ANYTHING_UNIT_<unit_id>=original` (e.g. `GO_ANYTHING_UNIT_pkg_billing=original`) disables the specific unit bridge.
+1. **Global Kill-Switch:** `GOGRAFT_BRIDGE=off` disables all sidecar invocations across the application.
+2. **Per-Unit Kill-Switch:** `GOGRAFT_UNIT_<unit_id>=original` (e.g. `GOGRAFT_UNIT_pkg_billing=original`) disables the specific unit bridge.
 
 ### Client Fallback Pattern
 The host client wraps the original implementation using a clean fallback delegate:
@@ -275,8 +275,8 @@ The host client wraps the original implementation using a clean fallback delegat
 # Python Client Implementation Pattern
 def calculate_tax(amount: float, currency: str, customer_id: str = None) -> dict:
     # 1. Kill-switch check
-    if os.getenv("GO_ANYTHING_BRIDGE", "on").lower() == "off" or \
-       os.getenv("GO_ANYTHING_UNIT_pkg_billing", "go").lower() == "original":
+    if os.getenv("GOGRAFT_BRIDGE", "on").lower() == "off" or \
+       os.getenv("GOGRAFT_UNIT_pkg_billing", "go").lower() == "original":
         _record_fallback_metric("pkg/billing", "kill_switch_active")
         return _original_calculate_tax(amount, currency, customer_id)
 
@@ -307,4 +307,4 @@ Every execution of `_original_<name>` increments the unit's local fallback count
 4. **Precision:** Enforce string serialization for integers $> 2^{53}$, Base64 for binary data, and RFC 3339 for timestamps.
 5. **Errors:** Protocol errors map to JSON-RPC standard codes; application errors map to $-32000 \dots -32099$ and re-raise native exceptions in host clients.
 6. **Resilience:** Lazy process spawning, `ping` health checks, exponential restart backoff, and clean process tree termination.
-7. **Strangler Guarantee:** Reversible fallback via `GO_ANYTHING_BRIDGE=off` calling `_original_<name>` and tracking fallback counters.
+7. **Strangler Guarantee:** Reversible fallback via `GOGRAFT_BRIDGE=off` calling `_original_<name>` and tracking fallback counters.

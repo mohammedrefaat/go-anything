@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // RuleEngine evaluates wildcards and normalizers against field paths.

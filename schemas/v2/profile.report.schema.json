@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v2/profile.report.schema.json",
+  "$id": "https://schemas.gograft.dev/v2/profile.report.schema.json",
   "title": "ProfileReport",
   "description": "Profiling report identifying CPU-heavy hotspot candidates for migration and assessing purity heuristics.",
   "type": "object",

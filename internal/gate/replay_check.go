@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/mohammedrefaat/go-anything/internal/replay"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/replay"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // ReplayChecker executes deterministic case replay and enforces zero mismatches.
@@ -95,9 +95,9 @@ func CheckReplayExecutor(unitID string, cases []*adapterkit.Case, driver adapter
 	}
 }
 
-// CheckReplayFromDirExecutor creates a CheckExecutor that automatically loads cases from .go-anything/cases/<unit>.jsonl.
+// CheckReplayFromDirExecutor creates a CheckExecutor that automatically loads cases from .gograft/cases/<unit>.jsonl.
 func CheckReplayFromDirExecutor(workspaceDir, unitID string, driver adapterkit.Replay, rules *adapterkit.Rules, jobs int) CheckExecutor {
-	casePath := filepath.Join(workspaceDir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl")
+	casePath := filepath.Join(workspaceDir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl")
 	checker := &ReplayChecker{
 		UnitID:    unitID,
 		CasesFile: casePath,

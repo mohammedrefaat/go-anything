@@ -25,7 +25,7 @@ func FallbackFilePath(workspaceRoot, unitID string) string {
 	if workspaceRoot == "" {
 		workspaceRoot = "."
 	}
-	return filepath.Join(workspaceRoot, ".go-anything", "local", unitID+".fallback")
+	return filepath.Join(workspaceRoot, ".gograft", "local", unitID+".fallback")
 }
 
 // writeTempSyncRename atomically writes data to targetPath using a temp file, fsync, and rename.
@@ -71,7 +71,7 @@ func writeTempSyncRename(targetPath string, data []byte) error {
 	return nil
 }
 
-// IncrementFallback atomically increments the durable fallback counter for unitID under .go-anything/local/.
+// IncrementFallback atomically increments the durable fallback counter for unitID under .gograft/local/.
 func IncrementFallback(workspaceRoot, unitID string) (int64, error) {
 	if unitID == "" {
 		return 0, fmt.Errorf("unitID cannot be empty")
@@ -191,7 +191,7 @@ func GetAllFallbackCounts(workspaceRoot string) (map[string]int64, error) {
 	if workspaceRoot == "" {
 		workspaceRoot = "."
 	}
-	localDir := filepath.Join(workspaceRoot, ".go-anything", "local")
+	localDir := filepath.Join(workspaceRoot, ".gograft", "local")
 	counts := make(map[string]int64)
 
 	entries, err := os.ReadDir(localDir)

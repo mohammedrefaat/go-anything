@@ -14,7 +14,7 @@ GO_BIN = os.path.join(DIR, "go_worker.exe" if os.name == "nt" else "go_worker")
 
 SAMPLE_TASKS = [
     ("calc_stats", {"numbers": [12.5, 45.0, 78.2, 99.1, 10.4, 23.8, 55.6, 67.9, 88.0, 31.2]}),
-    ("hash_payload", {"data": "performance benchmarking payload for go-anything migration testing", "algo": "sha256"}),
+    ("hash_payload", {"data": "performance benchmarking payload for gograft migration testing", "algo": "sha256"}),
     ("filter_records", {
         "records": [{"id": f"item-{i}", "score": float(i * 3.5 % 100), "category": "A" if i % 2 == 0 else "B"} for i in range(50)],
         "min_score": 50.0,

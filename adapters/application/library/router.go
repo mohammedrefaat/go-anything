@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // UnitMode determines how an individual library unit is routed during migration.
@@ -118,7 +118,7 @@ func (r *Router) GetEffectiveMode(unitID string) UnitMode {
 	normalized = strings.ReplaceAll(normalized, "/", "_")
 	normalized = strings.ReplaceAll(normalized, ".", "_")
 
-	if env := os.Getenv("GO_ANYTHING_UNIT_" + normalized); env != "" {
+	if env := os.Getenv("GOGRAFT_UNIT_" + normalized); env != "" {
 		switch strings.ToLower(env) {
 		case "original", "foreign", "old":
 			return ModeForeign
@@ -129,7 +129,7 @@ func (r *Router) GetEffectiveMode(unitID string) UnitMode {
 		}
 	}
 
-	if env := os.Getenv("GO_ANYTHING_MODE"); env != "" {
+	if env := os.Getenv("GOGRAFT_MODE"); env != "" {
 		switch strings.ToLower(env) {
 		case "original", "foreign", "old":
 			return ModeForeign

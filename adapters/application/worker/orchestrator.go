@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 type unitWorkerRoute struct {
@@ -105,7 +105,7 @@ func (s *Sidecar) GetEffectiveMode(unitID string) UnitMode {
 	normalized = strings.ReplaceAll(normalized, "/", "_")
 	normalized = strings.ReplaceAll(normalized, ".", "_")
 
-	if env := os.Getenv("GO_ANYTHING_UNIT_" + normalized); env != "" {
+	if env := os.Getenv("GOGRAFT_UNIT_" + normalized); env != "" {
 		switch strings.ToLower(env) {
 		case "original", "foreign", "legacy", "old":
 			return ModeLegacy
@@ -116,7 +116,7 @@ func (s *Sidecar) GetEffectiveMode(unitID string) UnitMode {
 		}
 	}
 
-	if env := os.Getenv("GO_ANYTHING_MODE"); env != "" {
+	if env := os.Getenv("GOGRAFT_MODE"); env != "" {
 		switch strings.ToLower(env) {
 		case "original", "foreign", "legacy", "old":
 			return ModeLegacy

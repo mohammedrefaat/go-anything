@@ -55,7 +55,7 @@ func (uc *UseCase) Run(ctx context.Context, in Input) (*Output, error) {
 		return nil, fmt.Errorf("failed to load seed cases for unit %q: %w", in.UnitID, err)
 	}
 
-	corpusPath := filepath.Join(absDir, ".go-anything", "cases", in.UnitID+".jsonl")
+	corpusPath := filepath.Join(absDir, ".gograft", "cases", in.UnitID+".jsonl")
 
 	start := time.Now()
 	fuzzReq := FuzzExecutionRequest{

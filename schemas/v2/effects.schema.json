@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v2/effects.schema.json",
+  "$id": "https://schemas.gograft.dev/v2/effects.schema.json",
   "title": "EffectsRecord",
   "description": "Side-effect recording capturing outbound HTTP calls, SMTP emails, or generic network effects during recorded test execution.",
   "anyOf": [

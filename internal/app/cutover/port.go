@@ -6,9 +6,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/mohammedrefaat/go-anything/internal/frontdoor"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/frontdoor"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // CutoverPort abstracts unit inspection, kill switch management, and fallback counts.
@@ -39,9 +39,9 @@ func (p *DefaultCutoverPort) IsKillSwitchActive(ctx context.Context, dir, unitID
 	return frontdoor.IsUnitKillSwitchActive(dir, unitID)
 }
 
-// ActivateKillSwitch creates the emergency .go-anything/local/<unit>.kill file.
+// ActivateKillSwitch creates the emergency .gograft/local/<unit>.kill file.
 func (p *DefaultCutoverPort) ActivateKillSwitch(ctx context.Context, dir, unitID string) error {
-	killFile := filepath.Join(dir, ".go-anything", "local", unitID+".kill")
+	killFile := filepath.Join(dir, ".gograft", "local", unitID+".kill")
 	if err := os.MkdirAll(filepath.Dir(killFile), 0755); err != nil {
 		return fmt.Errorf("failed to create local dir: %w", err)
 	}

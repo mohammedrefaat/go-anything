@@ -7,8 +7,8 @@ $repoRoot = Split-Path -Parent $scriptDir
 # 1. Dry-run Windows amd64
 $out = & $installPs1 -Version "1.1.6" -TestArch "AMD64" -DryRun
 $artifactLine = $out | Where-Object { $_ -like "artifact=*" }
-if ($artifactLine -ne "artifact=go-anything_1.1.6_Windows_x86_64.zip") {
-    throw "Expected artifact=go-anything_1.1.6_Windows_x86_64.zip, got: $artifactLine"
+if ($artifactLine -ne "artifact=gograft_1.1.6_Windows_x86_64.zip") {
+    throw "Expected artifact=gograft_1.1.6_Windows_x86_64.zip, got: $artifactLine"
 }
 
 # 2. Unsupported architecture (ARM64 on Windows)
@@ -34,11 +34,11 @@ New-Item -ItemType Directory -Path $mockServerDir, $buildDir, $installDir, $mock
 $origPath = $env:Path
 
 try {
-    $exePath = Join-Path $buildDir "go-anything.exe"
-    & go build -ldflags "-X main.Version=1.1.6" -o $exePath "$repoRoot\cmd\go-anything"
+    $exePath = Join-Path $buildDir "gograft.exe"
+    & go build -ldflags "-X main.Version=1.1.6" -o $exePath "$repoRoot\cmd\gograft"
     if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 
-    $archiveName = "go-anything_1.1.6_Windows_x86_64.zip"
+    $archiveName = "gograft_1.1.6_Windows_x86_64.zip"
     $archivePath = Join-Path $mockServerDir $archiveName
     Compress-Archive -Path $exePath -DestinationPath $archivePath -Force
 
@@ -85,7 +85,7 @@ try {
     if (-not $cosignFailed) {
         throw "Expected Cosign verification failure to abort installation"
     }
-    if (Test-Path (Join-Path $installDir "go-anything.exe")) {
+    if (Test-Path (Join-Path $installDir "gograft.exe")) {
         throw "Binary must not be installed when Cosign verification fails"
     }
 
@@ -105,7 +105,7 @@ try {
     if (-not $checksumFailed) {
         throw "Expected SHA-256 checksum mismatch to abort installation"
     }
-    if (Test-Path (Join-Path $installDir "go-anything.exe")) {
+    if (Test-Path (Join-Path $installDir "gograft.exe")) {
         throw "Binary must not be installed when checksum verification fails"
     }
 
@@ -113,12 +113,12 @@ try {
     Set-Content -Path (Join-Path $mockServerDir "checksums.txt") -Value "$realHash  $archiveName"
     $env:Path = "$mockBinPass;$origPath"
     & $installPs1 -Version "1.1.6" -TestArch "AMD64" -BaseUrl $fileBaseUrl -InstallDir $installDir | Out-Null
-    $installedExe = Join-Path $installDir "go-anything.exe"
+    $installedExe = Join-Path $installDir "gograft.exe"
     if (-not (Test-Path $installedExe)) {
         throw "Expected installed binary at $installedExe"
     }
     $versionOut = & $installedExe version
-    if ($versionOut -notlike "go-anything 1.1.6*") {
+    if ($versionOut -notlike "gograft 1.1.6*") {
         throw "Unexpected version output: $versionOut"
     }
 

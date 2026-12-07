@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/mcp"
+	"github.com/mohammedrefaat/gograft/internal/mcp"
 )
 
 // CommandMetadata details the wiring status, testing coverage, and MCP mappings for a CLI command.
@@ -23,23 +23,23 @@ type CommandMetadata struct {
 	Description    string
 }
 
-// AllRegisteredCommands lists all 32 CLI commands in go-anything.
+// AllRegisteredCommands lists all 32 CLI commands in gograft.
 var AllRegisteredCommands = []CommandMetadata{
 	{
 		Name:           "init",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/cli_test.go",
+		E2ETestFiles:   "cmd/gograft/cli_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
-		Description:    "Initialize .go-anything/ workspace layout in target directory",
+		Description:    "Initialize .gograft/ workspace layout in target directory",
 	},
 	{
 		Name:           "modernize",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/modernize_test.go, cmd/go-anything/dogfood_test.go",
+		E2ETestFiles:   "cmd/gograft/modernize_test.go, cmd/gograft/dogfood_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
@@ -49,7 +49,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "status",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/cli_test.go, cmd/go-anything/dogfood_test.go",
+		E2ETestFiles:   "cmd/gograft/cli_test.go, cmd/gograft/dogfood_test.go",
 		MCPCounterpart: "`status`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
@@ -59,7 +59,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "doctor",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/cli_test.go",
+		E2ETestFiles:   "cmd/gograft/cli_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
@@ -69,7 +69,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "analyze",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/h1_cli_test.go",
+		E2ETestFiles:   "cmd/gograft/h1_cli_test.go",
 		MCPCounterpart: "`status`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M1 / H1",
@@ -79,7 +79,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "record",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/e2e_m1_test.go, cmd/go-anything/dogfood_test.go",
+		E2ETestFiles:   "cmd/gograft/e2e_m1_test.go, cmd/gograft/dogfood_test.go",
 		MCPCounterpart: "`record_cases`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M1",
@@ -89,7 +89,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "replay",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/e2e_m1_test.go, cmd/go-anything/dogfood_test.go",
+		E2ETestFiles:   "cmd/gograft/e2e_m1_test.go, cmd/gograft/dogfood_test.go",
 		MCPCounterpart: "`verify_diff`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M1",
@@ -99,7 +99,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "verify",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/dogfood_test.go, cmd/go-anything/verify_approve_promote_test.go",
+		E2ETestFiles:   "cmd/gograft/dogfood_test.go, cmd/gograft/verify_approve_promote_test.go",
 		MCPCounterpart: "`run_gate`, `mark_verified`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M2",
@@ -109,7 +109,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "approve",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/verify_approve_promote_test.go",
+		E2ETestFiles:   "cmd/gograft/verify_approve_promote_test.go",
 		MCPCounterpart: "`human-only` (forbidden per Rule 4)",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M2",
@@ -119,7 +119,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "promote",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/e2e_m2_test.go, cmd/go-anything/verify_approve_promote_test.go",
+		E2ETestFiles:   "cmd/gograft/e2e_m2_test.go, cmd/gograft/verify_approve_promote_test.go",
 		MCPCounterpart: "`human-only` (forbidden per Rule 4)",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M2",
@@ -129,7 +129,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "diff",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/h1_cli_test.go",
+		E2ETestFiles:   "cmd/gograft/h1_cli_test.go",
 		MCPCounterpart: "`verify_diff`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M1 / H1",
@@ -139,7 +139,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "fuzz",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/fuzz_test.go",
+		E2ETestFiles:   "cmd/gograft/fuzz_test.go",
 		MCPCounterpart: "`fuzz_bench`",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / R1",
@@ -149,7 +149,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "bench",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/bench_test.go",
+		E2ETestFiles:   "cmd/gograft/bench_test.go",
 		MCPCounterpart: "`fuzz_bench`",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / R2",
@@ -159,7 +159,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "profile",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/profile_test.go",
+		E2ETestFiles:   "cmd/gograft/profile_test.go",
 		MCPCounterpart: "`profile`",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / R3",
@@ -169,7 +169,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "bridge",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/bridge_test.go",
+		E2ETestFiles:   "cmd/gograft/bridge_test.go",
 		MCPCounterpart: "`bridge`",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B2",
@@ -179,7 +179,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "go",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/go_test.go",
+		E2ETestFiles:   "cmd/gograft/go_test.go",
 		MCPCounterpart: "`hotpath`",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B4",
@@ -189,7 +189,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "enable",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/companion_test.go",
+		E2ETestFiles:   "cmd/gograft/companion_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B5",
@@ -199,7 +199,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "disable",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/companion_test.go",
+		E2ETestFiles:   "cmd/gograft/companion_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B5",
@@ -209,7 +209,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "refresh",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/companion_test.go",
+		E2ETestFiles:   "cmd/gograft/companion_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B5",
@@ -219,7 +219,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "clean",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/companion_test.go",
+		E2ETestFiles:   "cmd/gograft/companion_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B5",
@@ -229,7 +229,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "report",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/companion_test.go",
+		E2ETestFiles:   "cmd/gograft/companion_test.go",
 		MCPCounterpart: "`effects_report`",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B5",
@@ -239,7 +239,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "map",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/companion_test.go",
+		E2ETestFiles:   "cmd/gograft/companion_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / B5",
@@ -249,7 +249,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "gate",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/h1_cli_test.go",
+		E2ETestFiles:   "cmd/gograft/h1_cli_test.go",
 		MCPCounterpart: "`run_gate`",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M4 / H1",
@@ -259,7 +259,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "shadow",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/h1_cli_test.go, cmd/go-anything/m5_acceptance_test.go",
+		E2ETestFiles:   "cmd/gograft/h1_cli_test.go, cmd/gograft/m5_acceptance_test.go",
 		MCPCounterpart: "`human-only` (forbidden per Rule 4)",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M5 / H1",
@@ -269,7 +269,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "cutover",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/h1_cli_test.go",
+		E2ETestFiles:   "cmd/gograft/h1_cli_test.go",
 		MCPCounterpart: "`human-only` (forbidden per Rule 4)",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M2 / H1",
@@ -279,7 +279,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "lift",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/e2e_m2_test.go",
+		E2ETestFiles:   "cmd/gograft/e2e_m2_test.go",
 		MCPCounterpart: "`human-only` (forbidden per Rule 4)",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M2",
@@ -289,17 +289,17 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "migrate",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/migrate_test.go",
+		E2ETestFiles:   "cmd/gograft/migrate_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M7",
-		Description:    "Upgrade .go-anything/ workspace from v1alpha1 to stable v1 schemas",
+		Description:    "Upgrade .gograft/ workspace from v1alpha1 to stable v1 schemas",
 	},
 	{
 		Name:           "template",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/template_test.go",
+		E2ETestFiles:   "cmd/gograft/template_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
@@ -309,7 +309,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "setup",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/setup_test.go",
+		E2ETestFiles:   "cmd/gograft/setup_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v1.1.0",
 		Milestone:      "v1.1 / M2",
@@ -319,7 +319,7 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "mcp",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/mcp_test.go",
+		E2ETestFiles:   "cmd/gograft/mcp_test.go",
 		MCPCounterpart: fmt.Sprintf("Hosts all %d MCP tools", len(mcp.StandardToolNames)),
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M4",
@@ -329,21 +329,21 @@ var AllRegisteredCommands = []CommandMetadata{
 		Name:           "version",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/cli_test.go",
+		E2ETestFiles:   "cmd/gograft/cli_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
-		Description:    "Show go-anything version, profile, and jobs configuration",
+		Description:    "Show gograft version, profile, and jobs configuration",
 	},
 	{
 		Name:           "help",
 		WiringStatus:   "Fully Wired",
 		E2ECovered:     true,
-		E2ETestFiles:   "cmd/go-anything/cli_test.go, cmd/go-anything/stubs_guard_test.go",
+		E2ETestFiles:   "cmd/gograft/cli_test.go, cmd/gograft/stubs_guard_test.go",
 		MCPCounterpart: "none",
 		SinceVersion:   "v0.1.0",
 		Milestone:      "M0",
-		Description:    "Show go-anything usage and available commands",
+		Description:    "Show gograft usage and available commands",
 	},
 }
 
@@ -364,7 +364,7 @@ func GenerateStatusMarkdown() string {
 	}
 
 	buf.WriteString("<!-- Code generated by tools/genstatus. DO NOT EDIT. -->\n\n")
-	buf.WriteString("# go-anything Command Status & Traceability Matrix\n\n")
+	buf.WriteString("# gograft Command Status & Traceability Matrix\n\n")
 	buf.WriteString("> Real-time declaration of registered CLI commands, implementation wiring status, E2E test coverage, and MCP mappings.\n\n")
 
 	buf.WriteString("## Summary\n\n")
@@ -421,7 +421,7 @@ func GenerateMCPToolsSection() string {
 	var buf bytes.Buffer
 
 	buf.WriteString(mcpToolsBeginMarker + "\n")
-	buf.WriteString(fmt.Sprintf("The MCP server (`go-anything mcp`, `stdio` only) exposes **%d tools** (agent-accessible):\n\n", len(defs)))
+	buf.WriteString(fmt.Sprintf("The MCP server (`gograft mcp`, `stdio` only) exposes **%d tools** (agent-accessible):\n\n", len(defs)))
 	buf.WriteString("| Tool | Access | Purpose |\n")
 	buf.WriteString("| :--- | :--- | :--- |\n")
 	for _, def := range defs {

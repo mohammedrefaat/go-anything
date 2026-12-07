@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	cliadapter "github.com/mohammedrefaat/go-anything/adapters/application/cli"
-	httpadapter "github.com/mohammedrefaat/go-anything/adapters/application/http"
-	"github.com/mohammedrefaat/go-anything/internal/comparator"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	cliadapter "github.com/mohammedrefaat/gograft/adapters/application/cli"
+	httpadapter "github.com/mohammedrefaat/gograft/adapters/application/http"
+	"github.com/mohammedrefaat/gograft/internal/comparator"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // FuzzExecutionRequest defines the parameters passed to the fuzz engine.
@@ -54,13 +54,13 @@ func NewDefaultFuzzPort() *DefaultFuzzPort {
 	return &DefaultFuzzPort{}
 }
 
-// LoadSeedCases reads existing test cases for the unit from .go-anything/cases/<unit>.jsonl.
+// LoadSeedCases reads existing test cases for the unit from .gograft/cases/<unit>.jsonl.
 func (p *DefaultFuzzPort) LoadSeedCases(ctx context.Context, dir, unitID string) ([]*adapterkit.Case, error) {
-	casesPath := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl")
+	casesPath := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl")
 	file, err := os.Open(casesPath)
 	if err != nil && os.IsNotExist(err) {
 		sanitized := strings.ReplaceAll(unitID, "/", "_")
-		casesPath = filepath.Join(dir, ".go-anything", "cases", sanitized+".jsonl")
+		casesPath = filepath.Join(dir, ".gograft", "cases", sanitized+".jsonl")
 		file, err = os.Open(casesPath)
 	}
 	if err != nil {
@@ -265,12 +265,12 @@ func mutateString(rnd *rand.Rand, s string) string {
 	}
 }
 
-// PromoteCases appends divergent test cases of kind "fuzz" to .go-anything/cases/<unit>.jsonl.
+// PromoteCases appends divergent test cases of kind "fuzz" to .gograft/cases/<unit>.jsonl.
 func (p *DefaultFuzzPort) PromoteCases(ctx context.Context, dir, unitID string, cases []*adapterkit.Case) error {
 	if len(cases) == 0 {
 		return nil
 	}
-	casesPath := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl")
+	casesPath := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl")
 	if err := os.MkdirAll(filepath.Dir(casesPath), 0755); err != nil {
 		return fmt.Errorf("failed to create cases dir: %w", err)
 	}
@@ -294,9 +294,9 @@ func (p *DefaultFuzzPort) PromoteCases(ctx context.Context, dir, unitID string, 
 	return nil
 }
 
-// SaveReport writes the fuzz report JSON to .go-anything/reports/fuzz_<unit>.json.
+// SaveReport writes the fuzz report JSON to .gograft/reports/fuzz_<unit>.json.
 func (p *DefaultFuzzPort) SaveReport(ctx context.Context, dir, unitID string, out *Output) error {
-	reportsDir := filepath.Join(dir, ".go-anything", "reports")
+	reportsDir := filepath.Join(dir, ".gograft", "reports")
 	sanitized := strings.ReplaceAll(unitID, "/", "_")
 	reportPath := filepath.Join(reportsDir, fmt.Sprintf("fuzz_%s.json", sanitized))
 	if err := os.MkdirAll(filepath.Dir(reportPath), 0755); err != nil {

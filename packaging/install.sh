@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="mohammedrefaat/go-anything"
-API_URL="${GO_ANYTHING_API_URL:-https://api.github.com/repos/${REPO}/releases/latest}"
-BASE_URL="${GO_ANYTHING_BASE_URL:-https://github.com/${REPO}/releases/download}"
-INSTALL_DIR="${GO_ANYTHING_INSTALL_DIR:-}"
+REPO="mohammedrefaat/gograft"
+API_URL="${GOGRAFT_API_URL:-https://api.github.com/repos/${REPO}/releases/latest}"
+BASE_URL="${GOGRAFT_BASE_URL:-https://github.com/${REPO}/releases/download}"
+INSTALL_DIR="${GOGRAFT_INSTALL_DIR:-}"
 VERSION="${VERSION:-}"
 SKIP_COSIGN=0
 DRY_RUN=0
 
 usage() {
   cat <<'EOF'
-Install go-anything from verified GitHub Release artifacts.
+Install gograft from verified GitHub Release artifacts.
 
 Usage:
   install.sh [--version <vX.Y.Z|X.Y.Z>] [--install-dir <dir>] [--skip-cosign] [--dry-run]
@@ -92,15 +92,15 @@ resolve_latest_version() {
   echo "${tag#v}"
 }
 
-OS_NAME="$(resolve_os "${GO_ANYTHING_TEST_OS:-}")"
-ARCH_NAME="$(resolve_arch "${GO_ANYTHING_TEST_ARCH:-}")"
+OS_NAME="$(resolve_os "${GOGRAFT_TEST_OS:-}")"
+ARCH_NAME="$(resolve_arch "${GOGRAFT_TEST_ARCH:-}")"
 
 if [ -z "$VERSION" ]; then
   VERSION="$(resolve_latest_version)"
 fi
 VERSION="${VERSION#v}"
 
-ARTIFACT="go-anything_${VERSION}_${OS_NAME}_${ARCH_NAME}.tar.gz"
+ARTIFACT="gograft_${VERSION}_${OS_NAME}_${ARCH_NAME}.tar.gz"
 RELEASE_URL="${BASE_URL}/v${VERSION}"
 
 if [ "$DRY_RUN" -eq 1 ]; then
@@ -127,7 +127,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "Downloading go-anything v${VERSION} (${OS_NAME}/${ARCH_NAME})..."
+echo "Downloading gograft v${VERSION} (${OS_NAME}/${ARCH_NAME})..."
 curl -fsSL "${RELEASE_URL}/${ARTIFACT}" -o "${TMP_DIR}/${ARTIFACT}"
 curl -fsSL "${RELEASE_URL}/checksums.txt" -o "${TMP_DIR}/checksums.txt"
 
@@ -136,7 +136,7 @@ if [ "$SKIP_COSIGN" -eq 0 ]; then
   echo "Verifying Cosign signature bundle..."
   cosign verify-blob \
     --bundle "${TMP_DIR}/checksums.txt.sigstore.json" \
-    --certificate-identity-regexp '^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$' \
+    --certificate-identity-regexp '^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$' \
     --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
     "${TMP_DIR}/checksums.txt"
 else
@@ -156,7 +156,7 @@ echo "Verifying SHA-256 checksum..."
   fi
 )
 
-tar -xzf "${TMP_DIR}/${ARTIFACT}" -C "$TMP_DIR" go-anything
+tar -xzf "${TMP_DIR}/${ARTIFACT}" -C "$TMP_DIR" gograft
 
 if [ -z "$INSTALL_DIR" ]; then
   if [ -w "/usr/local/bin" ]; then
@@ -167,9 +167,9 @@ if [ -z "$INSTALL_DIR" ]; then
 fi
 
 mkdir -p "$INSTALL_DIR"
-install -m 0755 "${TMP_DIR}/go-anything" "${INSTALL_DIR}/go-anything"
+install -m 0755 "${TMP_DIR}/gograft" "${INSTALL_DIR}/gograft"
 
-echo "Installed go-anything v${VERSION} to ${INSTALL_DIR}/go-anything"
+echo "Installed gograft v${VERSION} to ${INSTALL_DIR}/gograft"
 case ":${PATH}:" in
   *":${INSTALL_DIR}:"*) ;;
   *)
@@ -178,4 +178,4 @@ case ":${PATH}:" in
     ;;
 esac
 
-"${INSTALL_DIR}/go-anything" version
+"${INSTALL_DIR}/gograft" version

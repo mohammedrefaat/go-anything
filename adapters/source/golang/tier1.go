@@ -39,7 +39,7 @@ func RunTier1(ctx context.Context, modernDir string) (*Tier1Result, error) {
 			return err
 		}
 		if info.IsDir() {
-			if info.Name() == ".git" || info.Name() == ".go-anything" {
+			if info.Name() == ".git" || info.Name() == ".gograft" {
 				return filepath.SkipDir
 			}
 			return nil

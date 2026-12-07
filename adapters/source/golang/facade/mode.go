@@ -32,9 +32,9 @@ func ParseMode(s string) Mode {
 	}
 }
 
-// GetGlobalMode reads the global mode from GO_ANYTHING_MODE.
+// GetGlobalMode reads the global mode from GOGRAFT_MODE.
 func GetGlobalMode() Mode {
-	env := os.Getenv("GO_ANYTHING_MODE")
+	env := os.Getenv("GOGRAFT_MODE")
 	if env == "" {
 		return ModeOld
 	}
@@ -42,14 +42,14 @@ func GetGlobalMode() Mode {
 }
 
 // GetUnitMode reads the mode for a specific unit, checking unit-specific env var first.
-// E.g. GO_ANYTHING_UNIT_AUTH=new overrides GO_ANYTHING_MODE=old.
+// E.g. GOGRAFT_UNIT_AUTH=new overrides GOGRAFT_MODE=old.
 func GetUnitMode(unitID string) Mode {
 	normalized := strings.ToUpper(unitID)
 	normalized = strings.ReplaceAll(normalized, "-", "_")
 	normalized = strings.ReplaceAll(normalized, "/", "_")
 	normalized = strings.ReplaceAll(normalized, ".", "_")
 
-	if env := os.Getenv("GO_ANYTHING_UNIT_" + normalized); env != "" {
+	if env := os.Getenv("GOGRAFT_UNIT_" + normalized); env != "" {
 		return ParseMode(env)
 	}
 	return GetGlobalMode()

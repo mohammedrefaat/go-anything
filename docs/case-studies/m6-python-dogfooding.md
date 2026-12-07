@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-Milestone 6 expands `go-anything` beyond Go-to-Go modernizations to support cross-language strangler migrations from Python. Python applications present distinct architectural challenges: dynamic typing, non-trivial module resolution, run-time imports, CPython Global Interpreter Lock (GIL) constraints, and subtle serialization semantics.
+Milestone 6 expands `gograft` beyond Go-to-Go modernizations to support cross-language strangler migrations from Python. Python applications present distinct architectural challenges: dynamic typing, non-trivial module resolution, run-time imports, CPython Global Interpreter Lock (GIL) constraints, and subtle serialization semantics.
 
 This case study documents the end-to-end migration of a real-world composite Python application containing both a command-line interface (`cli.py`) and a high-performance HTTP service (`app.py` / FastAPI):
 
@@ -102,12 +102,12 @@ flowchart TD
 
 ## 2. Transports: Subprocess & HTTP in Depth
 
-`go-anything` employs two distinct, battle-tested transport strategies for Python applications:
+`gograft` employs two distinct, battle-tested transport strategies for Python applications:
 
 ```mermaid
 flowchart LR
     subgraph SubprocessTransport["Subprocess Transport (CLI Units)"]
-        agent1["go-anything CLI / Replay"] --> fork["os/exec Sandbox"]
+        agent1["gograft CLI / Replay"] --> fork["os/exec Sandbox"]
         fork --> pycli["python cli.py <args>"]
         pycli --> stdpipe["stdio / exit code capture"]
         stdpipe --> agent1
@@ -149,17 +149,17 @@ During Milestone 6, an in-depth evaluation was conducted in `adapters/source/pyt
 | **Signal Handling** | Safe (OS process signals) | Safe (Standard POSIX signals) | **Conflict**: Go runtime intercepts `SIGSEGV` and `SIGINT`, disrupting Python handlers |
 | **Production Readiness**| **Production-Grade** | **Production-Grade** | **Experimental Only** |
 
-> **Architectural Decision (ADR / T6.4)**: `go-anything` adopts **Subprocess** (for CLI/scripts) and **HTTP** (for long-running services) as the supported production transports. `c-shared` is designated as experimental due to fundamental runtime incompatibilities between the Go M:N scheduler and the CPython single-threaded GIL.
+> **Architectural Decision (ADR / T6.4)**: `gograft` adopts **Subprocess** (for CLI/scripts) and **HTTP** (for long-running services) as the supported production transports. `c-shared` is designated as experimental due to fundamental runtime incompatibilities between the Go M:N scheduler and the CPython single-threaded GIL.
 
 ---
 
 ## 3. Python-to-Go Semantic Traps & Redaction
 
-When migrating Python to Go, naive behavioral comparison produces false mismatches due to language-level serialization differences. `go-anything` auto-detects and resolves these traps:
+When migrating Python to Go, naive behavioral comparison produces false mismatches due to language-level serialization differences. `gograft` auto-detects and resolves these traps:
 
 ### 3.1 Semantic Traps & Normalizers
 
-| Semantic Trap | Python Behavior | Go Behavior | `go-anything` Resolution |
+| Semantic Trap | Python Behavior | Go Behavior | `gograft` Resolution |
 | :--- | :--- | :--- | :--- |
 | **Dict Key Ordering** | Preserves insertion order (Python 3.7+) | `encoding/json` sorts keys alphabetically | Structural JSON Comparator with key-insensitive matching |
 | **None vs Empty Collection**| `None` serializes to `null`; `[]` to `[]` | Uninitialized slice serializes to `null` | Normalizer enforces initialized slice `make([]T, 0)` in Go |
@@ -169,7 +169,7 @@ When migrating Python to Go, naive behavioral comparison produces false mismatch
 
 ### 3.2 In-Memory Fail-Closed Redaction
 
-Any credential, session token, or private key encountered in CLI arguments or HTTP payloads is scrubbed in memory before writing to `.go-anything/cases/`:
+Any credential, session token, or private key encountered in CLI arguments or HTTP payloads is scrubbed in memory before writing to `.gograft/cases/`:
 
 ```json
 {
@@ -195,10 +195,10 @@ Any credential, session token, or private key encountered in CLI arguments or HT
 The dogfood migration of `testdata/python_service` progressed across 5 ordered steps:
 
 ### Step 1: Workspace Initialization & Analysis
-Running `go-anything init --source=python testdata/python_service`:
+Running `gograft init --source=python testdata/python_service`:
 - Identified 5 migration units.
 - Assigned units to Wave 0 (`core/transform`, `core/validator`), Wave 1 (`service/processor`), and Wave 2 (`cmd/cli`, `cmd/api`).
-- Configured `.go-anything/rules.json` with structural JSON comparison rules and numeric tolerance thresholds.
+- Configured `.gograft/rules.json` with structural JSON comparison rules and numeric tolerance thresholds.
 
 ### Step 2: Wave 0 Leaf Units Migration
 - Migrated `core/transform` to Go (`modern/core/transform/transform.go`).
@@ -216,9 +216,9 @@ Running `go-anything init --source=python testdata/python_service`:
 - **HTTP Strangler**: Started Go HTTP front door wrapping Python FastAPI service and modern Go HTTP handler. Replayed endpoints (`/health`, `/stats`, `/transform`, `/process`): **0 mismatches**.
 
 ### Step 5: Cutover, Fallback Drainage & Lift
-- Routed 100% of production traffic to modern Go implementations (`GO_ANYTHING_MODE=new`).
+- Routed 100% of production traffic to modern Go implementations (`GOGRAFT_MODE=new`).
 - Confirmed fallback traffic counter remained at **0**.
-- Executed `go-anything lift --profile=full`:
+- Executed `gograft lift --profile=full`:
   - Verified isolated build and replay in temporary working copy.
   - Safely removed legacy Python files and temporary front door bridges.
   - Successfully transitioned all 5 units to **`Completed`**.
@@ -249,7 +249,7 @@ All migration units satisfied the strict requirements of the `full` evidence pro
 With both Python CLI and FastAPI dogfood units verified and lifted, release `v0.2.0` was generated, cross-compiled, and cryptographically signed.
 
 ### 6.1 GoReleaser Configuration (`.goreleaser.yaml`)
-Cross-compiled `go-anything` v0.2.0 binaries across 5 platform targets:
+Cross-compiled `gograft` v0.2.0 binaries across 5 platform targets:
 - `linux/amd64`, `linux/arm64`
 - `darwin/amd64`, `darwin/arm64`
 - `windows/amd64`
@@ -260,16 +260,16 @@ All binaries, checksum archives, and container images are signed using Cosign ke
 ```bash
 # Verify release bundle authenticity
 cosign verify-blob \
-  --bundle dist/go-anything_0.2.0_linux_amd64.tar.gz.sigstore.json \
-  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$" \
+  --bundle dist/gograft_0.2.0_linux_amd64.tar.gz.sigstore.json \
+  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  dist/go-anything_0.2.0_linux_amd64.tar.gz
+  dist/gograft_0.2.0_linux_amd64.tar.gz
 ```
 
 **Verification Output:**
 ```text
 Verified OK
-Certificate subject: https://github.com/mohammedrefaat/go-anything/.github/workflows/release.yml@refs/tags/v0.2.0
+Certificate subject: https://github.com/mohammedrefaat/gograft/.github/workflows/release.yml@refs/tags/v0.2.0
 Transparency log entry: 14892019 confirmed in Rekor
 ```
 

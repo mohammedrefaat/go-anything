@@ -11,7 +11,7 @@
 
 ## Executive Summary
 
-As the definitive exit gate for Milestone 4 (T4.8), `go-anything` executed a fully autonomous agent acceptance run. A coding agent interacted with the target codebase exclusively through the Model Context Protocol (MCP) server over standard input/output (`stdio` JSON-RPC 2.0). 
+As the definitive exit gate for Milestone 4 (T4.8), `gograft` executed a fully autonomous agent acceptance run. A coding agent interacted with the target codebase exclusively through the Model Context Protocol (MCP) server over standard input/output (`stdio` JSON-RPC 2.0). 
 
 Without human intervention or manual state file editing, the agent:
 1. Inspected migration waves and identified leaf units.
@@ -67,7 +67,7 @@ The agent claimed the leaf unit `pkg/fraud`:
 ```
 **Outcome:**
 - Atomic state transitions: `Planned` ──▶ `Recorded` ──▶ `Ready` ──▶ `In progress`.
-- Lease written to `.go-anything/local/pkg/fraud.lease` with 1-hour TTL.
+- Lease written to `.gograft/local/pkg/fraud.lease` with 1-hour TTL.
 - Durable unit state file updated atomically under OS file lock.
 
 ### Step 3: `inspect_unit`
@@ -97,7 +97,7 @@ The agent captured behavioral cases exercising thresholds and traps:
 4. `GET /fraud?amount=12000&risk=false` (`happy` ──▶ `flagged: true`, amount > 10000)
 5. `GET /fraud?amount=-10&risk=false` (`trap` ──▶ `flagged: false`, negative input)
 
-Each case was recorded through dual-run volatility detection with in-memory redaction before writing to `.go-anything/cases/pkg/fraud.jsonl`.
+Each case was recorded through dual-run volatility detection with in-memory redaction before writing to `.gograft/cases/pkg/fraud.jsonl`.
 
 ### Step 5: Modern Go Implementation Synthesis
 The agent synthesized and wrote `modern/pkg/fraud/fraud.go`:
@@ -151,7 +151,7 @@ Quality Gate Report (Passed: true, 10 passed, 0 failed, 0 skipped):
 
 Commit SHA: 9419225480b5f8d41553f21f56db848705a20cb6
 ```
-An immutable evidence record was saved to `.go-anything/evidence/evi-pkg-fraud-<sha>-<ts>.json`.
+An immutable evidence record was saved to `.gograft/evidence/evi-pkg-fraud-<sha>-<ts>.json`.
 
 ### Step 8: `mark_verified`
 The agent requested lifecycle state advancement:
@@ -163,7 +163,7 @@ The agent requested lifecycle state advancement:
 - Verified commit-tied evidence existed for `pkg/fraud` under `ProfileFull`.
 - Verified 0 mismatches and all 10 required gate checks passed.
 - Advanced unit state from `In progress` to **`Verified`**.
-- Released local lease in `.go-anything/local/pkg/fraud.lease`.
+- Released local lease in `.gograft/local/pkg/fraud.lease`.
 
 ### Step 9: `handoff`
 The agent wrote session documentation:
@@ -178,7 +178,7 @@ The agent wrote session documentation:
 
 Following the porting of `pkg/fraud`, `pkg/currency` was also re-verified under the `full` profile through the MCP server:
 
-1. Behavioral cases covering happy conversions, decimal precision, negative amount traps, and unsupported currency error paths were recorded to `.go-anything/cases/pkg/currency.jsonl`.
+1. Behavioral cases covering happy conversions, decimal precision, negative amount traps, and unsupported currency error paths were recorded to `.gograft/cases/pkg/currency.jsonl`.
 2. `pkg/currency` was claimed under `ProfileFull`.
 3. `verify_diff` confirmed 100% replay match across all 5 cases.
 4. `run_gate` executed toolchain checks, replay, error-path completeness (verifying coverage of `ErrUnsupportedCurrency` and `ErrNegativeAmount`), and API compatibility.
@@ -207,6 +207,6 @@ Before completion, the full test suite and verification gate were executed:
 - `gofmt -s -w .`: Zero formatting differences.
 - `rtk go vet ./...`: Zero issues found.
 - `rtk go test ./...`: **386 passed in 34 packages** (0 failures).
-- Acceptance suite: `cmd/go-anything/m4_acceptance_test.go` passed end-to-end in 24.9s.
+- Acceptance suite: `cmd/gograft/m4_acceptance_test.go` passed end-to-end in 24.9s.
 
 **Milestone 4 Exit Gate Status:** **PASSED** (An agent ports a unit unaided under the full verification profile).

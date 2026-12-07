@@ -3,7 +3,7 @@ package schemas_test
 import (
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/schemas"
+	"github.com/mohammedrefaat/gograft/schemas"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -267,7 +267,7 @@ func TestValidateV2_GateOutput(t *testing.T) {
 					}
 				],
 				"scorecard": "100% parity across 25 cases",
-				"scorecard_path": ".go-anything/reports/scorecard.json",
+				"scorecard_path": ".gograft/reports/scorecard.json",
 				"evidence_saved": true
 			}`,
 			expectError: false,
@@ -358,7 +358,7 @@ func TestValidateV2_ShadowOutput(t *testing.T) {
 				"requests_shadowed": 250,
 				"overflow_dropped": 0,
 				"mismatches_count": 0,
-				"reports_path": ".go-anything/reports/shadow_mismatches.jsonl"
+				"reports_path": ".gograft/reports/shadow_mismatches.jsonl"
 			}`,
 			expectError: false,
 		},
@@ -544,7 +544,7 @@ func TestValidateV2_FuzzReport(t *testing.T) {
 				"divergences": [],
 				"promoted_count": 0,
 				"promoted_cases": [],
-				"corpus_path": ".go-anything/cases/unit_math.jsonl",
+				"corpus_path": ".gograft/cases/unit_math.jsonl",
 				"passed": true,
 				"summary": "10000 fuzz runs completed with 0 divergences"
 			}`,
@@ -569,7 +569,7 @@ func TestValidateV2_FuzzReport(t *testing.T) {
 				],
 				"promoted_count": 1,
 				"promoted_cases": ["fuzz_case_001"],
-				"corpus_path": ".go-anything/cases/unit_parser.jsonl",
+				"corpus_path": ".gograft/cases/unit_parser.jsonl",
 				"passed": false
 			}`,
 			expectError: false,
@@ -584,7 +584,7 @@ func TestValidateV2_FuzzReport(t *testing.T) {
 				"divergences": [],
 				"promoted_count": 0,
 				"promoted_cases": [],
-				"corpus_path": ".go-anything/cases/unit_test.jsonl"
+				"corpus_path": ".gograft/cases/unit_test.jsonl"
 			}`,
 			expectError: true,
 		},
@@ -613,7 +613,7 @@ func TestValidateV2_FuzzReport(t *testing.T) {
 				"divergences": [],
 				"promoted_count": 0,
 				"promoted_cases": [],
-				"corpus_path": ".go-anything/cases/unit_test.jsonl"
+				"corpus_path": ".gograft/cases/unit_test.jsonl"
 			}`,
 			expectError: true,
 		},
@@ -632,7 +632,7 @@ func TestValidateV2_FuzzReport(t *testing.T) {
 				],
 				"promoted_count": 0,
 				"promoted_cases": [],
-				"corpus_path": ".go-anything/cases/unit_test.jsonl"
+				"corpus_path": ".gograft/cases/unit_test.jsonl"
 			}`,
 			expectError: true,
 		},
@@ -1161,7 +1161,7 @@ func TestValidateV2_GoOutput(t *testing.T) {
 					{
 						"name": "record",
 						"status": "completed",
-						"artifacts": [".go-anything/cases/unit_billing.jsonl"]
+						"artifacts": [".gograft/cases/unit_billing.jsonl"]
 					},
 					{
 						"name": "implement",
@@ -1169,7 +1169,7 @@ func TestValidateV2_GoOutput(t *testing.T) {
 						"summary": "implement calculate_tax in handlers_impl.go"
 					}
 				],
-				"human_action_required": "go-anything approve --unit unit_billing",
+				"human_action_required": "gograft approve --unit unit_billing",
 				"timestamp": "2026-11-24T10:00:00Z"
 			}`,
 			expectError: false,

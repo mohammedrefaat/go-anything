@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	httpadapter "github.com/mohammedrefaat/go-anything/adapters/application/http"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	httpadapter "github.com/mohammedrefaat/gograft/adapters/application/http"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

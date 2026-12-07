@@ -1,23 +1,23 @@
-# Installing and Verifying go-anything
+# Installing and Verifying gograft
 
-This guide describes how to download, cryptographically verify, and install prebuilt `go-anything` release binaries or compile from source.
+This guide describes how to download, cryptographically verify, and install prebuilt `gograft` release binaries or compile from source.
 
 ---
 
 ## Supported Platforms
 
-Official prebuilt binaries are published for every tagged release on [GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases):
+Official prebuilt binaries are published for every tagged release on [GitHub Releases](https://github.com/mohammedrefaat/gograft/releases):
 
 | Operating System | Architecture | Artifact Name | Format |
 | :--- | :--- | :--- | :--- |
-| **Linux** | `amd64` (`x86_64`) | `go-anything_<version>_Linux_x86_64.tar.gz` | Tarball (`tar.gz`) |
-| **Linux** | `arm64` (`aarch64`) | `go-anything_<version>_Linux_arm64.tar.gz` | Tarball (`tar.gz`) |
-| **macOS** | `arm64` (Apple Silicon) | `go-anything_<version>_macOS_arm64.tar.gz` | Tarball (`tar.gz`) |
-| **macOS** | `amd64` (`x86_64`, Intel) | `go-anything_<version>_macOS_x86_64.tar.gz` | Tarball (`tar.gz`) |
-| **Windows** | `amd64` (`x86_64`) | `go-anything_<version>_Windows_x86_64.zip` | Zip Archive (`.zip`) |
+| **Linux** | `amd64` (`x86_64`) | `gograft_<version>_Linux_x86_64.tar.gz` | Tarball (`tar.gz`) |
+| **Linux** | `arm64` (`aarch64`) | `gograft_<version>_Linux_arm64.tar.gz` | Tarball (`tar.gz`) |
+| **macOS** | `arm64` (Apple Silicon) | `gograft_<version>_macOS_arm64.tar.gz` | Tarball (`tar.gz`) |
+| **macOS** | `amd64` (`x86_64`, Intel) | `gograft_<version>_macOS_x86_64.tar.gz` | Tarball (`tar.gz`) |
+| **Windows** | `amd64` (`x86_64`) | `gograft_<version>_Windows_x86_64.zip` | Zip Archive (`.zip`) |
 
 > [!NOTE]
-> Windows `arm64` prebuilt archives are not currently published. On Windows ARM64, install from source using `go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest`.
+> Windows `arm64` prebuilt archives are not currently published. On Windows ARM64, install from source using `go install github.com/mohammedrefaat/gograft/cmd/gograft@latest`.
 
 All release artifacts are built using pure Go (`CGO_ENABLED=0`) with `-trimpath` flags, include SPDX/Syft SBOMs (`.sbom.json`), and are cryptographically signed using keyless [Sigstore Cosign](https://github.com/sigstore/cosign) (`.sigstore.json`).
 
@@ -25,10 +25,10 @@ All release artifacts are built using pure Go (`CGO_ENABLED=0`) with `-trimpath`
 
 ## Release Trust Model
 
-`go-anything` release verification uses a two-layer **fail-closed** model:
+`gograft` release verification uses a two-layer **fail-closed** model:
 
 1. **Sigstore Cosign Signature (Identity + Provenance):**
-   - Verifies `checksums.txt` against `checksums.txt.sigstore.json` using GitHub Actions OIDC (`https://token.actions.githubusercontent.com`) and certificate identity regex `^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$`.
+   - Verifies `checksums.txt` against `checksums.txt.sigstore.json` using GitHub Actions OIDC (`https://token.actions.githubusercontent.com`) and certificate identity regex `^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$`.
    - Arbitrary signatures from other repositories, workflows, or forks are rejected.
 2. **SHA-256 Digest (`checksums.txt`):**
    - Verifies the downloaded archive matches the signed `checksums.txt` entry before extraction.
@@ -50,7 +50,7 @@ The manual steps below are the **recommended** installation path: every command 
 set -euo pipefail
 
 # 1. Resolve the latest release version and target platform
-VERSION="$(curl -fsSL https://api.github.com/repos/mohammedrefaat/go-anything/releases/latest | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\?\([^"]*\)".*/\1/p' | head -n 1)"
+VERSION="$(curl -fsSL https://api.github.com/repos/mohammedrefaat/gograft/releases/latest | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\?\([^"]*\)".*/\1/p' | head -n 1)"
 [ -n "$VERSION" ] || { echo "error: failed to resolve latest release version" >&2; exit 1; }
 
 case "$(uname -s)" in
@@ -65,8 +65,8 @@ case "$(uname -m)" in
   *) echo "Unsupported architecture: $(uname -m)"; exit 1 ;;
 esac
 
-RELEASE_URL="https://github.com/mohammedrefaat/go-anything/releases/download/v${VERSION}"
-ARTIFACT="go-anything_${VERSION}_${OS}_${ARCH}.tar.gz"
+RELEASE_URL="https://github.com/mohammedrefaat/gograft/releases/download/v${VERSION}"
+ARTIFACT="gograft_${VERSION}_${OS}_${ARCH}.tar.gz"
 
 # 2. Download binary archive, checksums, and signature bundle
 curl -fsSL -O "${RELEASE_URL}/${ARTIFACT}"
@@ -80,7 +80,7 @@ if ! command -v cosign >/dev/null 2>&1; then
 fi
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$" \
+  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   checksums.txt
 
@@ -95,12 +95,12 @@ else
 fi
 
 # 5. Extract and install — reached only after both checks pass
-tar -xzf "${ARTIFACT}" go-anything
-sudo install -m 0755 go-anything /usr/local/bin/go-anything
-rm -f go-anything "${ARTIFACT}" checksums.txt checksums.txt.sigstore.json
+tar -xzf "${ARTIFACT}" gograft
+sudo install -m 0755 gograft /usr/local/bin/gograft
+rm -f gograft "${ARTIFACT}" checksums.txt checksums.txt.sigstore.json
 
 # 6. Verify installation
-go-anything version
+gograft version
 ```
 
 ### Windows (PowerShell)
@@ -109,9 +109,9 @@ go-anything version
 $ErrorActionPreference = "Stop"
 
 # 1. Resolve the latest release version
-$Version = (Invoke-RestMethod -Uri "https://api.github.com/repos/mohammedrefaat/go-anything/releases/latest").tag_name.TrimStart("v")
-$Artifact = "go-anything_${Version}_Windows_x86_64.zip"
-$ReleaseUrl = "https://github.com/mohammedrefaat/go-anything/releases/download/v$Version"
+$Version = (Invoke-RestMethod -Uri "https://api.github.com/repos/mohammedrefaat/gograft/releases/latest").tag_name.TrimStart("v")
+$Artifact = "gograft_${Version}_Windows_x86_64.zip"
+$ReleaseUrl = "https://github.com/mohammedrefaat/gograft/releases/download/v$Version"
 
 # 2. Download release archive, checksums, and signature bundle
 Invoke-WebRequest -Uri "$ReleaseUrl/$Artifact" -OutFile $Artifact
@@ -124,7 +124,7 @@ if (-not (Get-Command cosign -ErrorAction SilentlyContinue)) {
 }
 cosign verify-blob `
   --bundle checksums.txt.sigstore.json `
-  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$" `
+  --certificate-identity-regexp "^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$" `
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" `
   checksums.txt
 if ($LASTEXITCODE -ne 0) { throw "Cosign verification failed!" }
@@ -138,14 +138,14 @@ if (-not $expectedHash -or $expectedHash -ne $actualHash) {
 Write-Host "Checksum verified: $actualHash" -ForegroundColor Green
 
 # 5. Extract and install — reached only after both checks pass
-Expand-Archive -Path $Artifact -DestinationPath .\go-anything-bin -Force
+Expand-Archive -Path $Artifact -DestinationPath .\gograft-bin -Force
 $targetDir = "$HOME\bin"
 if (!(Test-Path $targetDir)) { New-Item -ItemType Directory -Path $targetDir | Out-Null }
-Move-Item .\go-anything-bin\go-anything.exe "$targetDir\go-anything.exe" -Force
-Remove-Item -Recurse -Force .\go-anything-bin, $Artifact, checksums.txt, checksums.txt.sigstore.json
+Move-Item .\gograft-bin\gograft.exe "$targetDir\gograft.exe" -Force
+Remove-Item -Recurse -Force .\gograft-bin, $Artifact, checksums.txt, checksums.txt.sigstore.json
 
 # 6. Verify installation
-& "$targetDir\go-anything.exe" version
+& "$targetDir\gograft.exe" version
 ```
 
 ### Convenience Installers (Not Integrity-Checked)
@@ -156,13 +156,13 @@ Remove-Item -Recurse -Force .\go-anything-bin, $Artifact, checksums.txt, checksu
 **Linux & macOS:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/install.sh | bash
 ```
 
 To review the installer before running it (pinned to a tag):
 
 ```bash
-curl -fsSL -o install.sh https://raw.githubusercontent.com/mohammedrefaat/go-anything/vX.Y.Z/packaging/install.sh
+curl -fsSL -o install.sh https://raw.githubusercontent.com/mohammedrefaat/gograft/vX.Y.Z/packaging/install.sh
 less install.sh
 bash install.sh --version X.Y.Z
 ```
@@ -170,13 +170,13 @@ bash install.sh --version X.Y.Z
 **Windows:**
 
 ```powershell
-irm https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.ps1 | iex
+irm https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/install.ps1 | iex
 ```
 
 To review the installer before running it (pinned to a tag):
 
 ```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/mohammedrefaat/go-anything/vX.Y.Z/packaging/install.ps1" -OutFile install.ps1
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/mohammedrefaat/gograft/vX.Y.Z/packaging/install.ps1" -OutFile install.ps1
 Get-Content install.ps1
 .\install.ps1 -Version X.Y.Z
 ```
@@ -190,8 +190,8 @@ Replace `vX.Y.Z` with the release tag you intend to install. `raw.githubusercont
 If you have Go 1.27.4+ installed:
 
 ```bash
-go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
-go-anything version
+go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
+gograft version
 ```
 
 Ensure `$(go env GOPATH)/bin` (typically `~/go/bin`) is included in your system `PATH`.
@@ -207,11 +207,11 @@ An npm wrapper package is maintained in [`packaging/npm/`](../packaging/npm/READ
 ## 4. Build from Source
 
 ```bash
-git clone https://github.com/mohammedrefaat/go-anything.git
-cd go-anything
+git clone https://github.com/mohammedrefaat/gograft.git
+cd gograft
 
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ./bin/go-anything ./cmd/go-anything
-./bin/go-anything version
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ./bin/gograft ./cmd/gograft
+./bin/gograft version
 ```
 
 ---
@@ -219,6 +219,6 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ./bin/go-anything ./cmd/go-
 ## 5. Post-Installation Verification
 
 ```bash
-go-anything version
-go-anything doctor
+gograft version
+gograft doctor
 ```

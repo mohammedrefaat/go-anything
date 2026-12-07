@@ -20,18 +20,18 @@ check_dry_run() {
   local arch_val="$2"
   local exp_artifact="$3"
   local out
-  out="$(VERSION=1.1.6 GO_ANYTHING_TEST_OS="$os_val" GO_ANYTHING_TEST_ARCH="$arch_val" bash "$INSTALL_SH" --dry-run)"
+  out="$(VERSION=1.1.6 GOGRAFT_TEST_OS="$os_val" GOGRAFT_TEST_ARCH="$arch_val" bash "$INSTALL_SH" --dry-run)"
   local artifact
   artifact="$(printf '%s\n' "$out" | sed -n 's/^artifact=//p')"
   assert_eq "$exp_artifact" "$artifact" "${os_val}/${arch_val}"
 }
 
-check_dry_run "Linux" "x86_64" "go-anything_1.1.6_Linux_x86_64.tar.gz"
-check_dry_run "Linux" "aarch64" "go-anything_1.1.6_Linux_arm64.tar.gz"
-check_dry_run "Darwin" "x86_64" "go-anything_1.1.6_macOS_x86_64.tar.gz"
-check_dry_run "Darwin" "arm64" "go-anything_1.1.6_macOS_arm64.tar.gz"
+check_dry_run "Linux" "x86_64" "gograft_1.1.6_Linux_x86_64.tar.gz"
+check_dry_run "Linux" "aarch64" "gograft_1.1.6_Linux_arm64.tar.gz"
+check_dry_run "Darwin" "x86_64" "gograft_1.1.6_macOS_x86_64.tar.gz"
+check_dry_run "Darwin" "arm64" "gograft_1.1.6_macOS_arm64.tar.gz"
 
-if VERSION=1.1.6 GO_ANYTHING_TEST_OS="Linux" GO_ANYTHING_TEST_ARCH="armv7l" bash "$INSTALL_SH" --dry-run >/dev/null 2>&1; then
+if VERSION=1.1.6 GOGRAFT_TEST_OS="Linux" GOGRAFT_TEST_ARCH="armv7l" bash "$INSTALL_SH" --dry-run >/dev/null 2>&1; then
   echo "FAIL: expected unsupported architecture armv7l to fail" >&2
   exit 1
 fi
@@ -70,10 +70,10 @@ BIN_PASS="${TMP_ROOT}/bin-pass"
 BIN_FAIL="${TMP_ROOT}/bin-fail"
 mkdir -p "$MOCK_RELEASE" "$BUILD_DIR" "$INSTALL_DIR" "$BIN_PASS" "$BIN_FAIL"
 
-go build -ldflags "-X main.Version=1.1.6" -o "${BUILD_DIR}/go-anything" "${REPO_ROOT}/cmd/go-anything"
+go build -ldflags "-X main.Version=1.1.6" -o "${BUILD_DIR}/gograft" "${REPO_ROOT}/cmd/gograft"
 
-ARTIFACT="go-anything_1.1.6_${TEST_OS}_${TEST_ARCH}.tar.gz"
-tar -czf "${MOCK_RELEASE}/${ARTIFACT}" -C "$BUILD_DIR" go-anything
+ARTIFACT="gograft_1.1.6_${TEST_OS}_${TEST_ARCH}.tar.gz"
+tar -czf "${MOCK_RELEASE}/${ARTIFACT}" -C "$BUILD_DIR" gograft
 
 if command -v sha256sum >/dev/null 2>&1; then
   REAL_HASH="$(sha256sum "${MOCK_RELEASE}/${ARTIFACT}" | awk '{print $1}')"
@@ -104,11 +104,11 @@ BASE_URL="file://${TMP_ROOT}/release"
 # 0. Missing cosign must abort fail-closed when --skip-cosign is not passed
 EMPTY_BIN="${TMP_ROOT}/empty-bin"
 mkdir -p "$EMPTY_BIN"
-if PATH="${EMPTY_BIN}:/usr/bin:/bin" GO_ANYTHING_BASE_URL="$BASE_URL" \
+if PATH="${EMPTY_BIN}:/usr/bin:/bin" GOGRAFT_BASE_URL="$BASE_URL" \
   bash -c 'command -v cosign >/dev/null 2>&1' ; then
   echo "SKIP: cosign exists in /usr/bin or /bin; skipping missing-cosign check"
 else
-  if PATH="${EMPTY_BIN}:/usr/bin:/bin" GO_ANYTHING_BASE_URL="$BASE_URL" \
+  if PATH="${EMPTY_BIN}:/usr/bin:/bin" GOGRAFT_BASE_URL="$BASE_URL" \
     bash "$INSTALL_SH" --version 1.1.6 --install-dir "$INSTALL_DIR" >/dev/null 2>&1; then
     echo "FAIL: expected missing cosign to abort installation" >&2
     exit 1
@@ -117,36 +117,36 @@ fi
 
 # 1. Cosign verification failure must abort fail-closed
 printf '%s  %s\n' "$REAL_HASH" "$ARTIFACT" > "${MOCK_RELEASE}/checksums.txt"
-if PATH="${BIN_FAIL}:${PATH}" GO_ANYTHING_BASE_URL="$BASE_URL" \
+if PATH="${BIN_FAIL}:${PATH}" GOGRAFT_BASE_URL="$BASE_URL" \
   bash "$INSTALL_SH" --version 1.1.6 --install-dir "$INSTALL_DIR" >/dev/null 2>&1; then
   echo "FAIL: expected Cosign verification failure to abort installation" >&2
   exit 1
 fi
-if [ -e "${INSTALL_DIR}/go-anything" ]; then
+if [ -e "${INSTALL_DIR}/gograft" ]; then
   echo "FAIL: binary must not be installed when Cosign verification fails" >&2
   exit 1
 fi
 
 # 2. Checksum mismatch must abort fail-closed
 printf '%s  %s\n' "$BAD_HASH" "$ARTIFACT" > "${MOCK_RELEASE}/checksums.txt"
-if PATH="${BIN_PASS}:${PATH}" GO_ANYTHING_BASE_URL="$BASE_URL" \
+if PATH="${BIN_PASS}:${PATH}" GOGRAFT_BASE_URL="$BASE_URL" \
   bash "$INSTALL_SH" --version 1.1.6 --install-dir "$INSTALL_DIR" >/dev/null 2>&1; then
   echo "FAIL: expected SHA-256 checksum mismatch to abort installation" >&2
   exit 1
 fi
-if [ -e "${INSTALL_DIR}/go-anything" ]; then
+if [ -e "${INSTALL_DIR}/gograft" ]; then
   echo "FAIL: binary must not be installed when checksum verification fails" >&2
   exit 1
 fi
 
 # 3. Successful verified installation (Cosign + SHA-256)
 printf '%s  %s\n' "$REAL_HASH" "$ARTIFACT" > "${MOCK_RELEASE}/checksums.txt"
-PATH="${BIN_PASS}:${PATH}" GO_ANYTHING_BASE_URL="$BASE_URL" \
+PATH="${BIN_PASS}:${PATH}" GOGRAFT_BASE_URL="$BASE_URL" \
   bash "$INSTALL_SH" --version 1.1.6 --install-dir "$INSTALL_DIR" >/dev/null
 
-VERSION_OUT="$("${INSTALL_DIR}/go-anything" version)"
+VERSION_OUT="$("${INSTALL_DIR}/gograft" version)"
 case "$VERSION_OUT" in
-  "go-anything 1.1.6"*) ;;
+  "gograft 1.1.6"*) ;;
   *)
     echo "FAIL: unexpected version output: ${VERSION_OUT}" >&2
     exit 1

@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/adapters/source/golang/facade"
-	"github.com/mohammedrefaat/go-anything/internal/shadow"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/adapters/source/golang/facade"
+	"github.com/mohammedrefaat/gograft/internal/shadow"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/santhosh-tekuri/jsonschema/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -60,28 +60,28 @@ func TestModeResolution(t *testing.T) {
 	assert.Equal(t, "PKG_API_V1", shadow.NormalizeUnitID("pkg/api.v1"))
 
 	// 3. Global mode
-	t.Setenv("GO_ANYTHING_MODE", "shadow")
+	t.Setenv("GOGRAFT_MODE", "shadow")
 	assert.Equal(t, shadow.ModeShadow, shadow.GetGlobalMode())
 
-	t.Setenv("GO_ANYTHING_MODE", "new")
+	t.Setenv("GOGRAFT_MODE", "new")
 	assert.Equal(t, shadow.ModeNew, shadow.GetGlobalMode())
 
-	t.Setenv("GO_ANYTHING_MODE", "")
+	t.Setenv("GOGRAFT_MODE", "")
 	assert.Equal(t, shadow.ModeOld, shadow.GetGlobalMode())
 
-	// 4. Per-unit mode: GO_ANYTHING_MODE_<unitID>
-	t.Setenv("GO_ANYTHING_MODE", "old")
-	t.Setenv("GO_ANYTHING_MODE_AUTH", "new")
+	// 4. Per-unit mode: GOGRAFT_MODE_<unitID>
+	t.Setenv("GOGRAFT_MODE", "old")
+	t.Setenv("GOGRAFT_MODE_AUTH", "new")
 	assert.Equal(t, shadow.ModeNew, shadow.GetUnitMode("auth"))
 	assert.Equal(t, shadow.ModeOld, shadow.GetUnitMode("billing"))
 
-	// 5. Per-unit mode: GO_ANYTHING_UNIT_<unitID>
-	t.Setenv("GO_ANYTHING_UNIT_PAYMENTS", "shadow")
+	// 5. Per-unit mode: GOGRAFT_UNIT_<unitID>
+	t.Setenv("GOGRAFT_UNIT_PAYMENTS", "shadow")
 	assert.Equal(t, shadow.ModeShadow, shadow.GetUnitMode("payments"))
 
 	// 6. Unit-specific overrides global
-	t.Setenv("GO_ANYTHING_MODE", "old")
-	t.Setenv("GO_ANYTHING_MODE_SEARCH", "shadow")
+	t.Setenv("GOGRAFT_MODE", "old")
+	t.Setenv("GOGRAFT_MODE_SEARCH", "shadow")
 	assert.Equal(t, shadow.ModeShadow, shadow.GetUnitMode("search"))
 }
 

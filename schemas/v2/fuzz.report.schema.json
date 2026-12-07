@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v2/fuzz.report.schema.json",
+  "$id": "https://schemas.gograft.dev/v2/fuzz.report.schema.json",
   "title": "FuzzReport",
   "description": "Differential fuzzing report detailing execution metrics, detected behavioral divergences, and promoted test cases.",
   "type": "object",

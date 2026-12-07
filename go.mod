@@ -1,4 +1,4 @@
-module github.com/mohammedrefaat/go-anything
+module github.com/mohammedrefaat/gograft
 
 go 1.27.4
 

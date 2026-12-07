@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/planner"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/planner"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // PackageJSON models the standard Node.js package.json file.
@@ -207,7 +207,7 @@ func ResolveModule(repoRoot, currentFilePath, specifier string) (resolvedPath st
 var ignoredDirs = map[string]bool{
 	"node_modules": true,
 	".git":         true,
-	".go-anything": true,
+	".gograft":     true,
 	"dist":         true,
 	"build":        true,
 	"coverage":     true,

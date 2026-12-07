@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit/conformance"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit/conformance"
 )
 
 // ABIConstraint defines the ABI specifications and serialization rules for Python integration.

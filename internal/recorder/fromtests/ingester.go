@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/redactor"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/redactor"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // CapturedRecord represents an individual JSON line emitted by test observation hooks.
@@ -142,8 +142,8 @@ func (ing *Ingester) Ingest(ctx context.Context) (*IngestResult, error) {
 		finalCases = finalCases[:ing.cfg.MaxCases]
 	}
 
-	// Persist to .go-anything/cases/<unit>.jsonl
-	casesDir := filepath.Join(ing.cfg.WorkspaceRoot, ".go-anything", "cases")
+	// Persist to .gograft/cases/<unit>.jsonl
+	casesDir := filepath.Join(ing.cfg.WorkspaceRoot, ".gograft", "cases")
 	casesFile := filepath.Join(casesDir, filepath.FromSlash(ing.cfg.UnitID)+".jsonl")
 	if err := os.MkdirAll(filepath.Dir(casesFile), 0755); err != nil {
 		return nil, fmt.Errorf("failed to create cases directory: %w", err)

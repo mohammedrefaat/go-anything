@@ -1,4 +1,4 @@
-// Package migrate provides an idempotent migration engine to upgrade .go-anything
+// Package migrate provides an idempotent migration engine to upgrade .gograft
 // workspaces from legacy schema versions (v1alpha1) to stable schemas (v1).
 package migrate
 
@@ -12,8 +12,8 @@ import (
 	"strings"
 
 	"github.com/gofrs/flock"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/schemas"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/schemas"
 )
 
 // MigrationResult summarizes the files and counts upgraded during a workspace migration.
@@ -37,8 +37,8 @@ type MigrationResult struct {
 	UpgradedFiles      []string `json:"upgraded_files"`
 }
 
-// MigrateWorkspace upgrades a .go-anything workspace to v1 schemas idempotently.
-// If workspacePath points to either the repository root or the .go-anything directory,
+// MigrateWorkspace upgrades a .gograft workspace to v1 schemas idempotently.
+// If workspacePath points to either the repository root or the .gograft directory,
 // it discovers all workspace files and upgrades v1alpha1 records to v1.
 func MigrateWorkspace(workspacePath string) (*MigrationResult, error) {
 	absPath, err := filepath.Abs(workspacePath)
@@ -47,17 +47,17 @@ func MigrateWorkspace(workspacePath string) (*MigrationResult, error) {
 	}
 
 	var dotDir, workspaceRoot string
-	if filepath.Base(absPath) == ".go-anything" {
+	if filepath.Base(absPath) == ".gograft" {
 		dotDir = absPath
 		workspaceRoot = filepath.Dir(absPath)
 	} else {
-		dotDir = filepath.Join(absPath, ".go-anything")
+		dotDir = filepath.Join(absPath, ".gograft")
 		workspaceRoot = absPath
 	}
 
 	info, err := os.Stat(dotDir)
 	if err != nil || !info.IsDir() {
-		return nil, fmt.Errorf("no .go-anything workspace found at %s", dotDir)
+		return nil, fmt.Errorf("no .gograft workspace found at %s", dotDir)
 	}
 
 	result := &MigrationResult{

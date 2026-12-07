@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/migrate"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/schemas"
+	"github.com/mohammedrefaat/gograft/internal/migrate"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/schemas"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -17,7 +17,7 @@ import (
 func setupV1Alpha1Workspace(t *testing.T) string {
 	t.Helper()
 	tmpDir := t.TempDir()
-	dotDir := filepath.Join(tmpDir, ".go-anything")
+	dotDir := filepath.Join(tmpDir, ".gograft")
 	require.NoError(t, os.MkdirAll(dotDir, 0755))
 	require.NoError(t, os.MkdirAll(filepath.Join(dotDir, "units"), 0755))
 	require.NoError(t, os.MkdirAll(filepath.Join(dotDir, "cases"), 0755))
@@ -191,7 +191,7 @@ func TestMigrateWorkspace_FullUpgrade(t *testing.T) {
 	assert.Equal(t, 1, result.EvidenceUpgraded)
 	assert.Equal(t, 8, result.TotalFilesModified)
 
-	dotDir := filepath.Join(workspaceDir, ".go-anything")
+	dotDir := filepath.Join(workspaceDir, ".gograft")
 
 	// Validate manifest.json is now v1 and valid
 	manifestBytes, err := os.ReadFile(filepath.Join(dotDir, "manifest.json"))
@@ -252,7 +252,7 @@ func TestMigrateWorkspace_StrictIdempotency(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 8, res1.TotalFilesModified)
 
-	dotDir := filepath.Join(workspaceDir, ".go-anything")
+	dotDir := filepath.Join(workspaceDir, ".gograft")
 
 	// Snapshot all files after first run
 	manifestBefore, err := os.ReadFile(filepath.Join(dotDir, "manifest.json"))
@@ -295,9 +295,9 @@ func TestMigrateWorkspace_StrictIdempotency(t *testing.T) {
 
 func TestMigrateWorkspace_DotDirDirectPath(t *testing.T) {
 	workspaceDir := setupV1Alpha1Workspace(t)
-	dotDir := filepath.Join(workspaceDir, ".go-anything")
+	dotDir := filepath.Join(workspaceDir, ".gograft")
 
-	// Calling MigrateWorkspace directly with the .go-anything folder path
+	// Calling MigrateWorkspace directly with the .gograft folder path
 	result, err := migrate.MigrateWorkspace(dotDir)
 	require.NoError(t, err)
 	assert.Equal(t, 8, result.TotalFilesModified)
@@ -308,12 +308,12 @@ func TestMigrateWorkspace_NoWorkspaceFound(t *testing.T) {
 	emptyDir := t.TempDir()
 	_, err := migrate.MigrateWorkspace(emptyDir)
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "no .go-anything workspace found")
+	assert.Contains(t, err.Error(), "no .gograft workspace found")
 }
 
 func TestMigrateWorkspace_InvalidJSONFileFails(t *testing.T) {
 	tmpDir := t.TempDir()
-	dotDir := filepath.Join(tmpDir, ".go-anything")
+	dotDir := filepath.Join(tmpDir, ".gograft")
 	require.NoError(t, os.MkdirAll(dotDir, 0755))
 	// Corrupt manifest
 	require.NoError(t, os.WriteFile(filepath.Join(dotDir, "manifest.json"), []byte("{corrupt-json"), 0644))

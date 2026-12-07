@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v2/bench.report.schema.json",
+  "$id": "https://schemas.gograft.dev/v2/bench.report.schema.json",
   "title": "BenchReport",
   "description": "Comparative benchmark report evaluating latency distributions, memory allocations, and throughput between original and Go implementations.",
   "type": "object",

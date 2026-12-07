@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // TestHelperAdapterProcess simulates an external adapter speaking JSON RPC over stdio.
@@ -200,17 +200,17 @@ func TestDoctor_CheckGitignore(t *testing.T) {
 	issues = engine.CheckGitignore()
 	hasLocalError := false
 	for _, issue := range issues {
-		if strings.Contains(issue.Message, ".go-anything/local/") {
+		if strings.Contains(issue.Message, ".gograft/local/") {
 			hasLocalError = true
 			break
 		}
 	}
 	if !hasLocalError {
-		t.Errorf("expected missing .go-anything/local/ error in issues: %v", issues)
+		t.Errorf("expected missing .gograft/local/ error in issues: %v", issues)
 	}
 
 	// 3. Complete .gitignore passes cleanly
-	completeGitignore := ".go-anything/local/\n.go-anything/captures/\n*.capture\n"
+	completeGitignore := ".gograft/local/\n.gograft/captures/\n*.capture\n"
 	_ = os.WriteFile(gitignorePath, []byte(completeGitignore), 0644)
 
 	issues = engine.CheckGitignore()
@@ -225,7 +225,7 @@ func TestDoctor_CheckCommittedSecrets(t *testing.T) {
 
 	// 1. Clean repo has no secrets
 	cleanFile := filepath.Join(tempDir, "config.json")
-	_ = os.WriteFile(cleanFile, []byte(`{"app": "go-anything", "port": 8080}`), 0644)
+	_ = os.WriteFile(cleanFile, []byte(`{"app": "gograft", "port": 8080}`), 0644)
 
 	issues := engine.CheckCommittedSecrets()
 	if len(issues) != 0 {
@@ -279,7 +279,7 @@ func TestDoctor_CheckUnsafeFlags(t *testing.T) {
 func TestDoctor_RunAllChecks(t *testing.T) {
 	tempDir := t.TempDir()
 	gitignorePath := filepath.Join(tempDir, ".gitignore")
-	_ = os.WriteFile(gitignorePath, []byte(".go-anything/local/\n*.capture\n"), 0644)
+	_ = os.WriteFile(gitignorePath, []byte(".gograft/local/\n*.capture\n"), 0644)
 
 	engine := NewDoctorEngine(tempDir)
 	report := engine.RunAllChecks([]string{"--jobs=4"})

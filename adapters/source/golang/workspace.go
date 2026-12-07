@@ -131,7 +131,7 @@ func copyProjectFiles(srcRoot, destDir string) error {
 		// Skip VCS, metadata, and target tier directories
 		topDir := strings.Split(filepath.ToSlash(rel), "/")[0]
 		switch topDir {
-		case ".git", ".go-anything", "legacy", "modern", ".idea", ".vscode":
+		case ".git", ".gograft", "legacy", "modern", ".idea", ".vscode":
 			if info.IsDir() {
 				return filepath.SkipDir
 			}
@@ -204,7 +204,7 @@ func rewriteImportsInDir(dir, oldModule, newModule string) error {
 			return err
 		}
 		if info.IsDir() {
-			if info.Name() == ".git" || info.Name() == ".go-anything" {
+			if info.Name() == ".git" || info.Name() == ".gograft" {
 				return filepath.SkipDir
 			}
 			return nil
@@ -253,7 +253,7 @@ func cleanRelocatedRootFiles(srcRoot, legacyDir string) {
 	for _, entry := range entries {
 		name := entry.Name()
 		switch name {
-		case ".git", ".go-anything", "legacy", "modern", "go.mod", "go.sum", "go.work", "go.work.sum", "README.md", "LICENSE", ".gitignore":
+		case ".git", ".gograft", "legacy", "modern", "go.mod", "go.sum", "go.work", "go.work.sum", "README.md", "LICENSE", ".gitignore":
 			continue
 		}
 

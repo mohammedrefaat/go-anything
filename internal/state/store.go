@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"github.com/gofrs/flock"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 const (
-	WorkspaceDirName = ".go-anything"
+	WorkspaceDirName = ".gograft"
 	UnitsDirName     = "units"
 	LocalDirName     = "local"
 	CasesDirName     = "cases"
@@ -24,7 +24,7 @@ const (
 	RulesFileName    = "rules.json"
 )
 
-// Store manages durable workspace persistence under .go-anything/.
+// Store manages durable workspace persistence under .gograft/.
 type Store struct {
 	workspaceRoot string
 	rootDir       string
@@ -54,32 +54,32 @@ func (s *Store) WorkspaceRoot() string {
 	return s.workspaceRoot
 }
 
-// RootDir returns the absolute path to .go-anything/.
+// RootDir returns the absolute path to .gograft/.
 func (s *Store) RootDir() string {
 	return s.rootDir
 }
 
-// UnitsDir returns the path to .go-anything/units/.
+// UnitsDir returns the path to .gograft/units/.
 func (s *Store) UnitsDir() string {
 	return s.unitsDir
 }
 
-// LocalDir returns the path to .go-anything/local/.
+// LocalDir returns the path to .gograft/local/.
 func (s *Store) LocalDir() string {
 	return s.localDir
 }
 
-// EvidenceDir returns the path to .go-anything/evidence/.
+// EvidenceDir returns the path to .gograft/evidence/.
 func (s *Store) EvidenceDir() string {
 	return s.evidenceDir
 }
 
-// CasesDir returns the path to .go-anything/cases/.
+// CasesDir returns the path to .gograft/cases/.
 func (s *Store) CasesDir() string {
 	return s.casesDir
 }
 
-// ReportsDir returns the path to .go-anything/reports/.
+// ReportsDir returns the path to .gograft/reports/.
 func (s *Store) ReportsDir() string {
 	return s.reportsDir
 }
@@ -165,7 +165,7 @@ func atomicReadFile(targetPath string) ([]byte, error) {
 	return os.ReadFile(targetPath)
 }
 
-// SaveManifest writes .go-anything/manifest.json atomically.
+// SaveManifest writes .gograft/manifest.json atomically.
 func (s *Store) SaveManifest(m *adapterkit.Manifest) error {
 	if m.SchemaVersion == "" {
 		m.SchemaVersion = adapterkit.SchemaVersionV1Alpha1
@@ -177,7 +177,7 @@ func (s *Store) SaveManifest(m *adapterkit.Manifest) error {
 	return atomicWriteFile(filepath.Join(s.rootDir, ManifestFileName), data)
 }
 
-// GetManifest reads .go-anything/manifest.json.
+// GetManifest reads .gograft/manifest.json.
 func (s *Store) GetManifest() (*adapterkit.Manifest, error) {
 	path := filepath.Join(s.rootDir, ManifestFileName)
 	data, err := atomicReadFile(path)
@@ -194,7 +194,7 @@ func (s *Store) GetManifest() (*adapterkit.Manifest, error) {
 	return &m, nil
 }
 
-// SaveRules writes .go-anything/rules.json atomically.
+// SaveRules writes .gograft/rules.json atomically.
 func (s *Store) SaveRules(r *adapterkit.Rules) error {
 	if r.SchemaVersion == "" {
 		r.SchemaVersion = adapterkit.SchemaVersionV1Alpha1
@@ -206,7 +206,7 @@ func (s *Store) SaveRules(r *adapterkit.Rules) error {
 	return atomicWriteFile(filepath.Join(s.rootDir, RulesFileName), data)
 }
 
-// GetRules reads .go-anything/rules.json.
+// GetRules reads .gograft/rules.json.
 func (s *Store) GetRules() (*adapterkit.Rules, error) {
 	path := filepath.Join(s.rootDir, RulesFileName)
 	data, err := atomicReadFile(path)
@@ -235,7 +235,7 @@ func (s *Store) evidenceFilePath(evidenceID string) string {
 	return filepath.Join(s.evidenceDir, evidenceID+".json")
 }
 
-// SaveUnit writes the unit state file under .go-anything/units/<id>.json atomically.
+// SaveUnit writes the unit state file under .gograft/units/<id>.json atomically.
 func (s *Store) SaveUnit(u *adapterkit.Unit) error {
 	if u.ID == "" {
 		return fmt.Errorf("cannot save unit with empty ID")
@@ -316,7 +316,7 @@ func (s *Store) ListUnits() ([]*adapterkit.Unit, error) {
 	return units, nil
 }
 
-// AcquireLease attempts to claim a time-bounded local lease for a unit in .go-anything/local/<unit>.lease.
+// AcquireLease attempts to claim a time-bounded local lease for a unit in .gograft/local/<unit>.lease.
 func (s *Store) AcquireLease(unitID, owner string, ttl time.Duration) (*Lease, error) {
 	if ttl <= 0 {
 		ttl = DefaultLeaseTTL
@@ -413,7 +413,7 @@ func (s *Store) removeLease(unitID string) error {
 	return nil
 }
 
-// SaveEvidence stores cryptographic verification records under .go-anything/evidence/<id>.json.
+// SaveEvidence stores cryptographic verification records under .gograft/evidence/<id>.json.
 func (s *Store) SaveEvidence(ev *adapterkit.Evidence) error {
 	if ev.EvidenceID == "" {
 		return fmt.Errorf("cannot save evidence with empty EvidenceID")

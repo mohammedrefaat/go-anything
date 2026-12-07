@@ -42,9 +42,9 @@ func NormalizeUnitID(unitID string) string {
 	return normalized
 }
 
-// GetGlobalMode reads the global routing mode from GO_ANYTHING_MODE. Defaults to ModeOld.
+// GetGlobalMode reads the global routing mode from GOGRAFT_MODE. Defaults to ModeOld.
 func GetGlobalMode() Mode {
-	env := os.Getenv("GO_ANYTHING_MODE")
+	env := os.Getenv("GOGRAFT_MODE")
 	if env == "" {
 		return ModeOld
 	}
@@ -52,16 +52,16 @@ func GetGlobalMode() Mode {
 }
 
 // GetUnitMode reads the mode for a specific unit, checking unit-specific env vars first:
-// 1. GO_ANYTHING_MODE_<unitID>
-// 2. GO_ANYTHING_UNIT_<unitID>
-// 3. Fallback to GO_ANYTHING_MODE (GetGlobalMode())
+// 1. GOGRAFT_MODE_<unitID>
+// 2. GOGRAFT_UNIT_<unitID>
+// 3. Fallback to GOGRAFT_MODE (GetGlobalMode())
 func GetUnitMode(unitID string) Mode {
 	if unitID != "" {
 		normalized := NormalizeUnitID(unitID)
-		if env := os.Getenv("GO_ANYTHING_MODE_" + normalized); env != "" {
+		if env := os.Getenv("GOGRAFT_MODE_" + normalized); env != "" {
 			return ParseMode(env)
 		}
-		if env := os.Getenv("GO_ANYTHING_UNIT_" + normalized); env != "" {
+		if env := os.Getenv("GOGRAFT_UNIT_" + normalized); env != "" {
 			return ParseMode(env)
 		}
 	}

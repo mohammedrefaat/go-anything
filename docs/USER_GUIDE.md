@@ -1,13 +1,13 @@
-# go-anything: Comprehensive User Guide
+# gograft: Comprehensive User Guide
 
-Welcome to the definitive user and operator guide for **go-anything**. This document provides end-to-end instructions for engineers and AI agents migrating legacy software to modern Go using incremental, verified behavioral strangler patterns.
+Welcome to the definitive user and operator guide for **gograft**. This document provides end-to-end instructions for engineers and AI agents migrating legacy software to modern Go using incremental, verified behavioral strangler patterns.
 
 ---
 
 ## Table of Contents
 
 1. [Introduction & Core Philosophy](#1-introduction--core-philosophy)
-   - [What is go-anything?](#what-is-go-anything)
+   - [What is gograft?](#what-is-gograft)
    - [The Strangler Fig Architecture](#the-strangler-fig-architecture)
    - [Why Not Pure AST Translation?](#why-not-pure-ast-translation)
    - [The Parity Principle & Disclaimer](#the-parity-principle--disclaimer)
@@ -23,23 +23,23 @@ Welcome to the definitive user and operator guide for **go-anything**. This docu
    - [The Human-Only Control Boundary](#the-human-only-control-boundary)
 4. [CLI Command Reference](#4-cli-command-reference)
    - [Standard Exit Codes](#standard-exit-codes)
-   - [`init` & `modernize`](#go-anything-init--modernize)
-   - [`status`](#go-anything-status)
-   - [`doctor`](#go-anything-doctor)
-   - [`analyze`](#go-anything-analyze)
-   - [`record`](#go-anything-record)
-   - [`replay`](#go-anything-replay)
-   - [`diff`](#go-anything-diff)
-   - [`gate`](#go-anything-gate)
-   - [`shadow`](#go-anything-shadow)
-   - [`cutover`](#go-anything-cutover)
-   - [`verify`](#go-anything-verify)
-   - [`approve`](#go-anything-approve)
-   - [`promote`](#go-anything-promote)
-   - [`lift`](#go-anything-lift)
-   - [`migrate`](#go-anything-migrate)
-   - [`template` & `setup`](#go-anything-template--setup)
-   - [`mcp`](#go-anything-mcp)
+   - [`init` & `modernize`](#gograft-init--modernize)
+   - [`status`](#gograft-status)
+   - [`doctor`](#gograft-doctor)
+   - [`analyze`](#gograft-analyze)
+   - [`record`](#gograft-record)
+   - [`replay`](#gograft-replay)
+   - [`diff`](#gograft-diff)
+   - [`gate`](#gograft-gate)
+   - [`shadow`](#gograft-shadow)
+   - [`cutover`](#gograft-cutover)
+   - [`verify`](#gograft-verify)
+   - [`approve`](#gograft-approve)
+   - [`promote`](#gograft-promote)
+   - [`lift`](#gograft-lift)
+   - [`migrate`](#gograft-migrate)
+   - [`template` & `setup`](#gograft-template--setup)
+   - [`mcp`](#gograft-mcp)
 5. [End-to-End Migration Tutorials](#5-end-to-end-migration-tutorials)
    - [Tutorial A: Go-to-Go Modernization](#tutorial-a-go-to-go-modernization)
    - [Tutorial B: Python Service Migration](#tutorial-b-python-service-migration)
@@ -64,15 +64,15 @@ Welcome to the definitive user and operator guide for **go-anything**. This docu
 
 ## 1. Introduction & Core Philosophy
 
-### What is go-anything?
+### What is gograft?
 
-`go-anything` is an incremental migration framework and verification harness that safely rewrites software into idiomatic Go **one bounded unit at a time**.
+`gograft` is an incremental migration framework and verification harness that safely rewrites software into idiomatic Go **one bounded unit at a time**.
 
-Instead of risking an all-or-nothing "big-bang" rewrite that takes months and often fails in production, `go-anything` applies the **Strangler Fig pattern**. It decomposes an existing application into topological dependency waves, captures behavioral test vectors from the original system in an isolated sandbox, and systematically proves that the ported Go implementation matches recorded behavior before production traffic is switched over.
+Instead of risking an all-or-nothing "big-bang" rewrite that takes months and often fails in production, `gograft` applies the **Strangler Fig pattern**. It decomposes an existing application into topological dependency waves, captures behavioral test vectors from the original system in an isolated sandbox, and systematically proves that the ported Go implementation matches recorded behavior before production traffic is switched over.
 
 ### The Strangler Fig Architecture
 
-In a `go-anything` migration, the original application and the modern Go implementation coexist behind an intelligent front door:
+In a `gograft` migration, the original application and the modern Go implementation coexist behind an intelligent front door:
 
 ```mermaid
 flowchart TD
@@ -89,15 +89,15 @@ flowchart TD
 
 1. **Incremental Replacement:** You port low-dependency leaf units first, followed by upstream callers.
 2. **Instant Reversibility:** If any regression or unexpected divergence occurs under real-world conditions, an emergency kill-switch instantly reverts routing back to the original application without requiring code deployments.
-3. **Safe Retirement (`lift`):** Once fallback traffic reaches zero and the entire service is migrated, `go-anything lift` removes the legacy shim and produces a clean, standalone Go binary.
+3. **Safe Retirement (`lift`):** Once fallback traffic reaches zero and the entire service is migrated, `gograft lift` removes the legacy shim and produces a clean, standalone Go binary.
 
 ### Why Not Pure AST Translation?
 
 Automated source-to-source compilers (transpilers) produce unmaintainable, unidiomatic Go (frequently littered with pointer gymnastics, artificial classes, and alien design patterns).
 
-`go-anything` decouples **code generation** from **orchestration and verification**:
+`gograft` decouples **code generation** from **orchestration and verification**:
 - **You or your AI coding agent** write natural, idiomatic Go leveraging Go standard libraries and best practices.
-- **`go-anything`** acts as the objective arbiter: analyzing call graphs, capturing behavioral evidence, replaying traffic, enforcing strict quality gates, and persisting state outside transient chat contexts.
+- **`gograft`** acts as the objective arbiter: analyzing call graphs, capturing behavioral evidence, replaying traffic, enforcing strict quality gates, and persisting state outside transient chat contexts.
 
 ### The Parity Principle & Disclaimer
 
@@ -126,21 +126,21 @@ Clone the repository and install the binary:
 
 ```bash
 # Clone the repository
-git clone https://github.com/mohammedrefaat/go-anything.git
-cd go-anything
+git clone https://github.com/mohammedrefaat/gograft.git
+cd gograft
 
 # Install into your $GOPATH/bin (ensure $GOPATH/bin is in your PATH)
-go install ./cmd/go-anything
+go install ./cmd/gograft
 
 # Verify the CLI installation
-go-anything version
-# Output: go-anything 1.1.6 (profile: full, jobs: 8)
+gograft version
+# Output: gograft 1.1.6 (profile: full, jobs: 8)
 ```
 
 Alternatively, build a standalone binary locally:
 
 ```bash
-go build -o go-anything ./cmd/go-anything
+go build -o gograft ./cmd/gograft
 ```
 
 ### Verifying Your Environment (`doctor`)
@@ -148,13 +148,13 @@ go build -o go-anything ./cmd/go-anything
 To check the operational readiness of your current machine and workspace:
 
 ```bash
-go-anything doctor
+gograft doctor
 ```
 
 `doctor` executes automated pre-flight checks:
-- Verifies `.go-anything/` directory integrity.
-- Confirms `.go-anything/local/` is ignored by `.gitignore` (protecting temporary agent leases from accidental commit).
-- Scans `.go-anything/cases/` to ensure no raw secrets leaked past the in-memory redactor.
+- Verifies `.gograft/` directory integrity.
+- Confirms `.gograft/local/` is ignored by `.gitignore` (protecting temporary agent leases from accidental commit).
+- Scans `.gograft/cases/` to ensure no raw secrets leaked past the in-memory redactor.
 - Evaluates sandbox availability and OS isolation capabilities.
 
 ---
@@ -186,15 +186,15 @@ Planned ──► Recorded ──► Ready ──► In Progress ──► Verif
 
 ### Durable State vs. Local Leases
 
-`go-anything` cleanly partitions repository-tracked assets from ephemeral local state:
+`gograft` cleanly partitions repository-tracked assets from ephemeral local state:
 
-- **Tracked in Git (`.go-anything/`):**
+- **Tracked in Git (`.gograft/`):**
   - `manifest.json`: List of all units, source language, waves, and schema version.
   - `units/<unit-id>.json`: Durable state and history for each unit.
   - `cases/<unit-id>.jsonl`: Redacted, sanitized behavioral test fixtures.
   - `rules.json`: Auto-detected volatility rules (UUID, timestamp, random string normalizers).
   - `evidence/`: Cryptographically signed or commit-tied verification reports and scorecards.
-- **Gitignored (`.go-anything/local/`):**
+- **Gitignored (`.gograft/local/`):**
   - Ephemeral locks (`.lock`) preventing concurrent file mutations.
   - Active agent leases (`leases/<unit-id>.json`) granting temporary ownership to an actor.
 
@@ -209,9 +209,9 @@ Units within the same wave can be ported simultaneously in parallel lanes.
 
 ### Evidence Profiles (`replay` vs. `full`)
 
-`go-anything` supports two verification profiles:
+`gograft` supports two verification profiles:
 - **`replay` Profile:** Requires 100% pass rate on all recorded and fuzzed behavioral fixtures (`replay`).
-- **`full` Profile (Default, v1.1.0):** Enforces behavioral replay **plus** the complete quality gate, recorded under evidence schema `v2` (`profile_version: "1.1.0"`). Units already `Verified` under an older `full` profile definition must re-run `go-anything gate` before `promote`.
+- **`full` Profile (Default, v1.1.0):** Enforces behavioral replay **plus** the complete quality gate, recorded under evidence schema `v2` (`profile_version: "1.1.0"`). Units already `Verified` under an older `full` profile definition must re-run `gograft gate` before `promote`.
 
 | Check | `AllChecks()` (Default Gate) | `replay` Profile | `full` Profile (`FullProfileChecks()`) |
 | :--- | :---: | :---: | :---: |
@@ -234,11 +234,11 @@ Units within the same wave can be ported simultaneously in parallel lanes.
 To ensure safe operation when collaborating with autonomous AI agents:
 - **AI Agents can execute (14 MCP tools):** `status`, `claim_unit`, `inspect_unit`, `record_cases`, `verify_diff`, `run_gate`, `mark_verified`, `handoff`, `analyze`, `profile`, `bridge`, `hotpath`, `fuzz_bench`, `shadow_status`.
 - **Only Humans can execute (CLI-only):**
-  - `go-anything approve`
-  - `go-anything promote`
-  - `go-anything lift`
-  - `go-anything cutover`
-  - `go-anything shadow`
+  - `gograft approve`
+  - `gograft promote`
+  - `gograft lift`
+  - `gograft cutover`
+  - `gograft shadow`
   - Routing mutations and kill-switch overrides
 
 This boundary is hard-coded into the MCP server architecture.
@@ -249,7 +249,7 @@ This boundary is hard-coded into the MCP server architecture.
 
 ### Standard Exit Codes
 
-All `go-anything` CLI commands adhere to consistent UNIX exit code conventions:
+All `gograft` CLI commands adhere to consistent UNIX exit code conventions:
 
 | Exit Code | Name | Description |
 | :---: | :--- | :--- |
@@ -260,14 +260,14 @@ All `go-anything` CLI commands adhere to consistent UNIX exit code conventions:
 
 ---
 
-### `go-anything init` & `modernize`
+### `gograft init` & `modernize`
 
 Initializes a migration workspace inside the target project directory.
 
 ```bash
 # Syntax:
-go-anything init [--source <lang>] [--name <project-name>] [directory]
-go-anything modernize [directory]  # Shorthand for --source=go
+gograft init [--source <lang>] [--name <project-name>] [directory]
+gograft modernize [directory]  # Shorthand for --source=go
 ```
 
 **Flags:**
@@ -277,7 +277,7 @@ go-anything modernize [directory]  # Shorthand for --source=go
 
 **Example:**
 ```bash
-go-anything init --source=python --name=payment-service ./services/payment
+gograft init --source=python --name=payment-service ./services/payment
 ```
 
 For Go-to-Go modernizations, `init` automatically establishes the two-tier layout:
@@ -286,12 +286,12 @@ For Go-to-Go modernizations, `init` automatically establishes the two-tier layou
 
 ---
 
-### `go-anything status`
+### `gograft status`
 
 Displays the current migration progress, dependency waves, unit states, active leases, and potential blockers.
 
 ```bash
-go-anything status [--dir <path>]
+gograft status [--dir <path>]
 ```
 
 **Example Output:**
@@ -310,28 +310,28 @@ Wave 1:
 
 ---
 
-### `go-anything doctor`
+### `gograft doctor`
 
 Runs diagnostic inspections against the workspace to guarantee safety, rule hygiene, and lease sanity.
 
 ```bash
-go-anything doctor [--dir <path>]
+gograft doctor [--dir <path>]
 ```
 
 **Checks Performed:**
 1. Verifies schema compliance of `manifest.json`.
-2. Validates that `.go-anything/local/` is properly ignored in `.gitignore`.
+2. Validates that `.gograft/local/` is properly ignored in `.gitignore`.
 3. Scans all `.jsonl` fixtures for leaked secrets (e.g., unmasked JWTs, AWS credentials, private keys).
 4. Tests OS sandbox isolation backend readiness.
 
 ---
 
-### `go-anything analyze`
+### `gograft analyze`
 
 Scans and analyzes project source code to construct an AST-backed dependency graph, organize units into topological migration waves, score complexity and risk, and catalog bounded migration units.
 
 ```bash
-go-anything analyze [directory] [--source <go|python|typescript>] [--json] [--output <file>]
+gograft analyze [directory] [--source <go|python|typescript>] [--json] [--output <file>]
 ```
 
 **Flags:**
@@ -343,10 +343,10 @@ go-anything analyze [directory] [--source <go|python|typescript>] [--json] [--ou
 **Example:**
 ```bash
 # Analyze a Python service and output JSON report
-go-anything analyze ./services/auth --source python --json --output analysis.json
+gograft analyze ./services/auth --source python --json --output analysis.json
 
 # Analyze current Go project
-go-anything analyze . --source go
+gograft analyze . --source go
 ```
 
 **Exit Codes:**
@@ -356,12 +356,12 @@ go-anything analyze . --source go
 
 ---
 
-### `go-anything record`
+### `gograft record`
 
 Executes the original application in a sandboxed environment, detects volatile fields via dual-run execution, applies fail-closed redaction, and saves sanitized JSONL fixtures.
 
 ```bash
-go-anything record --unit <unit-id> [--cmd <command>] [--url <http-url>] [--curl <curl-cmd>] [--kind <category>]
+gograft record --unit <unit-id> [--cmd <command>] [--url <http-url>] [--curl <curl-cmd>] [--kind <category>]
 ```
 
 **Flags:**
@@ -375,20 +375,20 @@ go-anything record --unit <unit-id> [--cmd <command>] [--url <http-url>] [--curl
 **Example:**
 ```bash
 # Record CLI behavior
-go-anything record --unit unit-calc --cmd "./legacy-calc --sum 10 20" --kind happy
+gograft record --unit unit-calc --cmd "./legacy-calc --sum 10 20" --kind happy
 
 # Record HTTP behavior
-go-anything record --unit unit-user-api --url "http://localhost:8080/api/v1/users/42" --kind happy
+gograft record --unit unit-user-api --url "http://localhost:8080/api/v1/users/42" --kind happy
 ```
 
 ---
 
-### `go-anything replay`
+### `gograft replay`
 
 Performs concurrent, deterministic replay of all recorded test cases against the ported Go binary or HTTP service.
 
 ```bash
-go-anything replay --unit <unit-id> --target <binary-or-url> [--jobs <N>] [--mode <comparator-mode>] [--case <case-id>]
+gograft replay --unit <unit-id> --target <binary-or-url> [--jobs <N>] [--mode <comparator-mode>] [--case <case-id>]
 ```
 
 **Flags:**
@@ -400,17 +400,17 @@ go-anything replay --unit <unit-id> --target <binary-or-url> [--jobs <N>] [--mod
 
 **Example:**
 ```bash
-go-anything replay --unit unit-calc --target ./bin/modern-calc --jobs 4
+gograft replay --unit unit-calc --target ./bin/modern-calc --jobs 4
 ```
 
 ---
 
-### `go-anything diff`
+### `gograft diff`
 
 Replays recorded behavioral cases against the target Go port or running service, running differential comparison to detect output mismatches, field-level discrepancies, and exit code drifts.
 
 ```bash
-go-anything diff --unit <unit-id> --target <binary-or-url> [--mode <comparator-mode>] [--jobs <N>] [--case <case-id>] [--json]
+gograft diff --unit <unit-id> --target <binary-or-url> [--mode <comparator-mode>] [--jobs <N>] [--case <case-id>] [--json]
 ```
 
 **Flags:**
@@ -425,10 +425,10 @@ go-anything diff --unit <unit-id> --target <binary-or-url> [--mode <comparator-m
 **Example:**
 ```bash
 # Compare ported currency service against recorded cases
-go-anything diff --unit pkg/currency --target http://localhost:8080 --mode structural_json
+gograft diff --unit pkg/currency --target http://localhost:8080 --mode structural_json
 
 # Run diff on a specific case with JSON output
-go-anything diff --unit pkg/calc --target ./bin/modern-calc --case case_001 --json
+gograft diff --unit pkg/calc --target ./bin/modern-calc --case case_001 --json
 ```
 
 **Exit Codes:**
@@ -439,12 +439,12 @@ go-anything diff --unit pkg/calc --target ./bin/modern-calc --case case_001 --js
 
 ---
 
-### `go-anything gate`
+### `gograft gate`
 
 Executes the formal quality gate against a unit's ported Go implementation. Enforces compilation (`go build`), static analysis (`go vet`, `staticcheck`), concurrency hygiene (`go test -race`), vulnerability scanning (`govulncheck`), behavioral replay, error path parity, and API signature compatibility.
 
 ```bash
-go-anything gate --unit <unit-id> [--profile <replay|full>] [--allow-missing-tools] [--scorecard] [--json]
+gograft gate --unit <unit-id> [--profile <replay|full>] [--allow-missing-tools] [--scorecard] [--json]
 ```
 
 **Flags:**
@@ -458,10 +458,10 @@ go-anything gate --unit <unit-id> [--profile <replay|full>] [--allow-missing-too
 **Example:**
 ```bash
 # Run full quality gate with scorecard display
-go-anything gate --unit pkg/fraud --profile full --scorecard
+gograft gate --unit pkg/fraud --profile full --scorecard
 
 # Run replay-only gate in lightweight CI environment
-go-anything gate --unit pkg/fraud --profile replay --allow-missing-tools --json
+gograft gate --unit pkg/fraud --profile replay --allow-missing-tools --json
 ```
 
 **Exit Codes:**
@@ -472,12 +472,12 @@ go-anything gate --unit pkg/fraud --profile replay --allow-missing-tools --json
 
 ---
 
-### `go-anything shadow`
+### `gograft shadow`
 
 Manages non-blocking production traffic mirroring (shadow mode) between legacy and modern Go units to validate real-world equivalence and latency before cutover.
 
 ```bash
-go-anything shadow <start|status|stop> --unit <unit-id> [--port <N>] [--sample-rate <float>] [--json]
+gograft shadow <start|status|stop> --unit <unit-id> [--port <N>] [--sample-rate <float>] [--json]
 ```
 
 **Subcommands:**
@@ -495,13 +495,13 @@ go-anything shadow <start|status|stop> --unit <unit-id> [--port <N>] [--sample-r
 **Example:**
 ```bash
 # Start shadow mode on port 8080 with 50% sample rate
-go-anything shadow start --unit pkg/pricing --port 8080 --sample-rate 0.5
+gograft shadow start --unit pkg/pricing --port 8080 --sample-rate 0.5
 
 # Inspect active shadow statistics
-go-anything shadow status --unit pkg/pricing --json
+gograft shadow status --unit pkg/pricing --json
 
 # Stop shadow mode
-go-anything shadow stop --unit pkg/pricing
+gograft shadow stop --unit pkg/pricing
 ```
 
 **Exit Codes:**
@@ -512,12 +512,12 @@ go-anything shadow stop --unit pkg/pricing
 
 ---
 
-### `go-anything cutover`
+### `gograft cutover`
 
 Plans and executes progressive strangler traffic switching, monitors canary routing, and controls the emergency kill-switch.
 
 ```bash
-go-anything cutover <plan|status|kill> --unit <unit-id> [--json]
+gograft cutover <plan|status|kill> --unit <unit-id> [--json]
 ```
 
 **Subcommands:**
@@ -532,18 +532,18 @@ go-anything cutover <plan|status|kill> --unit <unit-id> [--json]
 
 > [!CAUTION]
 > **Rule R-1 Enforcement: Cutover Never Performs Lift.**
-> The `cutover` command is strictly restricted to traffic routing and emergency kill-switch controls. It is architecturally prevented from calling `internal/lift` or deleting legacy code. Code retirement is exclusively governed by `go-anything lift` under explicit human sign-off.
+> The `cutover` command is strictly restricted to traffic routing and emergency kill-switch controls. It is architecturally prevented from calling `internal/lift` or deleting legacy code. Code retirement is exclusively governed by `gograft lift` under explicit human sign-off.
 
 **Example:**
 ```bash
 # Generate canary cutover plan
-go-anything cutover plan --unit pkg/billing
+gograft cutover plan --unit pkg/billing
 
 # Check active routing and fallback error rates
-go-anything cutover status --unit pkg/billing
+gograft cutover status --unit pkg/billing
 
 # Emergency: trip kill-switch to revert to legacy implementation
-go-anything cutover kill --unit pkg/billing
+gograft cutover kill --unit pkg/billing
 ```
 
 **Exit Codes:**
@@ -554,12 +554,12 @@ go-anything cutover kill --unit pkg/billing
 
 ---
 
-### `go-anything verify`
+### `gograft verify`
 
-Executes complete behavioral replay, verifies quality gates, stores commit-tied evidence in `.go-anything/evidence/`, and advances the unit state to `Verified`.
+Executes complete behavioral replay, verifies quality gates, stores commit-tied evidence in `.gograft/evidence/`, and advances the unit state to `Verified`.
 
 ```bash
-go-anything verify <unit-id> --target <binary-or-url> [--profile <replay|full>] [--actor <name>]
+gograft verify <unit-id> --target <binary-or-url> [--profile <replay|full>] [--actor <name>]
 ```
 
 **Flags:**
@@ -569,17 +569,17 @@ go-anything verify <unit-id> --target <binary-or-url> [--profile <replay|full>] 
 
 **Example:**
 ```bash
-go-anything verify unit-calc --target ./bin/modern-calc --profile full
+gograft verify unit-calc --target ./bin/modern-calc --profile full
 ```
 
 ---
 
-### `go-anything approve`
+### `gograft approve`
 
 Records human engineering sign-off. This command transitions a unit from `Verified` (or `Shadow`) to `Approved`.
 
 ```bash
-go-anything approve <unit-id> [--skip-shadow] [--actor <engineer-name>]
+gograft approve <unit-id> [--skip-shadow] [--actor <engineer-name>]
 ```
 
 > [!NOTE]
@@ -587,44 +587,44 @@ go-anything approve <unit-id> [--skip-shadow] [--actor <engineer-name>]
 
 ---
 
-### `go-anything promote`
+### `gograft promote`
 
 Promotes a unit to `Cutover` status by updating front door routing rules, testing the emergency kill-switch, and routing live traffic to the modern Go implementation.
 
 ```bash
-go-anything promote <unit-id> [--actor <engineer-name>]
+gograft promote <unit-id> [--actor <engineer-name>]
 ```
 
 ---
 
-### `go-anything lift`
+### `gograft lift`
 
 The final step of the strangler migration: safely eliminates fallback wrappers, removes legacy bridges, confirms that zero traffic falls back to the original, and validates a clean standalone build.
 
 ```bash
-go-anything lift [<unit-id>] [--skip-build] [--profile <replay|full>]
+gograft lift [<unit-id>] [--skip-build] [--profile <replay|full>]
 ```
 
 If `<unit-id>` is omitted, `lift` retires all units currently in `Cutover` state.
 
 ---
 
-### `go-anything migrate`
+### `gograft migrate`
 
-Upgrades `.go-anything/` workspace metadata from legacy alpha schemas (`v1alpha1`) to stable `v1`.
+Upgrades `.gograft/` workspace metadata from legacy alpha schemas (`v1alpha1`) to stable `v1`.
 
 ```bash
-go-anything migrate [--dir <path>]
+gograft migrate [--dir <path>]
 ```
 
 ---
 
-### `go-anything template` & `setup`
+### `gograft template` & `setup`
 
-Renders optimized AI coding agent instruction files tailored specifically to the project and `go-anything` workflow.
+Renders optimized AI coding agent instruction files tailored specifically to the project and `gograft` workflow.
 
 ```bash
-go-anything template [--agent <claude|cursor|codex|gemini|all>] [--dir <path>] [--skills]
+gograft template [--agent <claude|cursor|codex|gemini|all>] [--dir <path>] [--skills]
 ```
 
 **Supported Targets:**
@@ -632,16 +632,16 @@ go-anything template [--agent <claude|cursor|codex|gemini|all>] [--dir <path>] [
 - `cursor`: Generates `.cursorrules`.
 - `codex`: Generates `AGENTS.md`.
 - `gemini`: Generates `GEMINI.md`.
-- `--skills`: Writes `.go-anything/skills.md` containing operational guidance for AI assistants.
+- `--skills`: Writes `.gograft/skills.md` containing operational guidance for AI assistants.
 
 ---
 
-### `go-anything mcp`
+### `gograft mcp`
 
 Starts the built-in Model Context Protocol (MCP) server over `stdio`, allowing coding agents (Claude Desktop, Cursor, Gemini CLI, etc.) to securely drive the migration.
 
 ```bash
-go-anything mcp
+gograft mcp
 ```
 
 ---
@@ -655,19 +655,19 @@ Modernizing an older Go codebase (e.g., upgrading from legacy Go 1.14 package la
 #### Step 1: Initialize Modernization
 ```bash
 cd /workspace/legacy-go-service
-go-anything modernize .
+gograft modernize .
 ```
-`go-anything` creates `legacy/` (holding the unmodified code) and sets up `modern/` for your new implementation.
+`gograft` creates `legacy/` (holding the unmodified code) and sets up `modern/` for your new implementation.
 
 #### Step 2: Check Waves & Status
 ```bash
-go-anything status
+gograft status
 ```
 Identify Wave 0 units (e.g., `config-parser`, `token-validator`).
 
 #### Step 3: Record Baseline Behavior
 ```bash
-go-anything record --unit token-validator --cmd "./legacy/bin/service --validate-token eyJhbGciOi..."
+gograft record --unit token-validator --cmd "./legacy/bin/service --validate-token eyJhbGciOi..."
 ```
 
 #### Step 4: Implement Modern Go Code
@@ -693,14 +693,14 @@ go build -o ./bin/modern-token ./modern/token/cmd/main.go
 
 #### Step 5: Replay & Verify
 ```bash
-go-anything replay --unit token-validator --target ./bin/modern-token
-go-anything verify token-validator --target ./bin/modern-token --profile full
+gograft replay --unit token-validator --target ./bin/modern-token
+gograft verify token-validator --target ./bin/modern-token --profile full
 ```
 
 #### Step 6: Human Approval & Cutover
 ```bash
-go-anything approve token-validator --skip-shadow --notes "Unit tests and replay pass 100%"
-go-anything promote token-validator
+gograft approve token-validator --skip-shadow --notes "Unit tests and replay pass 100%"
+gograft promote token-validator
 ```
 
 ---
@@ -711,7 +711,7 @@ Migrating a Python microservice (e.g., Flask or FastAPI) to high-performance Go.
 
 #### Step 1: Initialize Python Workspace
 ```bash
-go-anything init --source=python --name=order-service /path/to/python-app
+gograft init --source=python --name=order-service /path/to/python-app
 cd /path/to/python-app
 ```
 
@@ -719,13 +719,13 @@ cd /path/to/python-app
 Ensure the Python service is running locally on port `5000`:
 ```bash
 # Record standard order creation
-go-anything record \
+gograft record \
   --unit unit-create-order \
   --url "http://localhost:5000/orders" \
   --kind happy
 
 # Record invalid payload (trap/edge case)
-go-anything record \
+gograft record \
   --unit unit-create-order \
   --curl "curl -X POST http://localhost:5000/orders -H 'Content-Type: application/json' -d '{\"items\": []}'" \
   --kind trap
@@ -770,7 +770,7 @@ func main() {
 #### Step 4: Verify Against Python Baseline
 Start the Go service on port `8080` and run verification:
 ```bash
-go-anything verify unit-create-order --target "http://localhost:8080" --profile replay
+gograft verify unit-create-order --target "http://localhost:8080" --profile replay
 ```
 
 ---
@@ -781,19 +781,19 @@ Migrating a Node.js CLI tool to a single compiled Go binary.
 
 #### Step 1: Initialize Workspace
 ```bash
-go-anything init --source=typescript --name=csv-tool /path/to/node-cli
+gograft init --source=typescript --name=csv-tool /path/to/node-cli
 ```
 
 #### Step 2: Record Existing CLI Behavior
 ```bash
-go-anything record --unit unit-transform --cmd "node dist/cli.js transform --input data.csv --delimiter comma"
+gograft record --unit unit-transform --cmd "node dist/cli.js transform --input data.csv --delimiter comma"
 ```
 
 #### Step 3: Implement Go Replacement
 Develop the Go CLI using standard flags or subcommands, compile to `./bin/csv-tool`, and replay:
 ```bash
-go-anything replay --unit unit-transform --target ./bin/csv-tool
-go-anything verify unit-transform --target ./bin/csv-tool --profile full
+gograft replay --unit unit-transform --target ./bin/csv-tool
+gograft verify unit-transform --target ./bin/csv-tool --profile full
 ```
 
 ---
@@ -802,14 +802,14 @@ go-anything verify unit-transform --target ./bin/csv-tool --profile full
 
 ### Configuring the MCP Server
 
-`go-anything` exposes a standard [Model Context Protocol](https://modelcontextprotocol.io/) server over `stdio`. Run `go-anything setup --tool all --yes` to register it automatically for Claude Code, Codex, Cursor, Gemini, and OpenCode (use `--dry-run` to preview), or configure your MCP client manually:
+`gograft` exposes a standard [Model Context Protocol](https://modelcontextprotocol.io/) server over `stdio`. Run `gograft setup --tool all --yes` to register it automatically for Claude Code, Codex, Cursor, Gemini, and OpenCode (use `--dry-run` to preview), or configure your MCP client manually:
 
 **Example: `claude_desktop_config.json` / Cursor MCP Settings:**
 ```json
 {
   "mcpServers": {
-    "go-anything": {
-      "command": "go-anything",
+    "gograft": {
+      "command": "gograft",
       "args": ["mcp"],
       "env": {
         "PATH": "/usr/local/go/bin:/usr/bin:/bin"
@@ -821,14 +821,14 @@ go-anything verify unit-transform --target ./bin/csv-tool --profile full
 
 ### The 14 MCP Tools
 
-The `go-anything mcp` server provides 14 tightly scoped tools (see also [STATUS.md](../STATUS.md)):
+The `gograft mcp` server provides 14 tightly scoped tools (see also [STATUS.md](../STATUS.md)):
 
 | MCP Tool | Description | Inputs |
 | :--- | :--- | :--- |
 | `status` | Query migration state, dependency waves, and blockers. | `dir` (optional) |
 | `claim_unit` | Acquire a time-bounded lease on a `Ready` unit. | `unit_id`, `actor`, `ttl_seconds` |
 | `inspect_unit` | View original code files (Go, Python, TS, JS), sample cases, and semantic traps. | `unit_id` |
-| `record_cases` | Run original code in the sandbox to generate cases. To choose a different classification, use `go-anything record --kind` in the CLI. | `unit_id`, `command`, `url` |
+| `record_cases` | Run original code in the sandbox to generate cases. To choose a different classification, use `gograft record --kind` in the CLI. | `unit_id`, `command`, `url` |
 | `verify_diff` | Build Go target, replay cases, return diffs on mismatch. | `unit_id`, `target`, `mode` |
 | `run_gate` | Run the full Quality Gate pipeline (`build`, `format`, `vet`, `staticcheck`, `race`, `govulncheck`, `replay`, `error_paths`, `api_compat`) and create v2 evidence. | `unit_id`, `target`, `profile` |
 | `mark_verified` | Transition unit to `Verified` (fail-closed; requires valid v2 evidence for current Git commit). | `unit_id`, `commit_sha` |
@@ -842,7 +842,7 @@ The `go-anything mcp` server provides 14 tightly scoped tools (see also [STATUS.
 
 ### Agent Operating Loop
 
-When an AI agent engages with `go-anything`, it follows this mandatory loop:
+When an AI agent engages with `gograft`, it follows this mandatory loop:
 
 ```mermaid
 flowchart TD
@@ -869,7 +869,7 @@ flowchart TD
 
 ### Fail-Closed In-Memory Redaction
 
-`go-anything` enforces strict zero-leakage credential redaction:
+`gograft` enforces strict zero-leakage credential redaction:
 - **Format-Preserving Substitution:** Credit card numbers, JWTs, UUIDs, and API tokens are replaced with synthetic, validly formatted test tokens **before** any case data touches disk.
 - **Fail-Closed Guarantee:** If a payload contains an ambiguous secret token that cannot be safely redacted, recording is aborted immediately.
 
@@ -886,7 +886,7 @@ flowchart TD
 To eliminate false positive diffs caused by non-deterministic fields:
 1. `record` runs the legacy application **twice** with identical inputs.
 2. Any field that changes between runs (timestamps, ephemeral PIDs, random request IDs) is automatically marked `volatile`.
-3. Auto-detected regex rules are stored in `.go-anything/rules.json` and masked during differential replay.
+3. Auto-detected regex rules are stored in `.gograft/rules.json` and masked during differential replay.
 
 ### Execution Sandboxing & Isolation Tiers
 
@@ -899,11 +899,11 @@ To eliminate false positive diffs caused by non-deterministic fields:
 
 ### Running in Shadow Mode
 
-Before cutting over production traffic, `go-anything` can mirror live requests asynchronously:
+Before cutting over production traffic, `gograft` can mirror live requests asynchronously:
 
 ```bash
 # Start front door in shadow mode
-go-anything shadow --unit unit-order-api --listen :80 --legacy http://localhost:5000 --modern http://localhost:8080
+gograft shadow --unit unit-order-api --listen :80 --legacy http://localhost:5000 --modern http://localhost:8080
 ```
 
 - **Idempotency Safeguard:** Shadow mode defaults to `GET` and `HEAD` requests only to prevent duplicate mutations.
@@ -915,7 +915,7 @@ Before marking a unit `Cutover`, the promotion sequence validates the emergency 
 
 ```bash
 # Emergency rollback via environment variable
-export GO_ANYTHING_UNIT_unit_order_api=original
+export GOGRAFT_UNIT_unit_order_api=original
 
 # Or global kill switch
 export KILL_SWITCH=1
@@ -928,13 +928,13 @@ When active, 100% of traffic immediately bypasses the modern Go code and falls b
 When all units are verified and production fallback metrics remain at zero:
 
 ```bash
-go-anything lift
+gograft lift
 ```
 
-`go-anything lift`:
+`gograft lift`:
 1. Strips all front-door proxies and fallback wrappers.
 2. Promotes `modern/` to project root.
-3. Archives `.go-anything/` migration metadata.
+3. Archives `.gograft/` migration metadata.
 4. Executes a full clean build and test verification.
 
 ---
@@ -956,8 +956,8 @@ When rewriting code into Go, watch out for these subtle language-level semantic 
 
 ## 10. Troubleshooting & FAQ
 
-### Q: What if `go-anything record` reports a secret detected in output?
-**A:** The in-memory redactor will fail-closed to protect your repository. Add custom patterns or field designations to `.go-anything/rules.json` or update your redaction configuration before re-running the record command.
+### Q: What if `gograft record` reports a secret detected in output?
+**A:** The in-memory redactor will fail-closed to protect your repository. Add custom patterns or field designations to `.gograft/rules.json` or update your redaction configuration before re-running the record command.
 
 ### Q: Why does `verify` fail with "mismatch" when JSON output looks identical?
 **A:** Check for whitespace differences, map key order, or numeric formatting. Ensure `--mode structural_json` is specified so that semantic equivalence is compared rather than raw byte strings.
@@ -966,7 +966,7 @@ When rewriting code into Go, watch out for these subtle language-level semantic 
 **A:** No. `approve`, `promote`, and `lift` are strictly human-in-the-loop CLI commands and are intentionally omitted from the MCP tool registry.
 
 ### Q: How do I run verification on Windows without Linux namespaces?
-**A:** `go-anything` automatically detects Windows and activates **Tier 2 Best-Effort Isolation**. For strict namespace and networking isolation on Windows, run `go-anything` inside WSL2 (Windows Subsystem for Linux).
+**A:** `gograft` automatically detects Windows and activates **Tier 2 Best-Effort Isolation**. For strict namespace and networking isolation on Windows, run `gograft` inside WSL2 (Windows Subsystem for Linux).
 
 ---
 

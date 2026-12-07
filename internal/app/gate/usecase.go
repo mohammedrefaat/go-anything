@@ -7,8 +7,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/gate"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/gate"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // UseCase coordinates quality gate check execution, scorecard generation, and evidence storage.

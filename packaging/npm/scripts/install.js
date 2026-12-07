@@ -6,8 +6,8 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const pkg = require('../package.json');
-const VERSION = process.env.GO_ANYTHING_VERSION || pkg.version;
-const REPO = 'mohammedrefaat/go-anything';
+const VERSION = process.env.GOGRAFT_VERSION || pkg.version;
+const REPO = 'mohammedrefaat/gograft';
 const BIN_DIR = path.join(__dirname, '..', 'bin');
 
 const TARGET_MAP = {
@@ -24,7 +24,7 @@ function resolveTarget(platform, arch) {
 
 function buildArchiveName(version, target) {
   const cleanVersion = String(version).replace(/^v/, '');
-  return `go-anything_${cleanVersion}_${target.os}_${target.arch}.${target.ext}`;
+  return `gograft_${cleanVersion}_${target.os}_${target.arch}.${target.ext}`;
 }
 
 function escapePowerShellSingleQuoted(value) {
@@ -81,7 +81,7 @@ async function install(options = {}) {
 
   const target = resolveTarget(platform, arch);
   if (!target) {
-    const msg = `[go-anything npm] Unsupported platform/architecture: ${platform}/${arch}. Compile from source: go install github.com/${REPO}/cmd/go-anything@v${version}`;
+    const msg = `[gograft npm] Unsupported platform/architecture: ${platform}/${arch}. Compile from source: go install github.com/${REPO}/cmd/gograft@v${version}`;
     console.warn(msg);
     return { installed: false, reason: 'unsupported_platform' };
   }
@@ -98,7 +98,7 @@ async function install(options = {}) {
   const tmpArchive = path.join(binDir, archiveName);
   const tmpChecksums = path.join(binDir, 'checksums.txt');
 
-  console.log(`[go-anything npm] Installing go-anything v${version} for ${target.os}/${target.arch}...`);
+  console.log(`[gograft npm] Installing gograft v${version} for ${target.os}/${target.arch}...`);
 
   try {
     await downloadFile(releaseURL, tmpArchive);
@@ -114,7 +114,7 @@ async function install(options = {}) {
     if (localHash !== expectedHash) {
       throw new Error(`SHA256 checksum mismatch for ${archiveName}! Expected: ${expectedHash}, Actual: ${localHash}`);
     }
-    console.log(`[go-anything npm] SHA-256 checksum verified: ${localHash}`);
+    console.log(`[gograft npm] SHA-256 checksum verified: ${localHash}`);
 
     if (isWindows) {
       execFileSync('powershell', [
@@ -124,7 +124,7 @@ async function install(options = {}) {
       ]);
     } else {
       execFileSync('tar', ['-xzf', tmpArchive, '-C', binDir]);
-      const extractedBin = path.join(binDir, 'go-anything');
+      const extractedBin = path.join(binDir, 'gograft');
       if (fs.existsSync(extractedBin)) {
         fs.chmodSync(extractedBin, 0o755);
       }
@@ -137,13 +137,13 @@ async function install(options = {}) {
     if (fs.existsSync(tmpArchive)) fs.unlinkSync(tmpArchive);
     if (fs.existsSync(tmpChecksums)) fs.unlinkSync(tmpChecksums);
 
-    console.log(`[go-anything npm] go-anything binary installed successfully to ${binDir}`);
+    console.log(`[gograft npm] gograft binary installed successfully to ${binDir}`);
     return { installed: true, archiveName, binDir };
   } catch (err) {
     if (fs.existsSync(tmpArchive)) fs.unlinkSync(tmpArchive);
     if (fs.existsSync(tmpChecksums)) fs.unlinkSync(tmpChecksums);
-    console.error(`[go-anything npm] Automatic binary installation failed: ${err.message}`);
-    console.error(`[go-anything npm] Fallback: go install github.com/${REPO}/cmd/go-anything@v${version}`);
+    console.error(`[gograft npm] Automatic binary installation failed: ${err.message}`);
+    console.error(`[gograft npm] Fallback: go install github.com/${REPO}/cmd/gograft@v${version}`);
     process.exitCode = 1;
     throw err;
   }

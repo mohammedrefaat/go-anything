@@ -4,10 +4,10 @@ import (
 	"time"
 )
 
-// DefaultLeaseTTL is the default duration for agent claims in .go-anything/local/.
+// DefaultLeaseTTL is the default duration for agent claims in .gograft/local/.
 const DefaultLeaseTTL = 30 * time.Minute
 
-// Lease represents a transient local lock held by an agent in .go-anything/local/<unit>.lease.
+// Lease represents a transient local lock held by an agent in .gograft/local/<unit>.lease.
 type Lease struct {
 	UnitID    string    `json:"unit_id"`
 	Owner     string    `json:"owner"`

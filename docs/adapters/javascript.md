@@ -13,7 +13,7 @@
 
 ## Runtime Requirements
 
-- Node.js 18+ (verified via `go-anything doctor`)
+- Node.js 18+ (verified via `gograft doctor`)
 - `npm`, `pnpm`, or `yarn` package managers
 
 ## Execution & Workflow Mechanics
@@ -38,7 +38,7 @@ The adapter automatically inspects `package.json` scripts and devDependencies to
 When `record --from-tests` is invoked, the adapter executes tests with interception hooks to extract characterization cases automatically.
 
 ### 4. Profiling & Hot-Path Candidates
-Candidate ranking via `go-anything profile` utilizes:
+Candidate ranking via `gograft profile` utilizes:
 - `node --cpu-prof`: Generates V8 CPU profile (`.cpuprofile`)
 - `node --prof`: Generates V8 execution tick logs
 

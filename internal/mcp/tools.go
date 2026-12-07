@@ -19,21 +19,21 @@ import (
 	"strings"
 	"time"
 
-	cliadapter "github.com/mohammedrefaat/go-anything/adapters/application/cli"
-	httpadapter "github.com/mohammedrefaat/go-anything/adapters/application/http"
-	golangadapter "github.com/mohammedrefaat/go-anything/adapters/source/golang"
-	jsadapter "github.com/mohammedrefaat/go-anything/adapters/source/javascript"
-	pythonadapter "github.com/mohammedrefaat/go-anything/adapters/source/python"
-	tsadapter "github.com/mohammedrefaat/go-anything/adapters/source/typescript"
-	"github.com/mohammedrefaat/go-anything/internal/app/bench"
-	"github.com/mohammedrefaat/go-anything/internal/app/fuzz"
-	"github.com/mohammedrefaat/go-anything/internal/app/hotpath"
-	"github.com/mohammedrefaat/go-anything/internal/app/profile"
-	"github.com/mohammedrefaat/go-anything/internal/bridge"
-	"github.com/mohammedrefaat/go-anything/internal/gate"
-	"github.com/mohammedrefaat/go-anything/internal/recorder"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	cliadapter "github.com/mohammedrefaat/gograft/adapters/application/cli"
+	httpadapter "github.com/mohammedrefaat/gograft/adapters/application/http"
+	golangadapter "github.com/mohammedrefaat/gograft/adapters/source/golang"
+	jsadapter "github.com/mohammedrefaat/gograft/adapters/source/javascript"
+	pythonadapter "github.com/mohammedrefaat/gograft/adapters/source/python"
+	tsadapter "github.com/mohammedrefaat/gograft/adapters/source/typescript"
+	"github.com/mohammedrefaat/gograft/internal/app/bench"
+	"github.com/mohammedrefaat/gograft/internal/app/fuzz"
+	"github.com/mohammedrefaat/gograft/internal/app/hotpath"
+	"github.com/mohammedrefaat/gograft/internal/app/profile"
+	"github.com/mohammedrefaat/gograft/internal/bridge"
+	"github.com/mohammedrefaat/gograft/internal/gate"
+	"github.com/mohammedrefaat/gograft/internal/recorder"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // StandardToolNames lists the 14 allowed MCP tools.
@@ -85,7 +85,7 @@ func GetToolDefinitions() []Tool {
 		},
 		{
 			Name:        "claim_unit",
-			Description: "Take a Ready migration unit with a time-bounded local lease in .go-anything/local/.",
+			Description: "Take a Ready migration unit with a time-bounded local lease in .gograft/local/.",
 			InputSchema: InputSchema{
 				Type: "object",
 				Properties: map[string]PropertyDef{
@@ -112,7 +112,7 @@ func GetToolDefinitions() []Tool {
 		},
 		{
 			Name:        "record_cases",
-			Description: "Run the original application, apply fail-closed redaction, and save sanitized cases into .go-anything/cases/.",
+			Description: "Run the original application, apply fail-closed redaction, and save sanitized cases into .gograft/cases/.",
 			InputSchema: InputSchema{
 				Type: "object",
 				Properties: map[string]PropertyDef{
@@ -452,7 +452,7 @@ func (s *Server) handleClaimUnit(ctx context.Context, args json.RawMessage) (*To
 		expiresAt = lease.ExpiresAt.Format(time.RFC3339)
 	}
 
-	msg := fmt.Sprintf("CLAIMED: Unit %q is now 'In progress'.\nOwner: %s\nLease Expires: %s\nLease File: .go-anything/local/%s.lease",
+	msg := fmt.Sprintf("CLAIMED: Unit %q is now 'In progress'.\nOwner: %s\nLease Expires: %s\nLease File: .gograft/local/%s.lease",
 		unit.ID, input.Actor, expiresAt, unit.ID)
 
 	return &ToolCallResult{
@@ -505,7 +505,7 @@ func (s *Server) handleInspectUnit(ctx context.Context, args json.RawMessage) (*
 	}
 
 	// Load sample cases
-	casesFile := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unit.ID)+".jsonl")
+	casesFile := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unit.ID)+".jsonl")
 	if data, err := os.ReadFile(casesFile); err == nil {
 		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
 		sb.WriteString(fmt.Sprintf("Recorded Cases (%d total):\n", len(lines)))
@@ -518,7 +518,7 @@ func (s *Server) handleInspectUnit(ctx context.Context, args json.RawMessage) (*
 		}
 		sb.WriteString("\n")
 	} else {
-		sb.WriteString("No test cases recorded yet under .go-anything/cases/.\n\n")
+		sb.WriteString("No test cases recorded yet under .gograft/cases/.\n\n")
 	}
 
 	text := s.sanitizer.WrapUntrusted(sb.String())
@@ -694,7 +694,7 @@ func (s *Server) handleRecordCases(ctx context.Context, args json.RawMessage) (*
 		_, _ = store.Transition(input.UnitID, adapterkit.StateRecorded, state.TransitionOptions{})
 	}
 
-	msg := fmt.Sprintf("RECORDED: Successfully captured %d case(s) with fail-closed in-memory redaction.\nCases saved to .go-anything/cases/%s.jsonl\nUnit state advanced to Recorded.",
+	msg := fmt.Sprintf("RECORDED: Successfully captured %d case(s) with fail-closed in-memory redaction.\nCases saved to .gograft/cases/%s.jsonl\nUnit state advanced to Recorded.",
 		recordedCount, input.UnitID)
 
 	return &ToolCallResult{
@@ -719,7 +719,7 @@ func (s *Server) handleVerifyDiff(ctx context.Context, args json.RawMessage) (*T
 
 	dir := resolveWorkspaceDir(input.Dir)
 	store := state.NewStore(dir)
-	casesFile := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(input.UnitID)+".jsonl")
+	casesFile := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(input.UnitID)+".jsonl")
 	cases, err := loadCasesFromJSONL(casesFile)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load cases for unit %q: %w", input.UnitID, err)
@@ -810,7 +810,7 @@ func (s *Server) handleRunGate(ctx context.Context, args json.RawMessage) (*Tool
 			return nil, err
 		}
 
-		casesFile := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unit.ID)+".jsonl")
+		casesFile := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unit.ID)+".jsonl")
 		cases, err := loadCasesFromJSONL(casesFile)
 		if err != nil || len(cases) == 0 {
 			return nil, fmt.Errorf("unit %q has no recorded cases; run record_cases first", unit.ID)
@@ -1080,15 +1080,15 @@ func (s *Server) handleHandoff(ctx context.Context, args json.RawMessage) (*Tool
 	sb.WriteString("\n\n")
 
 	sb.WriteString("## AI Agent Instructions for Next Session\n\n")
-	sb.WriteString("1. Inspect current status via `go-anything mcp` `status` tool or `go-anything status`.\n")
+	sb.WriteString("1. Inspect current status via `gograft mcp` `status` tool or `gograft status`.\n")
 	sb.WriteString("2. Pick the next Ready unit in dependency wave order and call `claim_unit`.\n")
 	sb.WriteString("3. Run `verify_diff` and iterate until replay passes with zero mismatches.\n")
 	sb.WriteString("4. Run `run_gate` and ensure commit-tied evidence is generated.\n")
 	sb.WriteString("5. Call `mark_verified` once all quality checks are clean.\n\n")
 	sb.WriteString("## Next Legal Human Actions (Rule R-1)\n\n")
-	sb.WriteString("- Human approval: `go-anything approve --unit <unit>`\n")
-	sb.WriteString("- Traffic cutover: `go-anything promote --unit <unit>`\n")
-	sb.WriteString("- Strangler lift: `go-anything lift --unit <unit>`\n")
+	sb.WriteString("- Human approval: `gograft approve --unit <unit>`\n")
+	sb.WriteString("- Traffic cutover: `gograft promote --unit <unit>`\n")
+	sb.WriteString("- Strangler lift: `gograft lift --unit <unit>`\n")
 
 	handoffPath := filepath.Join(dir, "HANDOFF.md")
 	tmp, err := os.CreateTemp(dir, ".handoff-*")
@@ -1139,7 +1139,7 @@ func resolveCommitSHA(ctx context.Context, dir string) (string, error) {
 // Evidence tests committed source. Migration bookkeeping is excluded because
 // recording evidence and transitioning units necessarily updates that directory.
 func requireCleanTree(ctx context.Context, dir string) error {
-	cmd := exec.CommandContext(ctx, "git", "status", "--porcelain", "--untracked-files=all", "--", ".", ":(exclude).go-anything")
+	cmd := exec.CommandContext(ctx, "git", "status", "--porcelain", "--untracked-files=all", "--", ".", ":(exclude).gograft")
 	cmd.Dir = dir
 	out, err := cmd.Output()
 	if err != nil {

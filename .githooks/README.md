@@ -1,6 +1,6 @@
 # Git Hooks (`.githooks/`)
 
-This directory contains version-controlled Git hooks for `go-anything`. They enforce the design principles and execution rules defined in [README.md](../README.md), [AGENTS.md](../AGENTS.md), and [CONTRIBUTING.md](../CONTRIBUTING.md).
+This directory contains version-controlled Git hooks for `gograft`. They enforce the design principles and execution rules defined in [README.md](../README.md), [AGENTS.md](../AGENTS.md), and [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 The hooks are dual-compatible with both:
 1. **[Githooks](https://github.com/rycus86/githooks)** (and the Go port [gabyx/Githooks](https://github.com/gabyx/Githooks))
@@ -31,7 +31,7 @@ If you or your team have `githooks` installed globally:
 
 | Hook | Lifecycle Stage | Checks Performed | Core Rule Enforced |
 | :--- | :--- | :--- | :--- |
-| **`pre-commit`** | Before commit is saved | • Blocks any staged files under `.go-anything/local/`<br>• Enforces `gofmt -l`<br>• Runs `go vet` on changed packages<br>• Scans diffs for sensitive tokens & private keys<br>• Verifies `go mod verify` consistency | **Rule 1** (Leases never committed)<br>**Rule 3** (Fail-closed secret safety) |
+| **`pre-commit`** | Before commit is saved | • Blocks any staged files under `.gograft/local/`<br>• Enforces `gofmt -l`<br>• Runs `go vet` on changed packages<br>• Scans diffs for sensitive tokens & private keys<br>• Verifies `go mod verify` consistency | **Rule 1** (Leases never committed)<br>**Rule 3** (Fail-closed secret safety) |
 | **`commit-msg`** | After writing commit message | • Rejects empty messages (only hard block)<br>• Recommends subject line under 72 chars (non-blocking tip)<br>• Suggests conventional commit prefix (`feat:`, `fix:`, `adr:`, etc.) | **Small, Reversible Steps**<br>(Clear change history) |
 | **`pre-push`** | Before branch is pushed | • `go build ./...`<br>• `go vet ./...`<br>• `go test` (with `-race` if CGO is enabled)<br>• `govulncheck` (if installed locally) | **Rule 5** (Verification gate before completion) |
 

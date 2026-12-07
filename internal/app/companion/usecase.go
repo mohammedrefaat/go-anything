@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/bridge"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/bridge"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // UseCase coordinates companion commands for managing unit and bridge lifecycle.
@@ -334,7 +334,7 @@ func loadUnit(dir, unitID string) (*adapterkit.Unit, error) {
 }
 
 func saveUnit(dir string, unit *adapterkit.Unit) error {
-	unitPath := filepath.Join(dir, ".go-anything", "units", unit.ID+".json")
+	unitPath := filepath.Join(dir, ".gograft", "units", unit.ID+".json")
 	if err := os.MkdirAll(filepath.Dir(unitPath), 0755); err != nil {
 		return err
 	}
@@ -347,10 +347,10 @@ func saveUnit(dir string, unit *adapterkit.Unit) error {
 
 func countCases(dir, unitID string) int {
 	candidates := []string{
-		filepath.Join(dir, ".go-anything", "cases", unitID+".jsonl"),
-		filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl"),
-		filepath.Join(dir, ".go-anything", "cases", strings.ReplaceAll(unitID, "/", "-")+".jsonl"),
-		filepath.Join(dir, ".go-anything", "cases", strings.ReplaceAll(unitID, "/", "_")+".jsonl"),
+		filepath.Join(dir, ".gograft", "cases", unitID+".jsonl"),
+		filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl"),
+		filepath.Join(dir, ".gograft", "cases", strings.ReplaceAll(unitID, "/", "-")+".jsonl"),
+		filepath.Join(dir, ".gograft", "cases", strings.ReplaceAll(unitID, "/", "_")+".jsonl"),
 	}
 
 	for _, p := range candidates {

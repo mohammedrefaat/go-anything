@@ -1,19 +1,19 @@
 /**
- * jest_recorder: Jest and Node test recording hook for go-anything.
- * Captures test executions and function observations when GO_ANYTHING_RECORD is set.
+ * jest_recorder: Jest and Node test recording hook for gograft.
+ * Captures test executions and function observations when GOGRAFT_RECORD is set.
  */
 
 const fs = require('fs');
 const path = require('path');
 
-const targetDest = process.env.GO_ANYTHING_RECORD;
-const targetUnit = process.env.GO_ANYTHING_UNIT || 'default-unit';
+const targetDest = process.env.GOGRAFT_RECORD;
+const targetUnit = process.env.GOGRAFT_UNIT || 'default-unit';
 
 function recordObservation(unitId, testName, input, output, durationMs = 0) {
   if (!targetDest) return;
 
   const resolvedUnit = unitId || targetUnit;
-  if (process.env.GO_ANYTHING_UNIT && process.env.GO_ANYTHING_UNIT !== resolvedUnit) {
+  if (process.env.GOGRAFT_UNIT && process.env.GOGRAFT_UNIT !== resolvedUnit) {
     return;
   }
 
@@ -44,7 +44,7 @@ function recordObservation(unitId, testName, input, output, durationMs = 0) {
 }
 
 // Jest custom reporter integration
-class GoAnythingJestReporter {
+class GograftJestReporter {
   constructor(globalConfig, options) {
     this._globalConfig = globalConfig;
     this._options = options;
@@ -59,5 +59,5 @@ class GoAnythingJestReporter {
   }
 }
 
-module.exports = GoAnythingJestReporter;
+module.exports = GograftJestReporter;
 module.exports.recordObservation = recordObservation;

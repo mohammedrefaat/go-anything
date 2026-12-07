@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/recorder/capture"
-	"github.com/mohammedrefaat/go-anything/internal/redactor"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/recorder/capture"
+	"github.com/mohammedrefaat/gograft/internal/redactor"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/santhosh-tekuri/jsonschema/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -178,7 +178,7 @@ func TestHTTPMirrorSource_DirectAndHandler(t *testing.T) {
 
 		req := httptest.NewRequest(http.MethodPost, "/mirror", bytes.NewReader(data))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("X-Go-Anything-Envelope", "true")
+		req.Header.Set("X-Gograft-Envelope", "true")
 
 		rr := httptest.NewRecorder()
 		httpSource.ServeHTTP(rr, req)
@@ -562,11 +562,11 @@ func TestFailClosedRedaction_MalformedJSONFailsClosed(t *testing.T) {
 
 func TestFileSink_DurablePersistence(t *testing.T) {
 	schema := compileCaseSchema(t)
-	tmpDir, err := os.MkdirTemp("", "go-anything-capture-test-*")
+	tmpDir, err := os.MkdirTemp("", "gograft-capture-test-*")
 	require.NoError(t, err)
 	defer os.RemoveAll(tmpDir)
 
-	casesDir := filepath.Join(tmpDir, ".go-anything", "cases")
+	casesDir := filepath.Join(tmpDir, ".gograft", "cases")
 	fileSink := capture.NewFileSink(casesDir)
 
 	cfg := capture.Config{

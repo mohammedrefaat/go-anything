@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/bench"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/bench"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // CaseBreakdown aggregates case counts by category.

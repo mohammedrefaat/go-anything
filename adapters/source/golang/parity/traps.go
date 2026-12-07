@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/analyzer"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/analyzer"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // --- 1. Go Directive Bump Detection ---
@@ -133,7 +133,7 @@ func NormalizeMapOutput(val any) any {
 
 type contextKey string
 
-const deterministicEnvKey contextKey = "go_anything_deterministic_env"
+const deterministicEnvKey contextKey = "gograft_deterministic_env"
 
 // DeterministicEnv provides predictable clock, pseudorandom generator, and environment variables.
 type DeterministicEnv struct {

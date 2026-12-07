@@ -4,7 +4,7 @@
 
 - **Host OS:** Windows (x86_64 / amd64)
 - **Node.js:** v26.12.1
-- **Go:** go1.26+ (at benchmark capture time; `go1.27.4+` required by `go.mod` to build `go-anything`)
+- **Go:** go1.26+ (at benchmark capture time; `go1.27.4+` required by `go.mod` to build `gograft`)
 - **Upstream Project:** `typicode/json-server` (MIT License)
 - **Pinned Commit SHA:** `d651fa15cf1b4f2c0ce9e16d4ea244391e6005d5`
 - **Benchmark Iterations:** 500 requests across mixed endpoints (`/health`, `/items`, `/items/1`, `/items/999`, `POST /items`)

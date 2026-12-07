@@ -10,14 +10,14 @@
 
 ## Executive Summary
 
-Milestone 5 represents the bridge between static pre-merge verification and live production validation. While Milestones 1 through 4 established deterministic replay, quality gates, and autonomous agent loops, Milestone 5 equips `go-anything` with real-world traffic verification:
+Milestone 5 represents the bridge between static pre-merge verification and live production validation. While Milestones 1 through 4 established deterministic replay, quality gates, and autonomous agent loops, Milestone 5 equips `gograft` with real-world traffic verification:
 
 1. **Production Shadow Mode Engine (`internal/shadow`)**:
-   - Dynamic mode resolution supporting `old`, `shadow`, and `new` routing, configurable globally (`GO_ANYTHING_MODE`) and per-unit (`GO_ANYTHING_MODE_<unitID>`).
+   - Dynamic mode resolution supporting `old`, `shadow`, and `new` routing, configurable globally (`GOGRAFT_MODE`) and per-unit (`GOGRAFT_MODE_<unitID>`).
    - Bounded worker pool with backpressure drop counting instead of unbounded queuing, eliminating memory leak risks during traffic surges.
    - Strict idempotency safety by default: GET and HEAD requests are shadowed asynchronously; all non-idempotent write operations (POST, PUT, DELETE, PATCH) are blocked from shadow execution.
    - Guarded `--allow-side-effects` override with mandatory startup warnings for staging/stub environments.
-   - Fail-closed in-memory secret redaction applied before any discrepancy is written to `.go-anything/reports/shadow_mismatches.jsonl`.
+   - Fail-closed in-memory secret redaction applied before any discrepancy is written to `.gograft/reports/shadow_mismatches.jsonl`.
 2. **Production Capture Ingestion (`internal/recorder/capture`)**:
    - Universal capture framework supporting four production sources: gateway/sidecar HTTP mirroring, message broker consumers (Kafka, RabbitMQ, SQS, NATS), distributed traces (OpenTelemetry, W3C), and read-only observability tools (such as `platform-mcp`).
    - Strict security invariant: capture and observability sources possess zero routing control and cannot mutate traffic.
@@ -62,14 +62,14 @@ flowchart TD
     compare -->|Match (0 Diff)| cleanLog["Clean Log<br/>(No Disk Write)"]
     compare -->|Mismatch Detected| redact["Fail-Closed In-Memory Redaction<br/>(RedactJSON)"]
     
-    redact --> appendReport["Append Redacted Report<br/>(.go-anything/reports/shadow_mismatches.jsonl)"]
+    redact --> appendReport["Append Redacted Report<br/>(.gograft/reports/shadow_mismatches.jsonl)"]
 ```
 
 ### 1.1 Mode Resolution: Global and Per-Unit Control
 
 Routing can be configured at multiple levels of granularity:
-- **Global Configuration**: `GO_ANYTHING_MODE=old|shadow|new` sets the baseline policy across the entire process.
-- **Per-Unit Override**: `GO_ANYTHING_MODE_<unitID>=old|shadow|new` or `GO_ANYTHING_UNIT_<unitID>=old|shadow|new` overrides the global setting for that specific unit (unit IDs are normalized: uppercase, alphanumeric with underscores).
+- **Global Configuration**: `GOGRAFT_MODE=old|shadow|new` sets the baseline policy across the entire process.
+- **Per-Unit Override**: `GOGRAFT_MODE_<unitID>=old|shadow|new` or `GOGRAFT_UNIT_<unitID>=old|shadow|new` overrides the global setting for that specific unit (unit IDs are normalized: uppercase, alphanumeric with underscores).
 - **Programmatic Control**: `facade.WithMode(...)` or `shadow.WithMode(...)` provides in-process deterministic overrides.
 
 ```go
@@ -81,7 +81,7 @@ mode := engine.GetMode()
 
 A critical failure mode of shadow execution in high-throughput systems is unbounded goroutine creation or memory exhaustion during downstream latency spikes. 
 
-The `go-anything` shadow engine enforces strict backpressure:
+The `gograft` shadow engine enforces strict backpressure:
 - **Fixed Worker Pool**: Worker goroutines are bound to `runtime.NumCPU()` (or configured via `WithWorkerPoolSize`).
 - **Bounded Channel Queue**: Tasks are submitted to a fixed-capacity channel (default: 100).
 - **Non-Blocking Drop**: When the queue is full, the engine drops the shadow task immediately using a non-blocking `select default` and increments an atomic drop counter (`DroppedCount`). Primary request processing is never blocked or slowed down.
@@ -125,7 +125,7 @@ The shadow mismatch logger (`shadow.MismatchLogger`) enforces fail-closed in-mem
 1. Discrepancies and request details are serialized into a raw JSON struct.
 2. The payload is passed through `internal/redactor.RedactJSON(...)` **in memory before any disk I/O**.
 3. All high-confidence secrets (tokens, keys, passwords, credit cards) undergo format-preserving substitution.
-4. The sanitized record is appended to `.go-anything/reports/shadow_mismatches.jsonl`.
+4. The sanitized record is appended to `.gograft/reports/shadow_mismatches.jsonl`.
 5. The output conforms strictly to `schemas/v1alpha1/reports.schema.json`.
 
 ---
@@ -147,7 +147,7 @@ flowchart LR
     end
 
     subgraph Persistence["Schema Persistence"]
-        cases["Cases Sink<br/>.go-anything/cases/<unit>.jsonl<br/>Kind: captured"]
+        cases["Cases Sink<br/>.gograft/cases/<unit>.jsonl<br/>Kind: captured"]
     end
 
     http --> routeGuard
@@ -202,7 +202,7 @@ The HTTP gateway was configured with the shadow engine wrapping the legacy and m
 engine := shadow.New(
     shadow.WithMode(shadow.ModeShadow),
     shadow.WithUnitID("pkg/currency"),
-    shadow.WithReportsPath(".go-anything/reports/shadow_mismatches.jsonl"),
+    shadow.WithReportsPath(".gograft/reports/shadow_mismatches.jsonl"),
     shadow.WithWorkerPoolSize(4),
     shadow.WithQueueCapacity(100),
     shadow.WithAllowSideEffects(false),
@@ -214,7 +214,7 @@ engine := shadow.New(
    - Primary responses returned `200 OK` with JSON payload `{"amount":100,"from":"USD","to":"EUR","result":92,"formatted":"€92.00"}`.
    - All 15 requests were asynchronously mirrored to the modern Go implementation in background workers.
    - **Result**: `ShadowRuns = 15`, `MismatchCount = 0`.
-   - **Shadow Log**: `.go-anything/reports/shadow_mismatches.jsonl` remained completely empty.
+   - **Shadow Log**: `.gograft/reports/shadow_mismatches.jsonl` remained completely empty.
 
 2. **Non-Idempotent Write Operation Execution**:
    - 5 requests were sent to `POST /charge?amount=50&currency=USD`.
@@ -226,7 +226,7 @@ engine := shadow.New(
 3. **Production Capture Ingestion**:
    - Production traffic with live authorization headers (`Bearer sec_bearer_token_xyz9988`) and passwords was mirrored into `HTTPMirrorSource`.
    - The ingester generated `case-pkg/currency-cap-0001` with `Kind: "captured"`.
-   - Inspection of `.go-anything/cases/pkg/currency.jsonl` confirmed:
+   - Inspection of `.gograft/cases/pkg/currency.jsonl` confirmed:
      - Zero unredacted secrets persisted.
      - Redacted format-preserving values properly substituted.
 
@@ -238,13 +238,13 @@ Following live shadowing and capture ingestion, the full verification gate (`run
 
 ```
 ================================================================================
-                    GO-ANYTHING VERIFICATION SCORECARD
+                    GOGRAFT VERIFICATION SCORECARD
 ================================================================================
 Unit ID:             pkg/currency & pkg/fraud (Wave 0)
 Evidence Profile:    full
 Commit SHA:          e5c3080b43f1146743b191c94d0bc79165ea9b02
 Verified At:         2026-11-22T10:55:00Z
-Verified By:         go-anything quality gate runner
+Verified By:         gograft quality gate runner
 
 QUALITY GATE VERIFICATION (10 Checks - Profile: full):
 --------------------------------------------------------------------------------
@@ -287,7 +287,7 @@ cmd/server:          State: Planned
 
 ## 5. Automated Release Pipeline (`v0.1.0`)
 
-Milestone 5 establishes the distribution infrastructure for `go-anything` through GoReleaser v2 and Sigstore Cosign keyless signing.
+Milestone 5 establishes the distribution infrastructure for `gograft` through GoReleaser v2 and Sigstore Cosign keyless signing.
 
 ### 5.1 GoReleaser v2 Configuration (`.goreleaser.yaml`)
 
@@ -334,7 +334,7 @@ The automated workflow:
 | `b91d204` | `internal/recorder` | Implement universal capture sources (HTTP, broker, trace, observability) |
 | `e714bc9` | `.goreleaser` | Configure GoReleaser v2 with multi-platform matrix and Cosign signing |
 | `3d8a51e` | `.github` | Create automated keyless release workflow with Sigstore integration |
-| `9419225` | `cmd/go-anything` | Wire CLI and add M5 acceptance test suite (`m5_acceptance_test.go`) |
+| `9419225` | `cmd/gograft` | Wire CLI and add M5 acceptance test suite (`m5_acceptance_test.go`) |
 
 ### 6.2 Behavioral Cases Summary (Dogfood Payments Service)
 
@@ -372,7 +372,7 @@ The automated workflow:
 | **Capture ingestion with zero credential leaks** | **PASS** | All 4 sources ingested as `kind: captured` with zero raw secrets on disk |
 | **Zero routing control for observability** | **PASS** | All routing manipulation keywords rejected fail-closed with `ErrRoutingControlForbidden` |
 | **GoReleaser and Cosign release pipeline** | **PASS** | `.goreleaser.yaml` and `.github/workflows/release.yml` configured and verified |
-| **M5 Acceptance Suite Passing** | **PASS** | `cmd/go-anything/m5_acceptance_test.go` (14/14 tests passed) |
+| **M5 Acceptance Suite Passing** | **PASS** | `cmd/gograft/m5_acceptance_test.go` (14/14 tests passed) |
 | **Rule 5 Verification Suite** | **PASS** | `gofmt`, `rtk go vet`, `rtk go test ./...` 100% clean |
 
 **Milestone M5 is COMPLETE. The system is verified for v0.1.0 release tagging.**

@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# go-anything commit-msg hook
+# gograft commit-msg hook
 # Validates commit message format.
 # Compatible with both native Git (core.hooksPath .githooks) and rycus86/githooks.
 #

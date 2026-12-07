@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/planner"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/planner"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // StandardLibraryModules lists known Python standard library modules (Python 3.8-3.13)

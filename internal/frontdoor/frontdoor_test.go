@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	clifrontdoor "github.com/mohammedrefaat/go-anything/adapters/application/cli/frontdoor"
-	"github.com/mohammedrefaat/go-anything/internal/frontdoor"
+	clifrontdoor "github.com/mohammedrefaat/gograft/adapters/application/cli/frontdoor"
+	"github.com/mohammedrefaat/gograft/internal/frontdoor"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
@@ -37,7 +37,7 @@ func TestKillSwitch_EnvironmentVariables(t *testing.T) {
 		unitID := "unit-checkout"
 		assert.False(t, frontdoor.IsUnitKillSwitchActive(tmpDir, unitID))
 
-		t.Setenv("GO_ANYTHING_UNIT_unit-checkout", "original")
+		t.Setenv("GOGRAFT_UNIT_unit-checkout", "original")
 		assert.True(t, frontdoor.IsUnitKillSwitchActive(tmpDir, unitID))
 
 		// Different unit is unaffected
@@ -51,14 +51,14 @@ func TestKillSwitch_EnvironmentVariables(t *testing.T) {
 
 		assert.False(t, frontdoor.IsUnitKillSwitchActive(tmpDir, unitID))
 
-		t.Setenv("GO_ANYTHING_UNIT_"+normKey, "original")
+		t.Setenv("GOGRAFT_UNIT_"+normKey, "original")
 		assert.True(t, frontdoor.IsUnitKillSwitchActive(tmpDir, unitID))
 	})
 }
 
 func TestKillSwitch_LocalLockfiles(t *testing.T) {
 	tmpDir := t.TempDir()
-	localDir := filepath.Join(tmpDir, ".go-anything", "local")
+	localDir := filepath.Join(tmpDir, ".gograft", "local")
 	require.NoError(t, os.MkdirAll(localDir, 0755))
 
 	unitID := "order-service"
@@ -201,7 +201,7 @@ func TestManager_CLIIntegration(t *testing.T) {
 	assert.Equal(t, int64(0), mgr.GetFallbackCount("unit-status"))
 
 	// 2. Enable kill switch for unit-status
-	t.Setenv("GO_ANYTHING_UNIT_unit-status", "original")
+	t.Setenv("GOGRAFT_UNIT_unit-status", "original")
 	portedCalled = false
 	fallbackCalled = false
 
@@ -240,7 +240,7 @@ func TestManager_HTTPIntegration(t *testing.T) {
 	assert.Equal(t, int64(0), mgr.GetFallbackCount(unitID))
 
 	// 2. Kill switch active: fallback serves request and increments counter
-	t.Setenv("GO_ANYTHING_UNIT_HTTP_USER_SERVICE", "original")
+	t.Setenv("GOGRAFT_UNIT_HTTP_USER_SERVICE", "original")
 
 	rec2 := httptest.NewRecorder()
 	wrapped.ServeHTTP(rec2, req)

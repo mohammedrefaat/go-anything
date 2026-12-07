@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v1alpha1/manifest.schema.json",
+  "$id": "https://schemas.gograft.dev/v1alpha1/manifest.schema.json",
   "title": "Manifest",
   "description": "Migration workspace manifest indexing units, dependency waves, and schema version.",
   "type": "object",

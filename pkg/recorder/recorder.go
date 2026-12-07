@@ -1,5 +1,5 @@
 // Package recorder provides lightweight test observation hooks for Go tests
-// to record inputs and outputs during test execution when GO_ANYTHING_RECORD is enabled.
+// to record inputs and outputs during test execution when GOGRAFT_RECORD is enabled.
 package recorder
 
 import (
@@ -27,15 +27,15 @@ type ObservationRecord struct {
 	Timestamp time.Time `json:"timestamp"`
 }
 
-// Observe records a function invocation if the GO_ANYTHING_RECORD environment variable is set.
-// If GO_ANYTHING_RECORD is unset, Observe is a zero-overhead no-op.
+// Observe records a function invocation if the GOGRAFT_RECORD environment variable is set.
+// If GOGRAFT_RECORD is unset, Observe is a zero-overhead no-op.
 func Observe(unitID string, fnName string, in any, out any) error {
-	dest := os.Getenv("GO_ANYTHING_RECORD")
+	dest := os.Getenv("GOGRAFT_RECORD")
 	if dest == "" {
 		return nil
 	}
 
-	filterUnit := os.Getenv("GO_ANYTHING_UNIT")
+	filterUnit := os.Getenv("GOGRAFT_UNIT")
 	if filterUnit != "" && filterUnit != unitID {
 		return nil
 	}

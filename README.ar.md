@@ -1,16 +1,16 @@
 <div dir="rtl" align="center">
 
-  <img src="assets/go-anything.svg" alt="شخصية Go تحوّل الأكواد متعددة اللغات إلى وحدات Go نظيفة ومعيارية" width="440" />
+  <img src="assets/gograft.svg" alt="شخصية Go تحوّل الأكواد متعددة اللغات إلى وحدات Go نظيفة ومعيارية" width="440" />
 
-  <h1>go-anything</h1>
+  <h1>gograft</h1>
   <p><strong>إطار عمل مدعوم بالذكاء الاصطناعي وموثق بالأدلة لتحديث التطبيقات القديمة إلى لغة Go بأمان وبشكل تدريجي.</strong></p>
-  <p>لا يقوم <code>go-anything</code> بترجمة الكود بشكل أعمى؛ بل ينسّق عملية الترحيل، ويلتقط السلوك الفعلي للنظام، ويتحقق من تطبيق Go عبر إعادة التشغيل السلوكي والاختبار التفاضلي، ويضبط التحول في بيئة الإنتاج. يكتب المهندسون أو وكلاء الذكاء الاصطناعي كود Go، بينما يجعل <code>go-anything</code> الترحيل قابلاً للقياس والتحقق.</p>
+  <p>لا يقوم <code>gograft</code> بترجمة الكود بشكل أعمى؛ بل ينسّق عملية الترحيل، ويلتقط السلوك الفعلي للنظام، ويتحقق من تطبيق Go عبر إعادة التشغيل السلوكي والاختبار التفاضلي، ويضبط التحول في بيئة الإنتاج. يكتب المهندسون أو وكلاء الذكاء الاصطناعي كود Go، بينما يجعل <code>gograft</code> الترحيل قابلاً للقياس والتحقق.</p>
 
   <p>
-    <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4%2B-00ADD8?logo=go" alt="Go 1.27.4+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
-    <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/go-anything?color=34D399" alt="الإصدار" /></a>
+    <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="الإصدار" /></a>
   </p>
 
   <p>
@@ -30,7 +30,7 @@
   </p>
 
   <br />
-  <img src="assets/demo-workflow.svg" alt="عرض توضيحي لعملية التسجيل وإعادة التشغيل والتحقق في go-anything" width="760" />
+  <img src="assets/demo-workflow.svg" alt="عرض توضيحي لعملية التسجيل وإعادة التشغيل والتحقق في gograft" width="760" />
 
 </div>
 
@@ -40,11 +40,11 @@
 
 ## لماذا الترحيل التدريجي؟
 
-| إعادة الكتابة الشاملة عالية المخاطر | الترحيل التدريجي (`go-anything`) |
+| إعادة الكتابة الشاملة عالية المخاطر | الترحيل التدريجي (`gograft`) |
 | :--- | :--- |
 | استبدال كامل المشروع دفعة واحدة | الترحيل وحدةً بـوحدة أو دالةً ساخنةً تلو الأخرى |
 | اكتشاف الأعطال والتراجعات في بيئة الإنتاج | مطابقة الحالات المسجلة ومدخلات Fuzzing قبل تحويل المسار |
-| ضياع سياق العمل داخل محادثات مؤقتة | حفظ الحالة في 10 مراحل موثقة داخل `.go-anything/` |
+| ضياع سياق العمل داخل محادثات مؤقتة | حفظ الحالة في 10 مراحل موثقة داخل `.gograft/` |
 | افتراض التطابق لمجرد نجاح اختبارات عامة | أدلة تطابق صريحة مربوطة بمتجهات الاختبار وأرقام Commit |
 | منح وكلاء الذكاء الاصطناعي صلاحيات نشر مطلقة | أوامر الإطلاق (`approve`, `promote`, `lift`) بيد الإنسان فقط |
 
@@ -69,25 +69,25 @@
 
 ### 1. التثبيت
 
-**الخيار أ — سكربتات التثبيت الموثقة ([GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases)):**
+**الخيار أ — سكربتات التثبيت الموثقة ([GitHub Releases](https://github.com/mohammedrefaat/gograft/releases)):**
 ```bash
 # Linux / macOS (يتحقق من توقيع Cosign وبصمة SHA-256)
-curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/install.sh | bash
 ```
 ```powershell
 # Windows PowerShell (يتحقق من توقيع Cosign وبصمة SHA-256)
-irm https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.ps1 | iex
+irm https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/install.ps1 | iex
 ```
 راجع [docs/install.md](docs/install.md) لخطوات التحقق اليدوي ونموذج الثقة للإصدارات.
 
 **الخيار ب — عبر أداة Go (`Go 1.27.4+`):**
 ```bash
-go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
+go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
 ```
 
 تحقق من التثبيت:
 ```bash
-go-anything version && go-anything doctor
+gograft version && gograft doctor
 ```
 
 ### 2. تشغيل العرض التوضيحي المستقل (5 دقائق)
@@ -103,29 +103,29 @@ bash demo/quickstart/run_quickstart.sh
 
 ```bash
 WORK_DIR=$(mktemp -d) && cp -r demo/quickstart/. "$WORK_DIR/" && cd "$WORK_DIR"
-go-anything init --source=python --name=pricing-service .
-go-anything analyze --source=python --dir=.
+gograft init --source=python --name=pricing-service .
+gograft analyze --source=python --dir=.
 
 # الطرفية 1: تشغيل خدمة Python الأصلية
 PORT=8081 python3 python/app.py
 
 # الطرفية 2: تسجيل حالات المسار السليم ومسارات الخطأ (trap)
-go-anything record --unit=pricing --kind=happy --url=http://127.0.0.1:8081/health --dir=.
-go-anything record --unit=pricing --kind=happy --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"' --dir=.
-go-anything record --unit=pricing --kind=trap --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":0}"' --dir=.
+gograft record --unit=pricing --kind=happy --url=http://127.0.0.1:8081/health --dir=.
+gograft record --unit=pricing --kind=happy --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"' --dir=.
+gograft record --unit=pricing --kind=trap --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":0}"' --dir=.
 
 # الطرفية 3: تشغيل نسخة Go
 PORT=8082 go run ./go
 
 # الطرفية 2: إعادة التشغيل والتحقق من التطابق
-go-anything replay --unit=pricing --target=http://127.0.0.1:8082 --dir=.
-go-anything diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+gograft replay --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+gograft diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
 ```
 
 ### 3. سير العمل اليدوي مقابل المدعوم بالذكاء الاصطناعي
 
 - **سير العمل اليدوي:** يكتب المهندسون كود Go مباشرةً، ويشغّلون `replay` و`diff` و`gate`، ويتحكمون في `approve` و`promote` و`lift`.
-- **سير العمل المدعوم بالذكاء الاصطناعي (MCP):** شغّل `go-anything setup` لتسجيل خادم MCP ذي 14 أداة عبر `stdio` (`go-anything mcp`) مع Claude Code أو Cursor أو Codex أو Gemini أو OpenCode. يتلقى الوكيل بيانات وصفية منقّحة للوحدة وفروقات الاختبار، ويكتب كود Go ضمن النطاق، ويشغّل `verify_diff` و`run_gate` — بينما تبقى أوامر `approve` و`promote` و`lift` وتوجيه الحركة **أوامر CLI بيد الإنسان فقط**. راجع [docs/quickstart.md](docs/quickstart.md).
+- **سير العمل المدعوم بالذكاء الاصطناعي (MCP):** شغّل `gograft setup` لتسجيل خادم MCP ذي 14 أداة عبر `stdio` (`gograft mcp`) مع Claude Code أو Cursor أو Codex أو Gemini أو OpenCode. يتلقى الوكيل بيانات وصفية منقّحة للوحدة وفروقات الاختبار، ويكتب كود Go ضمن النطاق، ويشغّل `verify_diff` و`run_gate` — بينما تبقى أوامر `approve` و`promote` و`lift` وتوجيه الحركة **أوامر CLI بيد الإنسان فقط**. راجع [docs/quickstart.md](docs/quickstart.md).
 
 ---
 
@@ -133,7 +133,7 @@ go-anything diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
 
 | اللغة / البيئة | المحوّل (Adapter) | التسجيل من الاختبارات (`--from-tests`) | Sidecar للـ Hot-Path (`bridge`) | ملاحظات |
 | :--- | :--- | :--- | :--- | :--- |
-| **Go** | `adapters/source/go` | `go test` | غير مطلوب (Go أصلي) | `go-anything modernize` ينشئ `legacy/` و`modern/` |
+| **Go** | `adapters/source/go` | `go test` | غير مطلوب (Go أصلي) | `gograft modernize` ينشئ `legacy/` و`modern/` |
 | **Python** | `adapters/source/python` | `pytest` | Stdio JSON-RPC (موصى به) | مكتبات C-Shared تجريبية بسبب قيود GIL |
 | **TypeScript** | `adapters/source/typescript` | `jest` / `vitest` | Stdio JSON-RPC | يدعم ESM وCommonJS |
 | **JavaScript** | `adapters/source/javascript` | `jest` / `vitest` | Stdio JSON-RPC | خدمات Node.js وأدوات CLI |
@@ -153,8 +153,8 @@ flowchart LR
     F --> G["7. إزالة النظام القديم"]
 ```
 
-- **محلي بالكامل بدون Telemetry:** تُحفظ جميع الحالات والأدلة في `.go-anything/` (والأقفال المؤقتة في `.go-anything/local/` المستثنى من Git).
-- **حماية MCP:** الخادم `go-anything mcp` يتيح 14 أداة للوكلاء عبر `stdio`، بينما تبقى أوامر `approve` و`promote` و`lift` و`shadow` محصورة بالـ CLI البشري فقط.
+- **محلي بالكامل بدون Telemetry:** تُحفظ جميع الحالات والأدلة في `.gograft/` (والأقفال المؤقتة في `.gograft/local/` المستثنى من Git).
+- **حماية MCP:** الخادم `gograft mcp` يتيح 14 أداة للوكلاء عبر `stdio`، بينما تبقى أوامر `approve` و`promote` و`lift` و`shadow` محصورة بالـ CLI البشري فقط.
 
 ---
 
@@ -168,7 +168,7 @@ flowchart LR
 | **Python Task Worker** | مهام CLI على مستوى العملية (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` ← `14.796 ms` | **أسرع بـ 5.69x** (`+472%` tasks/s) |
 
 **المنهجية والشفافية وإعادة الإنتاج:**
-- **البيئة المسجلة:** Windows (`x86_64`/`amd64`)، Node.js `v26.12.1`، Python `3.15.2`، Go `go1.26+` وقت القياس (`go1.27.4+` مطلوب لبناء `go-anything`). لم تُسجَّل مواصفات المعالج والذاكرة (CPU/RAM) أو الانحراف المعياري في ملفات `raw_bench_*.json` التاريخية.
+- **البيئة المسجلة:** Windows (`x86_64`/`amd64`)، Node.js `v26.12.1`، Python `3.15.2`، Go `go1.26+` وقت القياس (`go1.27.4+` مطلوب لبناء `gograft`). لم تُسجَّل مواصفات المعالج والذاكرة (CPU/RAM) أو الانحراف المعياري في ملفات `raw_bench_*.json` التاريخية.
 - **نطاق المقارنة وزمن بدء التشغيل:**
   - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): طلبات HTTP متسلسلة من طرف إلى طرف ضد خادم محلي يعمل مسبقاً (لا يشمل زمن بدء العملية)؛ `20` طلب إحماء، و`500` طلب مقاس. إعادة التجربة: `make demo-node`.
   - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): تشغيل على مستوى العملية (`subprocess.run`) **يشمل زمن بدء العملية** في كل تكرار؛ `5` تشغيلات إحماء، و`200` استدعاء Python و`200` استدعاء Go في الملفات المسجلة (`bench.py` يستخدم `1,000` افتراضياً لـ Go عند إعادة التشغيل). إعادة التجربة: `make demo-python`.
@@ -179,11 +179,11 @@ flowchart LR
 
 ## مقارنة مع الأدوات المشابهة
 
-يحل `go-anything` مشكلة مختلفة عن أدوات تحويل الكود (AST Transformation): فهو يدير **سير عمل الترحيل وإثبات التطابق السلوكي**، بينما يكتب المطور أو وكيل الذكاء الاصطناعي كود Go.
+يحل `gograft` مشكلة مختلفة عن أدوات تحويل الكود (AST Transformation): فهو يدير **سير عمل الترحيل وإثبات التطابق السلوكي**، بينما يكتب المطور أو وكيل الذكاء الاصطناعي كود Go.
 
 | الأداة | التركيز الأساسي | تعدد اللغات | التطابق السلوكي وإعادة التشغيل | إدارة Cutover وبوابات الجودة |
 | :--- | :--- | :---: | :---: | :---: |
-| **go-anything** | **إدارة سير الترحيل وإثبات التطابق السلوكي** | ✅ (Go, Python, TS, JS ← Go) | ✅ تسجيل معزول، إعادة تشغيل، Fuzz، Shadow | ✅ دورة حياة من 10 حالات + اعتماد بشري |
+| **gograft** | **إدارة سير الترحيل وإثبات التطابق السلوكي** | ✅ (Go, Python, TS, JS ← Go) | ✅ تسجيل معزول، إعادة تشغيل، Fuzz، Shadow | ✅ دورة حياة من 10 حالات + اعتماد بشري |
 | **OpenRewrite** | إعادة هيكلة الكود آلياً عبر AST (Java وغيرها) | ❌ (داخل نفس اللغة) | ❌ يعتمد على الاختبارات الموجودة | ❌ |
 | **Grit (GritQL)** | بحث وتحويل هيكلي للكود | ⚠️ قواعد لكل لغة | ❌ | ❌ |
 | **ast-grep** | بحث وتعديل سريع مبني على AST | ⚠️ قواعد لكل لغة | ❌ | ❌ |

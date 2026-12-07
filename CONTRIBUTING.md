@@ -1,6 +1,6 @@
-# Contributing to go-anything
+# Contributing to gograft
 
-Thank you for your interest in contributing to `go-anything`! We welcome contributions, bug reports, and improvements from human developers and AI agent contributors alike.
+Thank you for your interest in contributing to `gograft`! We welcome contributions, bug reports, and improvements from human developers and AI agent contributors alike.
 
 ---
 
@@ -24,7 +24,7 @@ This enables three hooks that enforce quality standards automatically:
 
 | Hook | When | What It Checks |
 | :--- | :--- | :--- |
-| **pre-commit** | Before each commit | `gofmt`, `go vet`, blocks `.go-anything/local/` commits, scans for secrets |
+| **pre-commit** | Before each commit | `gofmt`, `go vet`, blocks `.gograft/local/` commits, scans for secrets |
 | **commit-msg** | After writing message | Rejects empty messages, enforces 72-char subject, suggests conventional prefixes |
 | **pre-push** | Before pushing | Full Rule 5 gate: `go build`, `go vet`, `go test -race`, `govulncheck` |
 
@@ -37,8 +37,8 @@ Bypass for one-off situations: `git commit --no-verify` / `git push --no-verify`
 Every contributor must adhere to the core architectural principles:
 
 1. **State & Locking:**
-   - Unit state lives in `.go-anything/units/` (one file per unit), written atomically (temp file, `fsync`, rename) under an OS file lock.
-   - Leases, claims, and ephemeral locks live strictly in the gitignored `.go-anything/local/`. Never commit active leases.
+   - Unit state lives in `.gograft/units/` (one file per unit), written atomically (temp file, `fsync`, rename) under an OS file lock.
+   - Leases, claims, and ephemeral locks live strictly in the gitignored `.gograft/local/`. Never commit active leases.
 2. **Determinism:**
    - Always sort test cases, reports, diffs, and scorecards deterministically by `case_id`, never by execution or completion order.
    - Respect `--jobs N` (defaulting to `runtime.NumCPU()`).

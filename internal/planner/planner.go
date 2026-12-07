@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/analyzer"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/analyzer"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // PlanResult contains the planned units organized into topological migration waves.

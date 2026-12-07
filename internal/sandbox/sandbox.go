@@ -151,7 +151,7 @@ func (r *execRunner) Run(ctx context.Context, cfg Config) (*Result, error) {
 
 	if cfg.TempWorkingCopy {
 		var err error
-		tempDir, err = os.MkdirTemp("", "go-anything-sandbox-*")
+		tempDir, err = os.MkdirTemp("", "gograft-sandbox-*")
 		if err != nil {
 			return nil, fmt.Errorf("failed to create temp working copy: %w", err)
 		}

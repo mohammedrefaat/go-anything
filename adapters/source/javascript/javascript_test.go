@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/adapters/source/javascript"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit/conformance"
+	"github.com/mohammedrefaat/gograft/adapters/source/javascript"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit/conformance"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

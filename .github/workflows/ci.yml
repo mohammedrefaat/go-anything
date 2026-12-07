@@ -203,9 +203,9 @@ jobs:
           set -euo pipefail
           TMPDIR=$(mktemp -d)
           cp -r testdata/dogfood_service/. "$TMPDIR/"
-          go run ./cmd/go-anything modernize "$TMPDIR"
-          mkdir -p "$TMPDIR/.go-anything/cases/pkg"
-          cat <<'EOF' > "$TMPDIR/.go-anything/cases/pkg/currency.jsonl"
+          go run ./cmd/gograft modernize "$TMPDIR"
+          mkdir -p "$TMPDIR/.gograft/cases/pkg"
+          cat <<'EOF' > "$TMPDIR/.gograft/cases/pkg/currency.jsonl"
           {"schema_version":"v1alpha1","case_id":"case-curr-0001","unit_id":"pkg/currency","kind":"happy","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{},"expected_output":{"exit_code":0}}
           {"schema_version":"v1alpha1","case_id":"case-curr-0002","unit_id":"pkg/currency","kind":"trap","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{"args":["unsupported currency code"]},"expected_output":{"exit_code":0,"error_message":"unsupported currency code"}}
           {"schema_version":"v1alpha1","case_id":"case-curr-0003","unit_id":"pkg/currency","kind":"trap","source_revision":"v1.0.0","runtime":"go","captured_at":"2026-01-01T00:00:00Z","input":{"args":["amount cannot be negative"]},"expected_output":{"exit_code":0,"error_message":"amount cannot be negative"}}
@@ -213,7 +213,7 @@ jobs:
           python3 -c '
           import glob, json, os, sys
           updated = False
-          pattern = os.path.join(sys.argv[1], ".go-anything", "units", "**", "*.json")
+          pattern = os.path.join(sys.argv[1], ".gograft", "units", "**", "*.json")
           for path in glob.glob(pattern, recursive=True):
               with open(path) as f:
                   u = json.load(f)
@@ -229,7 +229,7 @@ jobs:
 
       - name: Run dogfood gate via CLI
         run: |
-          go run ./cmd/go-anything gate --unit=pkg/currency --profile=full --allow-missing-tools --dir="${{ steps.prep-dogfood.outputs.tmpdir }}"
+          go run ./cmd/gograft gate --unit=pkg/currency --profile=full --allow-missing-tools --dir="${{ steps.prep-dogfood.outputs.tmpdir }}"
 
       - name: Test local composite GitHub Action
         id: composite-action

@@ -173,7 +173,7 @@ func (w *SubprocessWrapper) invokeOneShot(ctx context.Context, unitID string, pa
 		cmd.Env = append(cmd.Env, k+"="+v)
 	}
 	if unitID != "" {
-		cmd.Env = append(cmd.Env, "GO_ANYTHING_UNIT_ID="+unitID)
+		cmd.Env = append(cmd.Env, "GOGRAFT_UNIT_ID="+unitID)
 	}
 
 	if len(payload) > 0 {

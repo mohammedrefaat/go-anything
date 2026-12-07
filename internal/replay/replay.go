@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/comparator"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/comparator"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"golang.org/x/sync/errgroup"
 )
 

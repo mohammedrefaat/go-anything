@@ -22,7 +22,7 @@
 //
 // Important Note on Limitations:
 // Sanitization lowers prompt-injection risk but cannot completely eliminate it in all LLMs.
-// The primary, fail-closed security boundary of go-anything is architectural:
+// The primary, fail-closed security boundary of gograft is architectural:
 // Highly privileged, irreversible actions (such as 'approve', 'promote', 'lift', and routing changes)
 // are strictly CLI-only and are NEVER exposed as MCP tools to AI agents.
 package sanitize

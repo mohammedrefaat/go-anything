@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/templates"
+	"github.com/mohammedrefaat/gograft/templates"
 	toml "github.com/pelletier/go-toml/v2"
 )
 
@@ -203,10 +203,10 @@ func configureMCPFile(configPath string, isTOML bool, tool, binPath string, opts
 		}
 
 		if opts.Uninstall {
-			delete(mcpServers, "go-anything")
+			delete(mcpServers, "gograft")
 			action = "remove"
 		} else {
-			mcpServers["go-anything"] = map[string]any{
+			mcpServers["gograft"] = map[string]any{
 				"command": binPath,
 				"args":    []string{"mcp"},
 			}
@@ -218,7 +218,7 @@ func configureMCPFile(configPath string, isTOML bool, tool, binPath string, opts
 		}
 		newContent = b
 	} else if tool == string(ToolOpenCode) {
-		// OpenCode json format: { "mcp": { "go-anything": { "type": "local", "command": [...] } } }
+		// OpenCode json format: { "mcp": { "gograft": { "type": "local", "command": [...] } } }
 		var doc map[string]any
 		if exists {
 			if err := json.Unmarshal(existingContent, &doc); err != nil {
@@ -235,10 +235,10 @@ func configureMCPFile(configPath string, isTOML bool, tool, binPath string, opts
 		}
 
 		if opts.Uninstall {
-			delete(mcpMap, "go-anything")
+			delete(mcpMap, "gograft")
 			action = "remove"
 		} else {
-			mcpMap["go-anything"] = map[string]any{
+			mcpMap["gograft"] = map[string]any{
 				"type":    "local",
 				"command": []string{binPath, "mcp"},
 			}
@@ -250,7 +250,7 @@ func configureMCPFile(configPath string, isTOML bool, tool, binPath string, opts
 		}
 		newContent = append(b, '\n')
 	} else {
-		// Standard JSON format for Claude, Cursor, Gemini: { "mcpServers": { "go-anything": { "command": ..., "args": [...] } } }
+		// Standard JSON format for Claude, Cursor, Gemini: { "mcpServers": { "gograft": { "command": ..., "args": [...] } } }
 		var doc map[string]any
 		if exists {
 			if err := json.Unmarshal(existingContent, &doc); err != nil {
@@ -267,10 +267,10 @@ func configureMCPFile(configPath string, isTOML bool, tool, binPath string, opts
 		}
 
 		if opts.Uninstall {
-			delete(mcpServers, "go-anything")
+			delete(mcpServers, "gograft")
 			action = "remove"
 		} else {
-			mcpServers["go-anything"] = map[string]any{
+			mcpServers["gograft"] = map[string]any{
 				"command": binPath,
 				"args":    []string{"mcp"},
 			}
@@ -283,7 +283,7 @@ func configureMCPFile(configPath string, isTOML bool, tool, binPath string, opts
 		newContent = append(b, '\n')
 	}
 
-	diffStr := fmt.Sprintf("Updated %s with go-anything MCP entry", configPath)
+	diffStr := fmt.Sprintf("Updated %s with gograft MCP entry", configPath)
 
 	if !opts.DryRun || opts.Yes {
 		// Create backup if modifying existing file
@@ -360,5 +360,5 @@ func detectBinaryPath() string {
 			return abs
 		}
 	}
-	return "go-anything"
+	return "gograft"
 }

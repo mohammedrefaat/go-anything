@@ -1,18 +1,18 @@
-# AGENTS.md — AI Agent Guide for go-anything
+# AGENTS.md — AI Agent Guide for gograft
 
-> Universal instructions for any AI coding agent (Claude, Codex, Gemini, Cursor, Copilot, Windsurf, or others) working on the `go-anything` repository.
+> Universal instructions for any AI coding agent (Claude, Codex, Gemini, Cursor, Copilot, Windsurf, or others) working on the `gograft` repository.
 
 ---
 
-## What Is go-anything?
+## What Is gograft?
 
-`go-anything` migrates applications to Go **one unit at a time** and proves each unit matches the original's recorded behavior before it ships. It follows the strangler pattern.
+`gograft` migrates applications to Go **one unit at a time** and proves each unit matches the original's recorded behavior before it ships. It follows the strangler pattern.
 
 - **It is not a code translator.** The agent writes the Go implementation.
-- **`go-anything` organizes and verifies:** it orders work by dependency waves, records behavioral evidence, replays cases, enforces quality gates, and persists migration state outside any chat session.
+- **`gograft` organizes and verifies:** it orders work by dependency waves, records behavioral evidence, replays cases, enforces quality gates, and persists migration state outside any chat session.
 - **Parity is claimed only for recorded and fuzzed inputs**, never for unobserved behavior.
 
-**Module:** `github.com/mohammedrefaat/go-anything`
+**Module:** `github.com/mohammedrefaat/gograft`
 **License:** Apache-2.0
 **Go:** 1.27.4+ (see `go.mod`)
 **Status:** Active (v1.1) — all 32 CLI commands are wired with E2E coverage; 14 MCP tools over stdio (see [STATUS.md](STATUS.md)).
@@ -22,7 +22,7 @@
 ## Repository Structure
 
 ```text
-cmd/go-anything/        CLI entry point
+cmd/gograft/        CLI entry point
 pkg/adapterkit/         Public adapter contract (NEVER imports internal/)
 internal/               Core engine:
   ├── analyzer/         Source code analysis (go/packages, go/types, call graph)
@@ -44,14 +44,14 @@ adapters/               Language and application adapters (Go, Python, TS/JS, CL
 schemas/                JSON Schemas:
   ├── v1/               Frozen v1 schemas
   ├── v2/               v2 command output schemas
-  └── v1alpha1/         Legacy schemas (upgraded via `go-anything migrate`)
+  └── v1alpha1/         Legacy schemas (upgraded via `gograft migrate`)
 skills/                 Agent workflow skill definitions
 templates/              Agent instruction template loader
 tools/genstatus/        Generates STATUS.md and MCP tool tables in docs/templates
 docs/                   Architecture and task plans
   ├── decisions/        ADR-001 (sandbox backend), ADR-002 (cross-machine claims)
   ├── architecture.md
-  └── go-anything AI Agent Task Plan (v3.1).md
+  └── gograft AI Agent Task Plan (v3.1).md
 .github/                CI workflows (go test -race, govulncheck) and Dependabot
 ```
 
@@ -62,9 +62,9 @@ docs/                   Architecture and task plans
 Every agent must obey these rules on every task. Violating any of them makes the task incomplete.
 
 ### Rule 1: State and Locking
-- Durable unit state: `.go-anything/units/` (one JSON file per unit).
+- Durable unit state: `.gograft/units/` (one JSON file per unit).
 - Atomic writes: temp file → `fsync` → rename, under OS file lock (`flock` on Unix, `LockFileEx` on Windows).
-- Leases and locks: `.go-anything/local/` only (gitignored). Never commit them.
+- Leases and locks: `.gograft/local/` only (gitignored). Never commit them.
 
 ### Rule 2: Determinism
 - Sort all reports, scorecards, and diffs by `case_id`. **Never** by completion time.
@@ -140,14 +140,14 @@ The state machine is enforced server-side. A transition without evidence is reje
 ## MCP Server Interface
 
 <!-- BEGIN GENERATED: mcp-tools -->
-The MCP server (`go-anything mcp`, `stdio` only) exposes **14 tools** (agent-accessible):
+The MCP server (`gograft mcp`, `stdio` only) exposes **14 tools** (agent-accessible):
 
 | Tool | Access | Purpose |
 | :--- | :--- | :--- |
 | `status` | Agent | Show migration progress, next unit in dependency wave order, active leases, and blockers. |
-| `claim_unit` | Agent | Take a Ready migration unit with a time-bounded local lease in .go-anything/local/. |
+| `claim_unit` | Agent | Take a Ready migration unit with a time-bounded local lease in .gograft/local/. |
 | `inspect_unit` | Agent | View original source code, sanitized sample cases, detected traps, and constraints for a unit. |
-| `record_cases` | Agent | Run the original application, apply fail-closed redaction, and save sanitized cases into .go-anything/cases/. |
+| `record_cases` | Agent | Run the original application, apply fail-closed redaction, and save sanitized cases into .gograft/cases/. |
 | `verify_diff` | Agent | Replay recorded behavioral cases against the ported Go implementation and return PASS or top sanitized mismatches. |
 | `run_gate` | Agent | Run the full quality gate pipeline (toolchain checks, error-paths, and API compatibility) and generate commit-tied evidence. |
 | `mark_verified` | Agent | Advance unit to Verified state. Strictly rejected unless valid commit-tied evidence exists for the target commit SHA. |
@@ -196,7 +196,7 @@ If you encounter a question not settled by the architecture plan or task plan, *
 
 ## Task Plan & Dependencies
 
-The full task backlog is in [docs/go-anything AI Agent Task Plan (v3.1).md](<docs/go-anything AI Agent Task Plan (v3.1).md>).
+The full task backlog is in [docs/gograft AI Agent Task Plan (v3.1).md](<docs/gograft AI Agent Task Plan (v3.1).md>).
 
 ### How to Pick Work
 1. Find a task whose dependencies are all complete.
@@ -208,7 +208,7 @@ The full task backlog is in [docs/go-anything AI Agent Task Plan (v3.1).md](<doc
 
 | Milestone | Focus | Exit Gate |
 | :--- | :--- | :--- |
-| **M0** | Foundation (state, redactor, sandbox, CLI skeleton) | `go-anything init` + `go-anything doctor` pass |
+| **M0** | Foundation (state, redactor, sandbox, CLI skeleton) | `gograft init` + `gograft doctor` pass |
 | **M1** | Sandboxed record, replay, comparator (MVP) | 100% replay × 3 identical runs |
 | **M2** | Front door, kill switch, lift | Full cycle on demo CLI and HTTP apps |
 | **M3** | Go source adapter | Real Go unit ported with zero mismatches |
@@ -249,10 +249,10 @@ When porting to Go, generate or watch for cases covering:
 
 ## Workspace Layout (In the Migrated Project)
 
-When `go-anything init` is run on a target project, it creates:
+When `gograft init` is run on a target project, it creates:
 
 ```text
-.go-anything/
+.gograft/
   manifest.json        Index of units, schema_version
   units/               One durable state file per unit (JSON)
   local/               Leases and locks (GITIGNORED)
@@ -262,7 +262,7 @@ When `go-anything init` is run on a target project, it creates:
   evidence/            Gate reports tied to a git commit
 ```
 
-For Go-to-Go migrations (`go-anything init --source=go` / `go-anything modernize`):
+For Go-to-Go migrations (`gograft init --source=go` / `gograft modernize`):
 ```text
 legacy/                Frozen original (module replace or separate import path)
 modern/                New Go implementation
@@ -279,7 +279,7 @@ modern/                New Go implementation
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev prerequisites, code standards, verification steps |
 | [DECISIONS.md](DECISIONS.md) | ADR index with resolved and open decisions |
 | [Architecture Plan (v3)](<docs/architecture.md>) | Full system design, security model, extensibility, roadmap |
-| [Task Plan (v3.1)](<docs/go-anything AI Agent Task Plan (v3.1).md>) | Ordered task backlog, parallel lanes, exit gates |
+| [Task Plan (v3.1)](<docs/gograft AI Agent Task Plan (v3.1).md>) | Ordered task backlog, parallel lanes, exit gates |
 | [ADR-001](docs/decisions/adr-001-sandbox-backend.md) | Sandbox backend decision (Linux namespaces + best-effort fallback) |
 | [ADR-002](docs/decisions/adr-002-cross-machine-claims.md) | Cross-machine claims (PR ownership through v1.0) |
 
@@ -291,7 +291,7 @@ modern/                New Go implementation
 - ❌ Expose `approve`, `promote`, `lift`, or routing as MCP tools
 - ❌ Add real network calls to unit tests
 - ❌ Sort outputs by completion time — always `case_id`
-- ❌ Commit `.go-anything/local/` files
+- ❌ Commit `.gograft/local/` files
 - ❌ Disable or bypass fail-closed redaction
 - ❌ Guess at architectural decisions — write an ADR
 - ❌ Claim full parity — only recorded and fuzzed behavior is verified

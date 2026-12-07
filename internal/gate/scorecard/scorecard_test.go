@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/bench"
-	"github.com/mohammedrefaat/go-anything/internal/gate/scorecard"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/bench"
+	"github.com/mohammedrefaat/gograft/internal/gate/scorecard"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -103,7 +103,7 @@ func TestScorecard_GenerateMarkdown(t *testing.T) {
 
 func TestScorecard_SaveScorecard(t *testing.T) {
 	tmpDir := t.TempDir()
-	scorecardFile := filepath.Join(tmpDir, ".go-anything", "reports", "scorecard.md")
+	scorecardFile := filepath.Join(tmpDir, ".gograft", "reports", "scorecard.md")
 
 	data := scorecard.ScorecardData{
 		ProjectName: "Demo App",

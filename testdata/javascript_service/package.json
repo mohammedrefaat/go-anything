@@ -1,7 +1,7 @@
 {
   "name": "javascript-fixture-service",
   "version": "1.0.0",
-  "description": "JavaScript fixture service for go-anything migration testing",
+  "description": "JavaScript fixture service for gograft migration testing",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -1,4 +1,4 @@
-"""Minimal deterministic Python HTTP service for the go-anything Quickstart."""
+"""Minimal deterministic Python HTTP service for the gograft Quickstart."""
 
 import json
 import os

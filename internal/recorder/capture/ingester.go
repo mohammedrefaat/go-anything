@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/redactor"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/redactor"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // ForbiddenRoutingKeywords are keywords that indicate an attempt to exercise routing control.

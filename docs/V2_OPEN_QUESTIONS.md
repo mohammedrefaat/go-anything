@@ -18,7 +18,7 @@ In the current repository:
 1. `.goreleaser.yaml` explicitly enforces `CGO_ENABLED=0` to generate hermetic, statically linked binaries across Linux, Darwin, and Windows.
 2. Developer and AI agent workstations on Windows or lightweight container environments frequently run without a C compiler (`CGO_ENABLED=0`).
 3. Commit `11f628b` tightened `requiredChecksPassed` in `internal/mcp/tools.go` and `validateEvidenceForUnit` in `internal/state/machine.go` to require that check `race` must have status `pass` for the `full` evidence profile.
-4. On non-CGO hosts, `defaultRaceExecutor` returns `ErrSkipped`, which results in `race` having status `skipped`. Consequently, MCP `run_gate` and `mark_verified` fail closed with `"Required checks were skipped; no passing evidence saved"`, causing 3 test failures in `cmd/go-anything` and `internal/mcp`.
+4. On non-CGO hosts, `defaultRaceExecutor` returns `ErrSkipped`, which results in `race` having status `skipped`. Consequently, MCP `run_gate` and `mark_verified` fail closed with `"Required checks were skipped; no passing evidence saved"`, causing 3 test failures in `cmd/gograft` and `internal/mcp`.
 
 This creates a conflict between:
 - **Security & Integrity (Rule 3 & Rule 5):** Ported Go code must not ship with unobserved data races.
@@ -48,9 +48,9 @@ This creates a conflict between:
 ### Context & Problem Statement
 The strangler pattern front door (`adapters/application/http/frontdoor` and `adapters/application/cli/frontdoor`) intercepts live production traffic. For each incoming request, the front door must:
 1. Look up the unit's routing state (`Approved`, `Cutover`, `Completed`).
-2. Verify the kill switch (`GO_ANYTHING_UNIT_<id>=original`).
+2. Verify the kill switch (`GOGRAFT_UNIT_<id>=original`).
 3. If an error occurs or the kill switch is triggered, route to legacy and atomically increment `unit.FallbackCount`.
-4. Execution Rule 1 mandates that durable unit state lives in `.go-anything/units/<id>.json` written atomically via temp file, `fsync`, and rename under OS file locks (`LockFileEx` / `flock`).
+4. Execution Rule 1 mandates that durable unit state lives in `.gograft/units/<id>.json` written atomically via temp file, `fsync`, and rename under OS file locks (`LockFileEx` / `flock`).
 
 ### The Problem
 On high-throughput HTTP workloads (e.g., 10,000 to 50,000 req/sec):
@@ -61,13 +61,13 @@ On high-throughput HTTP workloads (e.g., 10,000 to 50,000 req/sec):
 
 | Alternative | Description | Pros | Cons |
 | :--- | :--- | :--- | :--- |
-| **Option A: In-Memory Read Cache with Atomic Flush** | The front door maintains a cached in-memory routing table (`sync.RWMutex` or `atomic.Pointer[RouteTable]`). Fallback counts are updated via lock-free `atomic.Uint64` counters. A background flusher syncs counters to `.go-anything/units/<id>.json` periodically (e.g. every 1s) and upon graceful shutdown. | Microsecond proxy latency; zero disk I/O on the hot path; maintains JSON state compatibility. | Process crash could lose up to 1 second of fallback counter increments. |
-| **Option B: Separation of Durable Lifecycle State from Ephemeral Metrics** | Keep `.go-anything/units/<id>.json` strictly for lifecycle state transitions (read-only during traffic proxying). Move fallback counts and runtime telemetry into a dedicated metrics store: memory-mapped file (`mmap`), local SQLite database in WAL mode, or Prometheus exporter. | Clean separation of concerns; high durability; zero lock contention on unit JSON files. | Adds an additional file format or dependency for metrics storage. |
+| **Option A: In-Memory Read Cache with Atomic Flush** | The front door maintains a cached in-memory routing table (`sync.RWMutex` or `atomic.Pointer[RouteTable]`). Fallback counts are updated via lock-free `atomic.Uint64` counters. A background flusher syncs counters to `.gograft/units/<id>.json` periodically (e.g. every 1s) and upon graceful shutdown. | Microsecond proxy latency; zero disk I/O on the hot path; maintains JSON state compatibility. | Process crash could lose up to 1 second of fallback counter increments. |
+| **Option B: Separation of Durable Lifecycle State from Ephemeral Metrics** | Keep `.gograft/units/<id>.json` strictly for lifecycle state transitions (read-only during traffic proxying). Move fallback counts and runtime telemetry into a dedicated metrics store: memory-mapped file (`mmap`), local SQLite database in WAL mode, or Prometheus exporter. | Clean separation of concerns; high durability; zero lock contention on unit JSON files. | Adds an additional file format or dependency for metrics storage. |
 | **Option C: Direct Synchronous Disk Persistence under File Lock** | Keep current implementation: every state check reads disk, and every fallback acquires `LockFileEx`/`flock`, updates JSON, and calls `fsync`. | Strict compliance with naive interpretation of Rule 1; maximum crash durability. | Unusable in production traffic; proxy throughput drops by 99% under load. |
 
 ### Recommended Resolution (Proposed ADR-004)
 **Adopt Option A:**
-1. Unit lifecycle state (`State`, `Dependencies`, `Profile`) remains durable in `.go-anything/units/<id>.json` and is loaded into memory at front-door startup.
+1. Unit lifecycle state (`State`, `Dependencies`, `Profile`) remains durable in `.gograft/units/<id>.json` and is loaded into memory at front-door startup.
 2. Route switching (`cutover`, `promote`) updates the in-memory route table atomically via `atomic.Pointer`.
 3. Fallback counters use in-memory `atomic.Uint64`. The front door flushes updated fallback counts to disk periodically and upon shutdown, guaranteeing near-zero latency on the hot path while persisting durable counts for `lift` verification.
 
@@ -98,11 +98,11 @@ Extensive benchmarking and analysis documented in `adapters/source/python/cshare
 
 ### Context
 `.goreleaser.yaml` currently builds standalone `.tar.gz` and `.zip` archives signed with Cosign. It does not publish to package managers commonly expected by Go developers and devops engineers:
-- macOS: Homebrew (`brew install mohammedrefaat/tap/go-anything`)
-- Windows: Scoop (`scoop install go-anything`)
+- macOS: Homebrew (`brew install mohammedrefaat/tap/gograft`)
+- Windows: Scoop (`scoop install gograft`)
 - Linux: AUR / Debian / RPM packages
 
 ### Recommended Resolution
 1. In Milestone M5, establish `mohammedrefaat/homebrew-tap` and configure GoReleaser `brews` block.
 2. Configure GoReleaser `scoops` block to generate Windows manifests.
-3. Maintain binary self-update (`go-anything update` or Go install `go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest`).
+3. Maintain binary self-update (`gograft update` or Go install `go install github.com/mohammedrefaat/gograft/cmd/gograft@latest`).

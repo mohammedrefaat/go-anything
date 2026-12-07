@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 const GitignoreFileName = ".gitignore"
-const LocalGitignoreEntry = ".go-anything/local/"
+const LocalGitignoreEntry = ".gograft/local/"
 
-// InitializeWorkspace sets up the full .go-anything/ directory layout and ensures .gitignore coverage.
+// InitializeWorkspace sets up the full .gograft/ directory layout and ensures .gitignore coverage.
 func InitializeWorkspace(workspaceRoot, projectName, srcLang string) (*Store, error) {
 	store := NewStore(workspaceRoot)
 
@@ -67,7 +67,7 @@ func InitializeWorkspace(workspaceRoot, projectName, srcLang string) (*Store, er
 	return store, nil
 }
 
-// EnsureGitignore checks if .gitignore contains .go-anything/local/ and appends it if missing.
+// EnsureGitignore checks if .gitignore contains .gograft/local/ and appends it if missing.
 func EnsureGitignore(workspaceRoot string) error {
 	gitignorePath := filepath.Join(workspaceRoot, GitignoreFileName)
 	content, err := os.ReadFile(gitignorePath)
@@ -79,13 +79,13 @@ func EnsureGitignore(workspaceRoot string) error {
 	lines := strings.Split(text, "\n")
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
-		if trimmed == LocalGitignoreEntry || trimmed == ".go-anything/local" {
+		if trimmed == LocalGitignoreEntry || trimmed == ".gograft/local" {
 			return nil // already covered
 		}
 	}
 
 	// Append entry
-	entry := "\n# go-anything local agent leases and locks (Rule 1 & ADR-002)\n" + LocalGitignoreEntry + "\n"
+	entry := "\n# gograft local agent leases and locks (Rule 1 & ADR-002)\n" + LocalGitignoreEntry + "\n"
 	if len(text) == 0 {
 		entry = strings.TrimPrefix(entry, "\n")
 	}

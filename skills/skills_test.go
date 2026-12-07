@@ -52,7 +52,7 @@ func TestRenderMarkdown(t *testing.T) {
 
 func TestRenderAllMarkdown(t *testing.T) {
 	md := RenderAllMarkdown()
-	assert.Contains(t, md, "# go-anything agent skills")
+	assert.Contains(t, md, "# gograft agent skills")
 	for _, s := range All() {
 		assert.Contains(t, md, s.ID)
 	}

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v2/diff.output.schema.json",
+  "$id": "https://schemas.gograft.dev/v2/diff.output.schema.json",
   "title": "DiffOutput",
-  "description": "Output schema for the go-anything diff command.",
+  "description": "Output schema for the gograft diff command.",
   "type": "object",
   "required": [
     "unit_id",

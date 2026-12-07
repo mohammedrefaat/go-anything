@@ -2,14 +2,14 @@
 
 * **Status:** Resolved
 * **Date:** 2026-11-19
-* **Deciders:** go-anything core team / task T0.0
+* **Deciders:** gograft core team / task T0.0
 * **Consulted:** Architecture Plan v3, Task Plan v3.1
 
 ---
 
 ## Context
 
-`go-anything` automates migrating legacy applications to Go by recording and replaying actual system behavior against test cases (Milestone 1, Task T0.5). During case recording and differential fuzzing, `go-anything` executes the original application (which may be legacy Go, Python, Node.js, Ruby, etc.) and analyzes its input/output characteristics.
+`gograft` automates migrating legacy applications to Go by recording and replaying actual system behavior against test cases (Milestone 1, Task T0.5). During case recording and differential fuzzing, `gograft` executes the original application (which may be legacy Go, Python, Node.js, Ruby, etc.) and analyzes its input/output characteristics.
 
 Executing untrusted or legacy code introduces inherent security risks. Execution Rule #3 mandates **Fail-closed security**:
 1. No outbound network access by default (network enabled only when explicitly opted in via `--allow-network`).

@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/frontdoor"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/frontdoor"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // Engine orchestrates the lift process by safely executing all checks on an isolated copy
@@ -66,7 +66,7 @@ func (e *Engine) Run(ctx context.Context) (*Result, error) {
 	}
 
 	// Step 2: Create isolated temporary copy of the project
-	tempDir, err := os.MkdirTemp("", "go-anything-lift-*")
+	tempDir, err := os.MkdirTemp("", "gograft-lift-*")
 	if err != nil {
 		return nil, fmt.Errorf("failed to create temporary working copy: %w", err)
 	}
@@ -75,7 +75,7 @@ func (e *Engine) Run(ctx context.Context) (*Result, error) {
 	}()
 
 	// Copy workspace files, omitting git history and transient local locks
-	ignorePatterns := []string{".git", ".go-anything/local"}
+	ignorePatterns := []string{".git", ".gograft/local"}
 	if err := CopyDirectory(wsRoot, tempDir, ignorePatterns); err != nil {
 		return nil, fmt.Errorf("failed to copy workspace to %s: %w", tempDir, err)
 	}

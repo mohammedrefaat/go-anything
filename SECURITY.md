@@ -2,7 +2,7 @@
 
 ## Threat Model
 
-`go-anything` operates at the boundary between legacy applications and modern Go implementations, frequently orchestrated by autonomous AI coding assistants. Because migration involves executing tests, capturing runtime payloads, and inspecting source trees, the security model is built around defense-in-depth and fail-closed safety defaults.
+`gograft` operates at the boundary between legacy applications and modern Go implementations, frequently orchestrated by autonomous AI coding assistants. Because migration involves executing tests, capturing runtime payloads, and inspecting source trees, the security model is built around defense-in-depth and fail-closed safety defaults.
 
 ### Core Security Controls
 
@@ -20,7 +20,7 @@
    - See [ADR-001](docs/decisions/adr-001-sandbox-backend.md) for the full decision record.
 
 4. **Local-Only & Zero-Telemetry**
-   All operations, state files, and evidence remain strictly local. No usage telemetry, metrics, or logs are transmitted across the network. `go-anything mcp` speaks `stdio` only — no network listener is opened.
+   All operations, state files, and evidence remain strictly local. No usage telemetry, metrics, or logs are transmitted across the network. `gograft mcp` speaks `stdio` only — no network listener is opened.
 
 5. **Human-Only Privileged Actions**
    Destructive and routing-altering operations (`approve`, `promote`, `lift`, cutover) are strictly restricted to interactive CLI commands and are **never** exposed via the MCP protocol. The MCP server enforces the state machine: an agent cannot skip a gate or promote unverified code.
@@ -32,45 +32,45 @@
    External adapters are executables running with the user's privileges. They are installed explicitly (never downloaded automatically), checked against a pinned SHA-256 checksum, and limited to the capabilities they declare (`read_repo`, `run_original`, `network`). The core refuses any action an adapter did not declare. `pkg/adapterkit` never exports `Redactor` or `ShadowPolicy` — these remain internal core concerns.
 
 8. **Atomic State & Local Leases**
-   Unit state files are written atomically (temp file → `fsync` → rename) under an OS file lock. Agent leases are time-bounded and stored in the gitignored `.go-anything/local/` directory; an expired lease returns the unit to Ready, ensuring a crashed agent never permanently blocks a migration. See [ADR-002](docs/decisions/adr-002-cross-machine-claims.md).
+   Unit state files are written atomically (temp file → `fsync` → rename) under an OS file lock. Agent leases are time-bounded and stored in the gitignored `.gograft/local/` directory; an expired lease returns the unit to Ready, ensuring a crashed agent never permanently blocks a migration. See [ADR-002](docs/decisions/adr-002-cross-machine-claims.md).
 
 ---
 
 ## ⚠️ Trust-the-Repo Warning
 
 > [!WARNING]
-> **Only execute `go-anything` in repositories and environments you trust.**
+> **Only execute `gograft` in repositories and environments you trust.**
 >
-> Recording behavioral fixtures, differential fuzzing, and analyzing legacy applications may execute local build scripts, tests, and binaries associated with the target codebase. While `go-anything` enforces process timeouts, environment allowlists, and sandboxing restrictions, it is **not** an arbitrary code sandbox against malicious repository contents. Never run `go-anything` on untrusted or uninspected third-party repositories without dedicated containerization.
+> Recording behavioral fixtures, differential fuzzing, and analyzing legacy applications may execute local build scripts, tests, and binaries associated with the target codebase. While `gograft` enforces process timeouts, environment allowlists, and sandboxing restrictions, it is **not** an arbitrary code sandbox against malicious repository contents. Never run `gograft` on untrusted or uninspected third-party repositories without dedicated containerization.
 >
 > On macOS and Windows, kernel-level network isolation is not available without virtualization. Ensure the repository is trusted, or use Linux / CI for sandbox-critical workflows.
 
 ---
 
-## Security Checklist (`go-anything doctor`)
+## Security Checklist (`gograft doctor`)
 
-The built-in `go-anything doctor` command checks for common security misconfigurations:
+The built-in `gograft doctor` command checks for common security misconfigurations:
 
 - Committed secrets in the workspace
-- `.gitignore` coverage of `.go-anything/local/` and raw captures
+- `.gitignore` coverage of `.gograft/local/` and raw captures
 - Unsafe flags (`--unsafe-allow-unredacted`, `--allow-side-effects`)
 - Adapter checksum validity
 
-Run `go-anything doctor` after `go-anything init` and before publishing any pull request.
+Run `gograft doctor` after `gograft init` and before publishing any pull request.
 
 ---
 
 ## MCP Server Security Boundary
 
 <!-- BEGIN GENERATED: mcp-tools -->
-The MCP server (`go-anything mcp`, `stdio` only) exposes **14 tools** (agent-accessible):
+The MCP server (`gograft mcp`, `stdio` only) exposes **14 tools** (agent-accessible):
 
 | Tool | Access | Purpose |
 | :--- | :--- | :--- |
 | `status` | Agent | Show migration progress, next unit in dependency wave order, active leases, and blockers. |
-| `claim_unit` | Agent | Take a Ready migration unit with a time-bounded local lease in .go-anything/local/. |
+| `claim_unit` | Agent | Take a Ready migration unit with a time-bounded local lease in .gograft/local/. |
 | `inspect_unit` | Agent | View original source code, sanitized sample cases, detected traps, and constraints for a unit. |
-| `record_cases` | Agent | Run the original application, apply fail-closed redaction, and save sanitized cases into .go-anything/cases/. |
+| `record_cases` | Agent | Run the original application, apply fail-closed redaction, and save sanitized cases into .gograft/cases/. |
 | `verify_diff` | Agent | Replay recorded behavioral cases against the ported Go implementation and return PASS or top sanitized mismatches. |
 | `run_gate` | Agent | Run the full quality gate pipeline (toolchain checks, error-paths, and API compatibility) and generate commit-tied evidence. |
 | `mark_verified` | Agent | Advance unit to Verified state. Strictly rejected unless valid commit-tied evidence exists for the target commit SHA. |
@@ -96,7 +96,7 @@ The MCP server (`go-anything mcp`, `stdio` only) exposes **14 tools** (agent-acc
 
 ## Shadow Mode Security
 
-Shadow mode (`GO_ANYTHING_MODE=shadow`) runs the Go handler beside the original on real requests. Security controls:
+Shadow mode (`GOGRAFT_MODE=shadow`) runs the Go handler beside the original on real requests. Security controls:
 
 - Only idempotent requests (`GET`, `HEAD`) are shadowed by default
 - Non-idempotent shadowing requires `--allow-side-effects` with an explicit warning
@@ -107,10 +107,10 @@ Shadow mode (`GO_ANYTHING_MODE=shadow`) runs the Go handler beside the original 
 
 ## Reporting a Vulnerability
 
-We take the security of `go-anything` seriously. If you discover a vulnerability or potential security concern:
+We take the security of `gograft` seriously. If you discover a vulnerability or potential security concern:
 
 1. **Do not disclose the issue publicly** via GitHub issues, discussions, or social media.
-2. Send an email with details and reproduction steps to the maintainers or open a private security advisory through [GitHub Security Advisories](https://github.com/mohammedrefaat/go-anything/security/advisories).
+2. Send an email with details and reproduction steps to the maintainers or open a private security advisory through [GitHub Security Advisories](https://github.com/mohammedrefaat/gograft/security/advisories).
 3. Include:
    - A description of the issue and potential impact
    - Minimal steps or fixtures to reproduce

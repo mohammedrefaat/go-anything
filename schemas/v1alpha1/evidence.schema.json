@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v1alpha1/evidence.schema.json",
+  "$id": "https://schemas.gograft.dev/v1alpha1/evidence.schema.json",
   "title": "Evidence",
   "description": "Cryptographically tied verification record for a unit at a specific git commit.",
   "type": "object",

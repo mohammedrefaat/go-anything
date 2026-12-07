@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // UseCase coordinates the end-to-end guided hot-path migration pipeline.
@@ -144,7 +144,7 @@ func (uc *UseCase) Run(ctx context.Context, in Input) (*Output, error) {
 			unit.State = adapterkit.StateRecorded
 		}
 		markStepDone(StepRecord, fmt.Sprintf("Verified %d behavioral test cases", caseCount), []string{
-			filepath.Join(".go-anything", "cases", in.UnitID+".jsonl"),
+			filepath.Join(".gograft", "cases", in.UnitID+".jsonl"),
 		})
 		_ = uc.port.SaveUnit(absDir, unit)
 	}
@@ -200,7 +200,7 @@ func (uc *UseCase) Run(ctx context.Context, in Input) (*Output, error) {
 			Status:  StepStatusWaiting,
 			Summary: checkSummary,
 		})
-		out.HumanActionRequired = fmt.Sprintf("Implement Go port in bridges/%s/handlers_impl.go, then rerun 'go-anything go --unit %s'", in.UnitID, in.UnitID)
+		out.HumanActionRequired = fmt.Sprintf("Implement Go port in bridges/%s/handlers_impl.go, then rerun 'gograft go --unit %s'", in.UnitID, in.UnitID)
 		_ = uc.port.SaveUnit(absDir, unit)
 		return out, nil
 	}
@@ -317,7 +317,7 @@ func (uc *UseCase) Run(ctx context.Context, in Input) (*Output, error) {
 	// ---------------------------------------------------------
 	out.Status = PipelineStatusReadyForApproval
 	out.UnitState = string(unit.State)
-	out.HumanActionRequired = fmt.Sprintf("go-anything approve --unit %s", in.UnitID)
+	out.HumanActionRequired = fmt.Sprintf("gograft approve --unit %s", in.UnitID)
 
 	return out, nil
 }

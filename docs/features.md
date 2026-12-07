@@ -1,39 +1,39 @@
 # Features & Use Cases
 
-`go-anything` is an incremental migration orchestrator and behavioral verification engine for moving services and hot paths to modern Go—one verified unit at a time.
+`gograft` is an incremental migration orchestrator and behavioral verification engine for moving services and hot paths to modern Go—one verified unit at a time.
 
 ---
 
 ## Core Features
 
 ### 1. Dependency Wave Planning & Analysis
-- Analyzes source codebases (**Go, Python, TypeScript, JavaScript**) to build an import/call graph and topological migration waves (`go-anything analyze`, `go-anything status`).
+- Analyzes source codebases (**Go, Python, TypeScript, JavaScript**) to build an import/call graph and topological migration waves (`gograft analyze`, `gograft status`).
 - Orders work so leaf units with zero unresolved dependencies are migrated first (`Wave 0`), reducing integration risk.
-- Persists durable unit state across a **10-state lifecycle** (`Planned → Recorded → Ready → In Progress → Verified → Shadow → Approved → Cutover → Completed`, plus `Blocked`) under `.go-anything/units/` with atomic writes and OS file locks.
+- Persists durable unit state across a **10-state lifecycle** (`Planned → Recorded → Ready → In Progress → Verified → Shadow → Approved → Cutover → Completed`, plus `Blocked`) under `.gograft/units/` with atomic writes and OS file locks.
 
 ### 2. Sandboxed Behavioral Recording & Fail-Closed Redaction
-- Captures real inputs, outputs, exit codes, and side-effects (`go-anything record`, `--from-tests`, `--effects`).
+- Captures real inputs, outputs, exit codes, and side-effects (`gograft record`, `--from-tests`, `--effects`).
 - Executes legacy targets inside a restricted sandbox with **network access disabled by default** (Linux namespaces on Linux; best-effort process isolation on macOS and Windows).
 - Runs dual-run volatility detection to automatically identify and normalize non-deterministic fields (timestamps, UUIDs, monotonic IDs).
 - Applies **in-memory fail-closed secret redaction** before any fixture is written to disk.
 
 ### 3. Concurrent Deterministic Replay & Differential Testing
-- Replays recorded fixtures concurrently against the Go port (`go-anything replay`), deterministically sorted by `case_id`.
-- Supports multi-mode comparisons (`exact`, `structural_json`, `numeric_tolerance`, `regex`, and side-effect diffs) via `go-anything diff`.
-- Generates mutated edge cases with differential fuzzing (`go-anything fuzz`) and compares latency/allocation performance (`go-anything bench`).
+- Replays recorded fixtures concurrently against the Go port (`gograft replay`), deterministically sorted by `case_id`.
+- Supports multi-mode comparisons (`exact`, `structural_json`, `numeric_tolerance`, `regex`, and side-effect diffs) via `gograft diff`.
+- Generates mutated edge cases with differential fuzzing (`gograft fuzz`) and compares latency/allocation performance (`gograft bench`).
 
 ### 4. Commit-Tied Quality Gates & Evidence
-- Enforces the `full` quality gate (`build`, `format`, `vet`, `staticcheck`, `race`, `govulncheck`, `replay`, `error_paths`, `api_compat`) via `go-anything gate` or `--profile replay` for behavioral-only checks.
-- Writes v2 commit-tied evidence (`schemas/v2/evidence.schema.json`) under `.go-anything/evidence/`, preventing units from advancing to `Verified` without matching evidence for the target commit SHA.
+- Enforces the `full` quality gate (`build`, `format`, `vet`, `staticcheck`, `race`, `govulncheck`, `replay`, `error_paths`, `api_compat`) via `gograft gate` or `--profile replay` for behavioral-only checks.
+- Writes v2 commit-tied evidence (`schemas/v2/evidence.schema.json`) under `.gograft/evidence/`, preventing units from advancing to `Verified` without matching evidence for the target commit SHA.
 
 ### 5. Strangler Front Door, Shadow Mode & Hot-Path Sidecars
-- **Whole-Unit Strangler:** Reverse-proxy front door (`frontdoor`) with live shadow mirroring (`go-anything shadow`, idempotent `GET`/`HEAD` by default) and instant `KILL_SWITCH=1` fallback.
+- **Whole-Unit Strangler:** Reverse-proxy front door (`frontdoor`) with live shadow mirroring (`gograft shadow`, idempotent `GET`/`HEAD` by default) and instant `KILL_SWITCH=1` fallback.
 - **Hot-Path Sidecars:** Offloads CPU- or latency-critical Python or Node.js/TypeScript functions to a Go stdio JSON-RPC sidecar (`profile → bridge → go → enable → lift`) with crash recovery and automatic fallback.
 - **Human-Only Control Plane:** `approve`, `promote`, `lift`, `cutover`, `shadow`, and routing/kill-switch controls are strictly CLI-only and never exposed to MCP agents.
 
 ### 6. Autonomous Agent & MCP Integration
-- Exposes **14 scoped tools** over `stdio` (`go-anything mcp`) with payload sanitization and server-side state machine enforcement.
-- Non-destructive setup (`go-anything setup --tool all`) for Claude Code, Codex, Cursor, Gemini, and OpenCode.
+- Exposes **14 scoped tools** over `stdio` (`gograft mcp`) with payload sanitization and server-side state machine enforcement.
+- Non-destructive setup (`gograft setup --tool all`) for Claude Code, Codex, Cursor, Gemini, and OpenCode.
 
 ---
 
@@ -51,10 +51,10 @@
 
 ### Use Case 3: Legacy Go Modernization
 **Scenario:** An older Go codebase (e.g., Go 1.14 monolith with global state) needs to be refactored into modular, idiomatic Go 1.27.4+ packages.
-- **Workflow:** `go-anything modernize` (creates `legacy/` and `modern/` scaffolds) → `record` → refactor package by package → `replay` & `gate` → `approve` & `lift`.
+- **Workflow:** `gograft modernize` (creates `legacy/` and `modern/` scaffolds) → `record` → refactor package by package → `replay` & `gate` → `approve` & `lift`.
 - **Benefit:** Proves refactored packages preserve observable behavior on all recorded and fuzzed inputs.
 
 ### Use Case 4: Guardrailed AI-Assisted Porting
 **Scenario:** Using an AI coding agent (Claude Code, Codex, Cursor, Gemini, OpenCode) to port code across languages.
-- **Workflow:** `go-anything setup --tool all --yes` → agent runs `claim_unit` → `inspect_unit` → writes Go code → `verify_diff` → `run_gate` → `mark_verified` → `handoff` → human reviews and runs `approve` / `promote` / `lift`.
+- **Workflow:** `gograft setup --tool all --yes` → agent runs `claim_unit` → `inspect_unit` → writes Go code → `verify_diff` → `run_gate` → `mark_verified` → `handoff` → human reviews and runs `approve` / `promote` / `lift`.
 - **Benefit:** Agents cannot skip verification, forge commit evidence, or touch production routing.

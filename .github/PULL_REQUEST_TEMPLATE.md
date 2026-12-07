@@ -15,4 +15,4 @@
 - [ ] `go vet ./...`
 - [ ] `go test -race ./...` (or `go test ./...` if CGO is unavailable locally)
 - [ ] `go run ./tools/genstatus --check` (if CLI commands or MCP tools changed)
-- [ ] No `.go-anything/local/` files or secrets committed
+- [ ] No `.gograft/local/` files or secrets committed

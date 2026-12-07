@@ -26,7 +26,7 @@ const (
 	ProfileFull EvidenceProfile = "full"
 )
 
-// Manifest represents .go-anything/manifest.json indexing discovered units and waves.
+// Manifest represents .gograft/manifest.json indexing discovered units and waves.
 type Manifest struct {
 	SchemaVersion  string         `json:"schema_version"`
 	ProjectName    string         `json:"project_name,omitempty"`
@@ -43,7 +43,7 @@ type Wave struct {
 	UnitIDs []string `json:"unit_ids"`
 }
 
-// Unit represents a durable unit state file under .go-anything/units/<id>.json.
+// Unit represents a durable unit state file under .gograft/units/<id>.json.
 type Unit struct {
 	SchemaVersion      string          `json:"schema_version"`
 	ID                 string          `json:"id"`
@@ -60,7 +60,7 @@ type Unit struct {
 	Metadata           map[string]any  `json:"metadata,omitempty"`
 }
 
-// Rules represents .go-anything/rules.json containing wildcards and normalizers.
+// Rules represents .gograft/rules.json containing wildcards and normalizers.
 type Rules struct {
 	SchemaVersion  string           `json:"schema_version"`
 	Wildcards      []WildcardRule   `json:"wildcards"`
@@ -133,7 +133,7 @@ type CaseOutput struct {
 	Effects      []Effect          `json:"effects,omitempty"`
 }
 
-// Case represents a recorded behavioral case stored in .go-anything/cases/<unit>.jsonl.
+// Case represents a recorded behavioral case stored in .gograft/cases/<unit>.jsonl.
 type Case struct {
 	SchemaVersion      string         `json:"schema_version"`
 	CaseID             string         `json:"case_id"`
@@ -179,7 +179,7 @@ type Mismatch struct {
 	Message  string `json:"message"`
 }
 
-// Report represents comparison, diff, and benchmark reports under .go-anything/reports/.
+// Report represents comparison, diff, and benchmark reports under .gograft/reports/.
 type Report struct {
 	SchemaVersion string         `json:"schema_version"`
 	ReportID      string         `json:"report_id"`
@@ -203,7 +203,7 @@ type GateCheck struct {
 	DurationMS float64      `json:"duration_ms,omitempty"`
 }
 
-// Evidence represents cryptographic verification records stored under .go-anything/evidence/.
+// Evidence represents cryptographic verification records stored under .gograft/evidence/.
 type Evidence struct {
 	SchemaVersion      string          `json:"schema_version"`
 	EvidenceID         string          `json:"evidence_id"`

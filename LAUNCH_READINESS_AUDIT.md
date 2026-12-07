@@ -1,7 +1,7 @@
-# Go Anything — Launch Readiness Audit (v1.1.6)
+# gograft — Launch Readiness Audit (v1.1.6)
 
 **Audit Date:** 2026-12-06  
-**Repository:** `github.com/mohammedrefaat/go-anything`  
+**Repository:** `github.com/mohammedrefaat/gograft`  
 **Baseline Release:** `v1.1.5` (2026-12-06)  
 **Target Release:** `v1.1.6`  
 **Go Toolchain:** `go1.27.4` (`go.mod`)
@@ -10,12 +10,12 @@
 
 ## Executive Summary
 
-All **P0/P1 launch-readiness items** for `v1.1.6` have been implemented and verified. Positioning across `README.md`, `README.ar.md`, and `docs/index.html` now states clearly that `go-anything` orchestrates migrations, captures behavior, verifies Go implementations via replay/differential testing, and enforces human-controlled cutovers. Version references are aligned (`v1.1.5` documented in `CHANGELOG.md`; `v1.1.6` across docs, `action.yml`, `ADOPTION_PLAYBOOK.md`, and `packaging/npm/`; `profile_version: "1.1.0"` preserved). Historical benchmark claims are transparently qualified with methodology, startup-overhead scope, and missing hardware/variance notes.
+All **P0/P1 launch-readiness items** for `v1.1.6` have been implemented and verified. Positioning across `README.md`, `README.ar.md`, and `docs/index.html` now states clearly that `gograft` orchestrates migrations, captures behavior, verifies Go implementations via replay/differential testing, and enforces human-controlled cutovers. Version references are aligned (`v1.1.5` documented in `CHANGELOG.md`; `v1.1.6` across docs, `action.yml`, `ADOPTION_PLAYBOOK.md`, and `packaging/npm/`; `profile_version: "1.1.0"` preserved). Historical benchmark claims are transparently qualified with methodology, startup-overhead scope, and missing hardware/variance notes.
 
 Three items remain **Partially Resolved** or require **Manual Maintainer Action** outside git:
-- **AUD-04 (Cross-OS Live Release Verification):** Mocked E2E installer tests (platform matrix, missing `cosign` fail-closed, Cosign failure, checksum mismatch, and verified installation) run in CI on Linux and Windows. Live-release smoke testing of `v1.1.5` on Windows (`install.ps1 -Version 1.1.5 -SkipCosign`) passed `go-anything version`; live Cosign verification locally was skipped because `cosign` is not installed on the local Windows host, and live macOS/Linux release smoke tests depend on CI/maintainer runners.
+- **AUD-04 (Cross-OS Live Release Verification):** Mocked E2E installer tests (platform matrix, missing `cosign` fail-closed, Cosign failure, checksum mismatch, and verified installation) run in CI on Linux and Windows. Live-release smoke testing of `v1.1.5` on Windows (`install.ps1 -Version 1.1.5 -SkipCosign`) passed `gograft version`; live Cosign verification locally was skipped because `cosign` is not installed on the local Windows host, and live macOS/Linux release smoke tests depend on CI/maintainer runners.
 - **AUD-03 (npm Registry Publication):** `packaging/npm` is updated to `1.1.6` with a cross-platform `bin/cli.js` shim, `LICENSE`, and 7/7 passing unit tests, but it is **not yet published to the npm registry** and verifies SHA-256 only (not Cosign).
-- **AUD-13 (GitHub Community Metadata):** `has_discussions` (`true`) and `has_pages` (`true`, live at `https://mohammedrefaat.github.io/go-anything/`) are enabled on GitHub, and `description` + 9 `topics` are configured. However, the **Migration Experiences** Discussions category and the **Repository Homepage URL** are not yet configured in GitHub Settings.
+- **AUD-13 (GitHub Community Metadata):** `has_discussions` (`true`) and `has_pages` (`true`, live at `https://mohammedrefaat.github.io/gograft/`) are enabled on GitHub, and `description` + 9 `topics` are configured. However, the **Migration Experiences** Discussions category and the **Repository Homepage URL** are not yet configured in GitHub Settings.
 
 ---
 
@@ -29,8 +29,8 @@ Three items remain **Partially Resolved** or require **Manual Maintainer Action*
 | Status & MCP Docs Drift | `rtk go run ./tools/genstatus --check` | **PASS** | `STATUS.md` and MCP tool docs up to date |
 | Unit & E2E Tests | `rtk go test ./...` | **PASS** (1,110 passed, 59 packages) | Run on Windows `amd64` (`go1.27.4`) |
 | Race Detector (local) | `go test -race ./...` | **Blocked locally** (`gcc` not on `PATH` on Windows) | Enforced in CI on `ubuntu-latest` and `macos-latest` |
-| Windows Installer Tests | `powershell -NoProfile -ExecutionPolicy Bypass -File packaging/test_install.ps1` | **PASS** | Dry-run matrix, ARM64 rejection, missing Cosign, Cosign failure, checksum mismatch, verified E2E install (`go-anything 1.1.6`) |
-| Live `v1.1.5` Smoke Test (Windows) | `packaging/install.ps1 -Version 1.1.5 -SkipCosign` | **PASS** (`go-anything 1.1.5`) | Verified SHA-256 download & execution; `-SkipCosign` used locally (`cosign` not installed) |
+| Windows Installer Tests | `powershell -NoProfile -ExecutionPolicy Bypass -File packaging/test_install.ps1` | **PASS** | Dry-run matrix, ARM64 rejection, missing Cosign, Cosign failure, checksum mismatch, verified E2E install (`gograft 1.1.6`) |
+| Live `v1.1.5` Smoke Test (Windows) | `packaging/install.ps1 -Version 1.1.5 -SkipCosign` | **PASS** (`gograft 1.1.5`) | Verified SHA-256 download & execution; `-SkipCosign` used locally (`cosign` not installed) |
 | npm Installer Tests | `node --test packaging/npm/test/install.test.js` | **PASS** (7/7 passed) | Platform mapping, `win32/arm64` rejection, PowerShell escaping, checksum mismatch, `bin/cli.js` shim |
 | npm Package Dry-Run | `npm pack --dry-run` (in `packaging/npm/`) | **PASS** (5 files, 20.3 kB) | `LICENSE`, `README.md`, `bin/cli.js`, `package.json`, `scripts/install.js` |
 
@@ -62,5 +62,5 @@ Three items remain **Partially Resolved** or require **Manual Maintainer Action*
 | ID | Severity | Finding | Status | Evidence |
 | :--- | :---: | :--- | :---: | :--- |
 | **AUD-12** | **P1** | GitHub issue templates and PR template. | **Resolved** | `.github/ISSUE_TEMPLATE/` (`bug_report.yml` updated to `1.1.6`, `feature_request.yml`, `source_adapter_request.yml`, `config.yml`) and `.github/PULL_REQUEST_TEMPLATE.md`. |
-| **AUD-13** | **P1** | GitHub Discussions & repository metadata. | **Partially Resolved** | `has_discussions: true` (categories: `Announcements`, `General`, `Ideas`, `Polls`, `Q&A`, `Show and Tell`), `description` and 9 `topics` set. Manual action needed: create `Migration Experiences` category and set repository Homepage URL to `https://mohammedrefaat.github.io/go-anything/`. |
-| **AUD-14** | **P2** | GitHub Pages landing page (`docs/index.html`). | **Resolved** | `has_pages: true`, live HTTP 200 at `https://mohammedrefaat.github.io/go-anything/`, all doc links verified, positioning and GitHub/Releases links added. |
+| **AUD-13** | **P1** | GitHub Discussions & repository metadata. | **Partially Resolved** | `has_discussions: true` (categories: `Announcements`, `General`, `Ideas`, `Polls`, `Q&A`, `Show and Tell`), `description` and 9 `topics` set. Manual action needed: create `Migration Experiences` category and set repository Homepage URL to `https://mohammedrefaat.github.io/gograft/`. |
+| **AUD-14** | **P2** | GitHub Pages landing page (`docs/index.html`). | **Resolved** | `has_pages: true`, live HTTP 200 at `https://mohammedrefaat.github.io/gograft/`, all doc links verified, positioning and GitHub/Releases links added. |

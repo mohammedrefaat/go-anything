@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // SMTPServer runs a mock SMTP listener on loopback to capture email side effects.
@@ -89,7 +89,7 @@ func (s *SMTPServer) handleConnection(conn net.Conn) {
 	writer := bufio.NewWriter(conn)
 
 	// SMTP greeting
-	_, _ = writer.WriteString("220 127.0.0.1 Go-Anything Mock SMTP Service Ready\r\n")
+	_, _ = writer.WriteString("220 127.0.0.1 Gograft Mock SMTP Service Ready\r\n")
 	_ = writer.Flush()
 
 	var envelopeFrom string

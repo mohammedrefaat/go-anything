@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v1alpha1/cases.schema.json",
+  "$id": "https://schemas.gograft.dev/v1alpha1/cases.schema.json",
   "title": "Case",
   "description": "Redacted, reproducible behavioral test case serialized as versioned JSONL.",
   "type": "object",

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v2/go.output.schema.json",
+  "$id": "https://schemas.gograft.dev/v2/go.output.schema.json",
   "title": "GoHotpathPipelineOutput",
-  "description": "Output schema for the go-anything go hot-path end-to-end porting pipeline.",
+  "description": "Output schema for the gograft go hot-path end-to-end porting pipeline.",
   "type": "object",
   "required": [
     "unit_id",
@@ -66,7 +66,7 @@
     },
     "human_action_required": {
       "type": "string",
-      "description": "Exact human CLI command required when human gate is reached (e.g. 'go-anything approve --unit <unit>')."
+      "description": "Exact human CLI command required when human gate is reached (e.g. 'gograft approve --unit <unit>')."
     },
     "timestamp": {
       "type": "string",

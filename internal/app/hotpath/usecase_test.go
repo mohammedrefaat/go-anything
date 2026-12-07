@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/hotpath"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/app/hotpath"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -143,7 +143,7 @@ func TestHotpath_CompletesWhenImplemented_ReachesHumanApprovalBoundary(t *testin
 
 	assert.Equal(t, hotpath.PipelineStatusReadyForApproval, out.Status)
 	assert.Equal(t, "Shadow", out.UnitState)
-	assert.Equal(t, "go-anything approve --unit pkg/billing", out.HumanActionRequired)
+	assert.Equal(t, "gograft approve --unit pkg/billing", out.HumanActionRequired)
 	assert.True(t, port.shadowEnabled)
 
 	// All steps executed

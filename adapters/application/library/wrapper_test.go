@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -415,8 +415,8 @@ func TestForeignLibrary_StranglerUnitByUnit(t *testing.T) {
 	res1StillForeign := out1StillForeign.(map[string]any)
 	assert.Equal(t, "legacy_python_markdown", res1StillForeign["engine"])
 
-	// Step 5: Test kill switch / fallback override: GO_ANYTHING_UNIT_DATA_CLEANER=original
-	t.Setenv("GO_ANYTHING_UNIT_DATA_CLEANER", "original")
+	// Step 5: Test kill switch / fallback override: GOGRAFT_UNIT_DATA_CLEANER=original
+	t.Setenv("GOGRAFT_UNIT_DATA_CLEANER", "original")
 	assert.Equal(t, ModeForeign, router.GetEffectiveMode("data_cleaner"))
 
 	fallbackOut, err := router.Invoke(ctx, "data_cleaner", map[string]any{"raw": "FALLBACK TEST"})
@@ -426,7 +426,7 @@ func TestForeignLibrary_StranglerUnitByUnit(t *testing.T) {
 	assert.Equal(t, int64(1), router.FallbackCount("data_cleaner"))
 
 	// Clear fallback override
-	t.Setenv("GO_ANYTHING_UNIT_DATA_CLEANER", "")
+	t.Setenv("GOGRAFT_UNIT_DATA_CLEANER", "")
 
 	// Step 6: Migrate Unit 2 ("markdown_parser") to Go!
 	goMarkdown := func(ctx context.Context, input any) (any, error) {

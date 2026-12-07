@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-As part of Milestone 3 (T3.7), `go-anything` was dogfooded against a realistic multi-package legacy Go backend service: `example.com/payments`. The dogfooding exercise demonstrated the end-to-end modernization workflow:
+As part of Milestone 3 (T3.7), `gograft` was dogfooded against a realistic multi-package legacy Go backend service: `example.com/payments`. The dogfooding exercise demonstrated the end-to-end modernization workflow:
 
 1. **Source analysis and wave planning**: parsing AST and package dependencies into a topologically sorted migration plan.
 2. **Three-tier workspace initialization**: partitioning the project into `legacy/` (frozen original) and `modern/` (working copy) coordinated via Go workspaces (`go.work`).
@@ -87,11 +87,11 @@ flowchart TD
 
 ### 2.1 Workspace Modernization Layout
 
-Running `go-anything modernize <dir>` (or `go-anything init --source=go`) partitions the repository into the strangler architecture:
+Running `gograft modernize <dir>` (or `gograft init --source=go`) partitions the repository into the strangler architecture:
 
 ```
 <project-root>/
-├── .go-anything/
+├── .gograft/
 │   ├── manifest.json          (Indexed units, waves, and schema version)
 │   ├── units/
 │   │   ├── pkg/currency.json  (Durable state file for currency unit)
@@ -115,8 +115,8 @@ Running `go-anything modernize <dir>` (or `go-anything init --source=go`) partit
 
 During initialization:
 - **Tier 1 mechanical transformations** (`gofmt -s -w .`) executed automatically across `modern/`.
-- **Durable unit state files** were written atomically under OS file locks to `.go-anything/units/`.
-- Manifest and wave assignments were registered in `.go-anything/manifest.json`.
+- **Durable unit state files** were written atomically under OS file locks to `.gograft/units/`.
+- Manifest and wave assignments were registered in `.gograft/manifest.json`.
 
 ### 2.2 Go Facade Integration
 
@@ -134,7 +134,7 @@ The ported unit (`pkg/currency`) was integrated using `adapters/source/golang/fa
 
 ### 3.1 Recorded Behavioral Cases
 
-Five behavioral test cases were recorded into `.go-anything/cases/pkg/currency.jsonl` covering typical happy paths, currency code boundary edges, and semantic traps:
+Five behavioral test cases were recorded into `.gograft/cases/pkg/currency.jsonl` covering typical happy paths, currency code boundary edges, and semantic traps:
 
 | Case ID | Kind | Method & Path | Expected Status | Semantic / Trap Focus |
 | :--- | :--- | :--- | :---: | :--- |
@@ -152,18 +152,18 @@ Upon persisting the JSONL case file, the unit lifecycle state was transitioned:
 ```
 Planned  ───▶  Recorded
 ```
-State persistence was verified through `.go-anything/units/pkg/currency.json`.
+State persistence was verified through `.gograft/units/pkg/currency.json`.
 
-### 3.3 Replay Execution (`go-anything verify`)
+### 3.3 Replay Execution (`gograft verify`)
 
 Replay verification was invoked using the CLI:
 
 ```bash
-go-anything verify pkg/currency --profile=replay --target=http://127.0.0.1:<port>
+gograft verify pkg/currency --profile=replay --target=http://127.0.0.1:<port>
 ```
 
 The replay engine (`internal/replay`):
-1. Loaded recorded cases from `.go-anything/cases/pkg/currency.jsonl`.
+1. Loaded recorded cases from `.gograft/cases/pkg/currency.jsonl`.
 2. Executed concurrent HTTP requests against the ported facade endpoint using a bounded worker pool (`--jobs runtime.NumCPU()`).
 3. Evaluated status codes, headers, response bodies, and error messages using structural JSON comparison.
 4. Confirmed **0 mismatches** across all 5 test cases.
@@ -172,7 +172,7 @@ The replay engine (`internal/replay`):
 
 Upon passing all replay checks with zero mismatches:
 - Commit SHA was resolved from git HEAD (`git rev-parse HEAD`).
-- An immutable evidence file was generated under `.go-anything/evidence/evi-pkg-currency-<timestamp>.json`.
+- An immutable evidence file was generated under `.gograft/evidence/evi-pkg-currency-<timestamp>.json`.
 - The unit state advanced from `Recorded` to **`Verified`**:
 
 ```
@@ -187,14 +187,14 @@ Recorded  ───▶  Ready  ───▶  In progress  ───▶  Verified
 
 ```
 ================================================================================
-                    GO-ANYTHING VERIFICATION SCORECARD
+                    GOGRAFT VERIFICATION SCORECARD
 ================================================================================
 Unit ID:             pkg/currency
 Evidence Profile:    replay
 Target URL:          http://127.0.0.1:54321
 Commit SHA:          f2a41b9c83de1074e2b0561a3d902183e91d84b2
 Verified At:         2026-11-19T14:52:00Z
-Verified By:         go-anything verify (automated replay driver)
+Verified By:         gograft verify (automated replay driver)
 
 CASE EXECUTION SUMMARY:
 --------------------------------------------------------------------------------
@@ -249,7 +249,7 @@ Remaining Waves:     Wave 1 (pkg/billing), Wave 2 (cmd/server)
    Sorting results strictly by `case_id` rather than execution completion time ensured consistent scorecards and diffs across runs, preventing false-positive report churn in source control.
 
 4. **Fail-Closed Evidence Gating**:
-   The state machine strictly rejected advancing to `Verified` until a valid replay report with zero mismatches and matching commit SHA was stored in `.go-anything/evidence/`.
+   The state machine strictly rejected advancing to `Verified` until a valid replay report with zero mismatches and matching commit SHA was stored in `.gograft/evidence/`.
 
 ### 5.2 Milestone M3 Exit Criteria Evaluation
 

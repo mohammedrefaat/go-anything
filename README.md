@@ -1,16 +1,16 @@
 <div align="center">
 
-  <img src="assets/go-anything.svg" alt="A Gopher transforms multi-language code into clean, modular Go blocks" width="440" />
+  <img src="assets/gograft.svg" alt="A Gopher transforms multi-language code into clean, modular Go blocks" width="440" />
 
-  <h1>go-anything</h1>
+  <h1>gograft</h1>
   <p><strong>An AI-assisted, evidence-driven framework for modernizing legacy applications to Go, safely and incrementally.</strong></p>
-  <p>go-anything does not blindly translate your code. It orchestrates the migration process, captures existing behavior, verifies the Go implementation through behavioral replay and differential testing, and controls production cutovers. Engineers or AI agents implement the Go code; go-anything makes the migration measurable and verifiable.</p>
+  <p>gograft does not blindly translate your code. It orchestrates the migration process, captures existing behavior, verifies the Go implementation through behavioral replay and differential testing, and controls production cutovers. Engineers or AI agents implement the Go code; gograft makes the migration measurable and verifiable.</p>
 
   <p>
-    <a href="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/go-anything/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4%2B-00ADD8?logo=go" alt="Go 1.27.4+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
-    <a href="https://github.com/mohammedrefaat/go-anything/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/go-anything?color=34D399" alt="Release" /></a>
+    <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="Release" /></a>
   </p>
 
   <p>
@@ -30,7 +30,7 @@
   </p>
 
   <br />
-  <img src="assets/demo-workflow.svg" alt="go-anything record, replay, and verify terminal workflow demo" width="760" />
+  <img src="assets/demo-workflow.svg" alt="gograft record, replay, and verify terminal workflow demo" width="760" />
 
 </div>
 
@@ -38,11 +38,11 @@
 
 ## Why Incremental Migration?
 
-| Risky Big-Bang Rewrite | Incremental Migration (`go-anything`) |
+| Risky Big-Bang Rewrite | Incremental Migration (`gograft`) |
 | :--- | :--- |
 | Replace the entire codebase at once | Migrate one dependency wave or hot function at a time |
 | Discover regressions in production | Replay recorded fixtures & fuzz inputs before traffic moves |
-| Progress trapped in chat sessions | Durable 10-state tracking in `.go-anything/` JSON/JSONL |
+| Progress trapped in chat sessions | Durable 10-state tracking in `.gograft/` JSON/JSONL |
 | Blanket "tests passed" assumptions | Explicit parity tied to recorded vectors & commit SHAs |
 | Unconstrained agent deployments | Human-only CLI controls (`approve`, `promote`, `lift`) |
 
@@ -67,25 +67,25 @@ See [docs/features.md](docs/features.md) for detailed capabilities and use cases
 
 ### 1. Install
 
-**Option A — Verified Installer Scripts ([GitHub Releases](https://github.com/mohammedrefaat/go-anything/releases)):**
+**Option A — Verified Installer Scripts ([GitHub Releases](https://github.com/mohammedrefaat/gograft/releases)):**
 ```bash
 # Linux / macOS (verifies Cosign signature + SHA-256 checksum)
-curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/install.sh | bash
 ```
 ```powershell
 # Windows PowerShell (verifies Cosign signature + SHA-256 checksum)
-irm https://raw.githubusercontent.com/mohammedrefaat/go-anything/main/packaging/install.ps1 | iex
+irm https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/install.ps1 | iex
 ```
 See [docs/install.md](docs/install.md) for manual verification steps and the release trust model.
 
 **Option B — Go Toolchain (`Go 1.27.4+`):**
 ```bash
-go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest
+go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
 ```
 
 Verify installation:
 ```bash
-go-anything version && go-anything doctor
+gograft version && gograft doctor
 ```
 
 ### 2. Run the 5-Minute Self-Contained Demo
@@ -101,29 +101,29 @@ Or step through it manually (full guide in [docs/quickstart.md](docs/quickstart.
 
 ```bash
 WORK_DIR=$(mktemp -d) && cp -r demo/quickstart/. "$WORK_DIR/" && cd "$WORK_DIR"
-go-anything init --source=python --name=pricing-service .
-go-anything analyze --source=python --dir=.
+gograft init --source=python --name=pricing-service .
+gograft analyze --source=python --dir=.
 
 # Terminal 1: start Python baseline
 PORT=8081 python3 python/app.py
 
 # Terminal 2: record happy & error-path (trap) cases
-go-anything record --unit=pricing --kind=happy --url=http://127.0.0.1:8081/health --dir=.
-go-anything record --unit=pricing --kind=happy --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"' --dir=.
-go-anything record --unit=pricing --kind=trap --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":0}"' --dir=.
+gograft record --unit=pricing --kind=happy --url=http://127.0.0.1:8081/health --dir=.
+gograft record --unit=pricing --kind=happy --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":3}"' --dir=.
+gograft record --unit=pricing --kind=trap --curl='curl -X POST http://127.0.0.1:8081/quote -H "Content-Type: application/json" -d "{\"sku\":\"WIDGET-1\",\"qty\":0}"' --dir=.
 
 # Terminal 3: start Go port
 PORT=8082 go run ./go
 
 # Terminal 2: replay & verify parity
-go-anything replay --unit=pricing --target=http://127.0.0.1:8082 --dir=.
-go-anything diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+gograft replay --unit=pricing --target=http://127.0.0.1:8082 --dir=.
+gograft diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
 ```
 
 ### 3. Manual vs. AI-Assisted Workflows
 
 - **Manual Workflow:** Engineers write the Go implementation directly, run `replay` / `diff` / `gate`, and control `approve`, `promote`, and `lift`.
-- **AI-Assisted Workflow (MCP):** Run `go-anything setup` to register the 14-tool `stdio` MCP server (`go-anything mcp`) with Claude Code, Cursor, Codex, Gemini, or OpenCode. The agent receives sanitized unit metadata and diff mismatches, writes Go code in scope, and runs `verify_diff` / `run_gate`—while `approve`, `promote`, `lift`, and routing remain **human-only CLI commands**. See [docs/quickstart.md](docs/quickstart.md).
+- **AI-Assisted Workflow (MCP):** Run `gograft setup` to register the 14-tool `stdio` MCP server (`gograft mcp`) with Claude Code, Cursor, Codex, Gemini, or OpenCode. The agent receives sanitized unit metadata and diff mismatches, writes Go code in scope, and runs `verify_diff` / `run_gate`—while `approve`, `promote`, `lift`, and routing remain **human-only CLI commands**. See [docs/quickstart.md](docs/quickstart.md).
 
 ---
 
@@ -131,7 +131,7 @@ go-anything diff --unit=pricing --target=http://127.0.0.1:8082 --dir=.
 
 | Language / Runtime | Source Adapter | Test-Driven Recording (`--from-tests`) | Hot-Path Sidecar (`bridge`) | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Go** | `adapters/source/go` | `go test` | N/A (native Go) | `go-anything modernize` creates `legacy/` + `modern/` |
+| **Go** | `adapters/source/go` | `go test` | N/A (native Go) | `gograft modernize` creates `legacy/` + `modern/` |
 | **Python** | `adapters/source/python` | `pytest` | Stdio JSON-RPC (recommended) | C-Shared extension is experimental (GIL constraints) |
 | **TypeScript** | `adapters/source/typescript` | `jest` / `vitest` | Stdio JSON-RPC | ESM and CommonJS supported |
 | **JavaScript** | `adapters/source/javascript` | `jest` / `vitest` | Stdio JSON-RPC | Node.js services and CLI tools |
@@ -151,8 +151,8 @@ flowchart LR
     F --> G["7. Strangler Lift"]
 ```
 
-- **Local-First & Zero Telemetry:** All state, cases, and evidence live in `.go-anything/` (leases/locks in gitignored `.go-anything/local/`).
-- **MCP Guardrails:** `go-anything mcp` exposes 14 agent tools over `stdio`; `approve`, `promote`, `lift`, `shadow`, and routing controls are strictly CLI-only.
+- **Local-First & Zero Telemetry:** All state, cases, and evidence live in `.gograft/` (leases/locks in gitignored `.gograft/local/`).
+- **MCP Guardrails:** `gograft mcp` exposes 14 agent tools over `stdio`; `approve`, `promote`, `lift`, `shadow`, and routing controls are strictly CLI-only.
 - See [docs/architecture.md](docs/architecture.md) and [STATUS.md](STATUS.md) for the full design and 32-command matrix.
 
 ---
@@ -167,7 +167,7 @@ Reproducible local benchmarks from `demo/real-world/` ([full case studies](docs/
 | **Python Task Worker** | Process-level CLI tasks (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` → `14.796 ms` | **5.69x faster** (`+472%` tasks/s) |
 
 **Methodology, Transparency & Reproducibility:**
-- **Recorded Environment:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.4+` required by `go.mod` to build `go-anything`). Hardware specs (CPU/RAM) and variance/standard deviation were not recorded in the historical `raw_bench_*.json` runs.
+- **Recorded Environment:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.4+` required by `go.mod` to build `gograft`). Hardware specs (CPU/RAM) and variance/standard deviation were not recorded in the historical `raw_bench_*.json` runs.
 - **Comparison Scope & Overhead:**
   - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): End-to-end sequential HTTP requests against a long-running local server (excludes process startup overhead); `20` warm-up requests, `500` timed requests. Reproduce: `make demo-node`.
   - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): Per-invocation subprocess execution (`subprocess.run`) including **process startup overhead** on every iteration; `5` warm-up runs, `200` Python and `200` Go timed runs in the recorded JSONs (`bench.py` defaults Go to `1,000` on re-runs). Reproduce: `make demo-python`.
@@ -178,11 +178,11 @@ Reproducible local benchmarks from `demo/real-world/` ([full case studies](docs/
 
 ## Comparison with Similar Tools
 
-`go-anything` solves a different problem from AST transformation tools: it orchestrates the **migration workflow and behavioral parity verification**, while you or an AI agent write the Go code.
+`gograft` solves a different problem from AST transformation tools: it orchestrates the **migration workflow and behavioral parity verification**, while you or an AI agent write the Go code.
 
 | Tool | Primary Focus | Cross-Language | Behavioral Parity & Replay | Strangler Cutover & Gates |
 | :--- | :--- | :---: | :---: | :---: |
-| **go-anything** | **Migration workflow orchestration & parity verification** | ✅ (Go, Python, TS, JS → Go) | ✅ Sandboxed record, replay, fuzz, shadow | ✅ 10-state lifecycle, quality gates, human cutover |
+| **gograft** | **Migration workflow orchestration & parity verification** | ✅ (Go, Python, TS, JS → Go) | ✅ Sandboxed record, replay, fuzz, shadow | ✅ 10-state lifecycle, quality gates, human cutover |
 | **OpenRewrite** | Automated AST/recipe refactoring (Java, etc.) | ❌ (same-ecosystem recipes) | ❌ Relies on existing test suite | ❌ |
 | **Grit (GritQL)** | Declarative structural code search & rewrite | ⚠️ Per-language patterns | ❌ | ❌ |
 | **ast-grep** | Fast AST-based code search & rewrite | ⚠️ Per-language rules | ❌ | ❌ |

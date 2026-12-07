@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/internal/redactor"
-	"github.com/mohammedrefaat/go-anything/internal/sandbox"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/redactor"
+	"github.com/mohammedrefaat/gograft/internal/sandbox"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // ExecutionFunc defines the function that executes an application or unit given an input.
@@ -84,8 +84,8 @@ func New(configs ...Config) *Recorder {
 // 2. Runs the original application twice.
 // 3. Redacts outputs.
 // 4. Diffs the two executions to detect volatile fields (timestamps, UUIDs).
-// 5. Appends the recorded case to .go-anything/cases/<unit>.jsonl.
-// 6. Merges detected wildcards into .go-anything/rules.json.
+// 5. Appends the recorded case to .gograft/cases/<unit>.jsonl.
+// 6. Merges detected wildcards into .gograft/rules.json.
 func (r *Recorder) RecordCase(ctx context.Context, unitID string, input adapterkit.CaseInput, kind adapterkit.CaseKind, execFn ExecutionFunc) (*RecordResult, error) {
 	if unitID == "" {
 		return nil, errors.New("recorder: unitID cannot be empty")
@@ -179,12 +179,12 @@ func (r *Recorder) RecordCase(ctx context.Context, unitID string, input adapterk
 		UnreplayableFields: unreplayableFields,
 	}
 
-	// 5. Persist case in .go-anything/cases/<unit>.jsonl
+	// 5. Persist case in .gograft/cases/<unit>.jsonl
 	if err := r.SaveCase(unitID, recordCase); err != nil {
 		return nil, fmt.Errorf("failed to save recorded case: %w", err)
 	}
 
-	// 6. Update .go-anything/rules.json with new wildcards
+	// 6. Update .gograft/rules.json with new wildcards
 	if len(wildcards) > 0 {
 		if err := r.mergeWildcards(wildcards); err != nil {
 			return nil, fmt.Errorf("failed to update rules.json: %w", err)
@@ -248,7 +248,7 @@ func (r *Recorder) RecordCommand(ctx context.Context, unitID string, cmd string,
 	return r.RecordCase(ctx, unitID, input, kind, execFn)
 }
 
-// SaveCase appends a recorded case to .go-anything/cases/<unit>.jsonl.
+// SaveCase appends a recorded case to .gograft/cases/<unit>.jsonl.
 func (r *Recorder) SaveCase(unitID string, c *adapterkit.Case) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 var (
@@ -98,7 +98,7 @@ type CaseSink interface {
 	SaveCase(unitID string, c *adapterkit.Case) error
 }
 
-// FileSink writes captured cases to .go-anything/cases/<unit_id>.jsonl files.
+// FileSink writes captured cases to .gograft/cases/<unit_id>.jsonl files.
 type FileSink struct {
 	casesDir string
 	mu       sync.Mutex
@@ -154,7 +154,7 @@ func (f *FileSink) readCases(unitID string) ([]byte, error) {
 	return root.ReadFile(name)
 }
 
-// SaveCase appends a case to .go-anything/cases/<unit_id>.jsonl atomically and flushes to disk.
+// SaveCase appends a case to .gograft/cases/<unit_id>.jsonl atomically and flushes to disk.
 func (f *FileSink) SaveCase(unitID string, c *adapterkit.Case) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()

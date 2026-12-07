@@ -1,5 +1,5 @@
-# go-anything local agent leases and locks (Rule 1 & ADR-002)
-.go-anything/local/
+# gograft local agent leases and locks (Rule 1 & ADR-002)
+.gograft/local/
 
 # Binaries and build outputs
 /bin/

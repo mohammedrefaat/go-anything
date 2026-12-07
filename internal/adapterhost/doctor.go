@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/redactor"
+	"github.com/mohammedrefaat/gograft/internal/redactor"
 )
 
 // DoctorCheckStatus defines the severity status of a doctor check.
@@ -47,7 +47,7 @@ func NewDoctorEngine(repoPath string) *DoctorEngine {
 	return &DoctorEngine{RepoPath: repoPath}
 }
 
-// CheckGitignore verifies that .gitignore covers sensitive local leases/locks (.go-anything/local/)
+// CheckGitignore verifies that .gitignore covers sensitive local leases/locks (.gograft/local/)
 // and raw capture artifacts.
 func (d *DoctorEngine) CheckGitignore() []CheckIssue {
 	var issues []CheckIssue
@@ -59,7 +59,7 @@ func (d *DoctorEngine) CheckGitignore() []CheckIssue {
 			issues = append(issues, CheckIssue{
 				CheckName: "gitignore",
 				Severity:  StatusError,
-				Message:   ".gitignore does not exist; '.go-anything/local/' and raw captures must be ignored",
+				Message:   ".gitignore does not exist; '.gograft/local/' and raw captures must be ignored",
 				Path:      gitignorePath,
 			})
 			return issues
@@ -83,8 +83,8 @@ func (d *DoctorEngine) CheckGitignore() []CheckIssue {
 		if strings.HasPrefix(trimmed, "#") {
 			continue
 		}
-		// Match .go-anything/local/ or local/ patterns
-		if strings.Contains(trimmed, ".go-anything/local") || trimmed == "local/" || trimmed == "local" || strings.Contains(trimmed, "local/*") {
+		// Match .gograft/local/ or local/ patterns
+		if strings.Contains(trimmed, ".gograft/local") || trimmed == "local/" || trimmed == "local" || strings.Contains(trimmed, "local/*") {
 			hasLocal = true
 		}
 		// Match capture artifacts
@@ -97,7 +97,7 @@ func (d *DoctorEngine) CheckGitignore() []CheckIssue {
 		issues = append(issues, CheckIssue{
 			CheckName: "gitignore",
 			Severity:  StatusError,
-			Message:   "missing .gitignore rule: '.go-anything/local/' must be gitignored (Execution Rule 1)",
+			Message:   "missing .gitignore rule: '.gograft/local/' must be gitignored (Execution Rule 1)",
 			Path:      gitignorePath,
 		})
 	}
@@ -106,7 +106,7 @@ func (d *DoctorEngine) CheckGitignore() []CheckIssue {
 		issues = append(issues, CheckIssue{
 			CheckName: "gitignore",
 			Severity:  StatusWarning,
-			Message:   "missing .gitignore rule: raw captures ('*.capture' or '.go-anything/captures/') should be gitignored",
+			Message:   "missing .gitignore rule: raw captures ('*.capture' or '.gograft/captures/') should be gitignored",
 			Path:      gitignorePath,
 		})
 	}
@@ -124,7 +124,7 @@ func (d *DoctorEngine) CheckCommittedSecrets() []CheckIssue {
 		"local":        true,
 		"node_modules": true,
 		"vendor":       true,
-		".go-anything": false, // inspect .go-anything but skip .go-anything/local
+		".gograft":     false, // inspect .gograft but skip .gograft/local
 	}
 
 	err := filepath.WalkDir(d.RepoPath, func(path string, dEntry os.DirEntry, walkErr error) error {
@@ -136,8 +136,8 @@ func (d *DoctorEngine) CheckCommittedSecrets() []CheckIssue {
 			if skipDirs[name] {
 				return filepath.SkipDir
 			}
-			// Skip .go-anything/local
-			if strings.HasSuffix(filepath.ToSlash(path), ".go-anything/local") {
+			// Skip .gograft/local
+			if strings.HasSuffix(filepath.ToSlash(path), ".gograft/local") {
 				return filepath.SkipDir
 			}
 			return nil

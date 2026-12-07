@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	cliadapter "github.com/mohammedrefaat/go-anything/adapters/application/cli"
-	httpadapter "github.com/mohammedrefaat/go-anything/adapters/application/http"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	cliadapter "github.com/mohammedrefaat/gograft/adapters/application/cli"
+	httpadapter "github.com/mohammedrefaat/gograft/adapters/application/http"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // BenchExecutionRequest defines parameters for benchmark execution.
@@ -118,13 +118,13 @@ func detectCPUModel() string {
 	return fmt.Sprintf("%s Processor (%d cores)", runtime.GOARCH, runtime.NumCPU())
 }
 
-// LoadWorkloadCases loads benchmark input cases from .go-anything/cases/<unit>.jsonl.
+// LoadWorkloadCases loads benchmark input cases from .gograft/cases/<unit>.jsonl.
 func (p *DefaultBenchPort) LoadWorkloadCases(ctx context.Context, dir, unitID string) ([]*adapterkit.Case, error) {
-	casesPath := filepath.Join(dir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl")
+	casesPath := filepath.Join(dir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl")
 	file, err := os.Open(casesPath)
 	if err != nil && os.IsNotExist(err) {
 		sanitized := strings.ReplaceAll(unitID, "/", "_")
-		casesPath = filepath.Join(dir, ".go-anything", "cases", sanitized+".jsonl")
+		casesPath = filepath.Join(dir, ".gograft", "cases", sanitized+".jsonl")
 		file, err = os.Open(casesPath)
 	}
 	if err != nil {
@@ -312,9 +312,9 @@ func (p *DefaultBenchPort) resolveDriver(dir, unitID, target string) (adapterkit
 	return cliadapter.NewAdapter(target), nil
 }
 
-// SaveReport writes the bench report to .go-anything/reports/bench_<unit>.json.
+// SaveReport writes the bench report to .gograft/reports/bench_<unit>.json.
 func (p *DefaultBenchPort) SaveReport(ctx context.Context, dir, unitID string, out *Output) error {
-	reportsDir := filepath.Join(dir, ".go-anything", "reports")
+	reportsDir := filepath.Join(dir, ".gograft", "reports")
 	sanitized := strings.ReplaceAll(unitID, "/", "_")
 	reportPath := filepath.Join(reportsDir, fmt.Sprintf("bench_%s.json", sanitized))
 	if err := os.MkdirAll(filepath.Dir(reportPath), 0755); err != nil {

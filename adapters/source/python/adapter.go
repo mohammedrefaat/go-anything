@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit/conformance"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit/conformance"
 )
 
 // Ensure Adapter satisfies all required interfaces.

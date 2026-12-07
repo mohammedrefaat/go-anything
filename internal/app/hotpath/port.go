@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/profile"
-	"github.com/mohammedrefaat/go-anything/internal/bridge"
-	"github.com/mohammedrefaat/go-anything/internal/sandbox"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/internal/app/profile"
+	"github.com/mohammedrefaat/gograft/internal/bridge"
+	"github.com/mohammedrefaat/gograft/internal/sandbox"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // HotpathPort abstracts environmental interactions for the hot-path porting pipeline.
@@ -71,7 +71,7 @@ func (p *DefaultHotpathPort) DetectOrSelectFunction(ctx context.Context, dir, un
 }
 
 func (p *DefaultHotpathPort) EnsureCases(ctx context.Context, dir, unitID, function string) (int, error) {
-	casesPath := filepath.Join(dir, ".go-anything", "cases", unitID+".jsonl")
+	casesPath := filepath.Join(dir, ".gograft", "cases", unitID+".jsonl")
 	if _, err := os.Stat(casesPath); err == nil {
 		f, err := os.Open(casesPath)
 		if err == nil {
@@ -336,7 +336,7 @@ func (p *DefaultHotpathPort) GetUnit(dir, unitID string) (*adapterkit.Unit, erro
 }
 
 func (p *DefaultHotpathPort) SaveUnit(dir string, unit *adapterkit.Unit) error {
-	unitPath := filepath.Join(dir, ".go-anything", "units", unit.ID+".json")
+	unitPath := filepath.Join(dir, ".gograft", "units", unit.ID+".json")
 	if err := os.MkdirAll(filepath.Dir(unitPath), 0755); err != nil {
 		return err
 	}

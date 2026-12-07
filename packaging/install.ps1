@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Install go-anything from verified GitHub Release artifacts on Windows.
+    Install gograft from verified GitHub Release artifacts on Windows.
 .DESCRIPTION
     Downloads the official Windows_x86_64 archive, verifies its Sigstore Cosign
-    signature (fail-closed by default) and SHA-256 checksum, extracts go-anything.exe,
+    signature (fail-closed by default) and SHA-256 checksum, extracts gograft.exe,
     and installs it to a user or custom bin directory.
 #>
 [CmdletBinding()]
@@ -12,8 +12,8 @@ param(
     [string]$InstallDir = "$HOME\bin",
     [switch]$SkipCosign,
     [switch]$DryRun,
-    [string]$ApiUrl = "https://api.github.com/repos/mohammedrefaat/go-anything/releases/latest",
-    [string]$BaseUrl = "https://github.com/mohammedrefaat/go-anything/releases/download",
+    [string]$ApiUrl = "https://api.github.com/repos/mohammedrefaat/gograft/releases/latest",
+    [string]$BaseUrl = "https://github.com/mohammedrefaat/gograft/releases/download",
     [string]$TestArch = ""
 )
 
@@ -28,7 +28,7 @@ function Resolve-WindowsArch {
         "AMD64"  { return "x86_64" }
         "X86_64" { return "x86_64" }
         default {
-            throw "Unsupported Windows architecture '$ArchInput'. Prebuilt Windows binaries are published for x86_64 (AMD64) only. Build from source with: go install github.com/mohammedrefaat/go-anything/cmd/go-anything@latest"
+            throw "Unsupported Windows architecture '$ArchInput'. Prebuilt Windows binaries are published for x86_64 (AMD64) only. Build from source with: go install github.com/mohammedrefaat/gograft/cmd/gograft@latest"
         }
     }
 }
@@ -44,7 +44,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 $Version = $Version.TrimStart("v")
 
-$artifact = "go-anything_${Version}_Windows_${archName}.zip"
+$artifact = "gograft_${Version}_Windows_${archName}.zip"
 $releaseUrl = "$BaseUrl/v$Version"
 
 if ($DryRun) {
@@ -75,7 +75,7 @@ function Get-ReleaseFile {
     Invoke-WebRequest -Uri $Uri -OutFile $OutFile
 }
 
-$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("go-anything-install-" + [System.Guid]::NewGuid().ToString("N"))
+$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("gograft-install-" + [System.Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmpDir | Out-Null
 
 try {
@@ -83,7 +83,7 @@ try {
     $checksumsPath = Join-Path $tmpDir "checksums.txt"
     $bundlePath = Join-Path $tmpDir "checksums.txt.sigstore.json"
 
-    Write-Host "Downloading go-anything v$Version (Windows/$archName)..."
+    Write-Host "Downloading gograft v$Version (Windows/$archName)..."
     Get-ReleaseFile -Uri "$releaseUrl/$artifact" -OutFile $archivePath
     Get-ReleaseFile -Uri "$releaseUrl/checksums.txt" -OutFile $checksumsPath
 
@@ -92,7 +92,7 @@ try {
         Write-Host "Verifying Cosign signature bundle..."
         & cosign verify-blob `
             --bundle $bundlePath `
-            --certificate-identity-regexp "^https://github\.com/mohammedrefaat/go-anything/\.github/workflows/release\.yml@refs/tags/v.*$" `
+            --certificate-identity-regexp "^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$" `
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" `
             $checksumsPath
         if ($LASTEXITCODE -ne 0) {
@@ -128,10 +128,10 @@ try {
     if (-not (Test-Path $InstallDir)) {
         New-Item -ItemType Directory -Path $InstallDir | Out-Null
     }
-    $destExe = Join-Path $InstallDir "go-anything.exe"
-    Move-Item -Path (Join-Path $extractDir "go-anything.exe") -Destination $destExe -Force
+    $destExe = Join-Path $InstallDir "gograft.exe"
+    Move-Item -Path (Join-Path $extractDir "gograft.exe") -Destination $destExe -Force
 
-    Write-Host "Installed go-anything v$Version to $destExe" -ForegroundColor Green
+    Write-Host "Installed gograft v$Version to $destExe" -ForegroundColor Green
     if ($env:Path -notlike "*$InstallDir*") {
         Write-Host "Note: add $InstallDir to your PATH:"
         Write-Host "  `$env:Path += `";$InstallDir`""

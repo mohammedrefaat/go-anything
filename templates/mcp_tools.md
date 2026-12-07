@@ -1,12 +1,12 @@
 <!-- BEGIN GENERATED: mcp-tools -->
-The MCP server (`go-anything mcp`, `stdio` only) exposes **14 tools** (agent-accessible):
+The MCP server (`gograft mcp`, `stdio` only) exposes **14 tools** (agent-accessible):
 
 | Tool | Access | Purpose |
 | :--- | :--- | :--- |
 | `status` | Agent | Show migration progress, next unit in dependency wave order, active leases, and blockers. |
-| `claim_unit` | Agent | Take a Ready migration unit with a time-bounded local lease in .go-anything/local/. |
+| `claim_unit` | Agent | Take a Ready migration unit with a time-bounded local lease in .gograft/local/. |
 | `inspect_unit` | Agent | View original source code, sanitized sample cases, detected traps, and constraints for a unit. |
-| `record_cases` | Agent | Run the original application, apply fail-closed redaction, and save sanitized cases into .go-anything/cases/. |
+| `record_cases` | Agent | Run the original application, apply fail-closed redaction, and save sanitized cases into .gograft/cases/. |
 | `verify_diff` | Agent | Replay recorded behavioral cases against the ported Go implementation and return PASS or top sanitized mismatches. |
 | `run_gate` | Agent | Run the full quality gate pipeline (toolchain checks, error-paths, and API compatibility) and generate commit-tied evidence. |
 | `mark_verified` | Agent | Advance unit to Verified state. Strictly rejected unless valid commit-tied evidence exists for the target commit SHA. |

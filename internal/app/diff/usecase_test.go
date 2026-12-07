@@ -6,10 +6,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/internal/app/diff"
-	"github.com/mohammedrefaat/go-anything/internal/replay"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
-	"github.com/mohammedrefaat/go-anything/schemas"
+	"github.com/mohammedrefaat/gograft/internal/app/diff"
+	"github.com/mohammedrefaat/gograft/internal/replay"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/schemas"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

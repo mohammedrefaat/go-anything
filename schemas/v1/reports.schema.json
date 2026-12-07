@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.go-anything.dev/v1/reports.schema.json",
+  "$id": "https://schemas.gograft.dev/v1/reports.schema.json",
   "title": "Report",
   "description": "Deterministic comparison, replay, benchmark, or quality gate report.",
   "type": "object",

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -482,7 +482,7 @@ func TestRedactCase_PlantedSecretsE2E(t *testing.T) {
 	require.NoError(t, err)
 
 	tmpDir := t.TempDir()
-	casesDir := filepath.Join(tmpDir, ".go-anything", "cases")
+	casesDir := filepath.Join(tmpDir, ".gograft", "cases")
 	require.NoError(t, os.MkdirAll(casesDir, 0o755))
 
 	casePath := filepath.Join(casesDir, "unit-secrets.jsonl")
@@ -495,7 +495,7 @@ func TestRedactCase_PlantedSecretsE2E(t *testing.T) {
 	diskContent := string(diskBytes)
 
 	for _, secret := range plantedSecrets {
-		assert.NotContains(t, diskContent, secret, "raw secret leaked to .go-anything/cases/*.jsonl")
+		assert.NotContains(t, diskContent, secret, "raw secret leaked to .gograft/cases/*.jsonl")
 	}
 	assert.Contains(t, diskContent, "@db.internal:5432/app", "URL host/port/path should be preserved")
 	assert.Contains(t, diskContent, "AIza")

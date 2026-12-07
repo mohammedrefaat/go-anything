@@ -88,7 +88,7 @@ func (uc *UseCase) Run(ctx context.Context, in Input) (*Output, error) {
 		Timestamp:       timestamp,
 	}
 
-	// Persist report under .go-anything/reports/profile_<unit>.json
+	// Persist report under .gograft/reports/profile_<unit>.json
 	_ = uc.port.SaveReport(ctx, absDir, in.UnitID, out)
 
 	return out, nil

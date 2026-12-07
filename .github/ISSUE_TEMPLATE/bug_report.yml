@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a reproducible bug in go-anything CLI, MCP server, or adapters
+description: Report a reproducible bug in gograft CLI, MCP server, or adapters
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -9,9 +9,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: go-anything Version
-      description: Output of `go-anything version`
-      placeholder: "go-anything 1.1.6 (profile: full, jobs: 8)"
+      label: gograft Version
+      description: Output of `gograft version`
+      placeholder: "gograft 1.1.6 (profile: full, jobs: 8)"
     validations:
       required: true
   - type: input

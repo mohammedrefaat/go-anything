@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-22
 - **Status:** **Deferred / Experimental**
-- **Decision:** Reject `c-shared` as a production transport for `go-anything` Python migrations. Keep `Subprocess` and `HTTP` as the exclusive production-grade transports.
+- **Decision:** Reject `c-shared` as a production transport for `gograft` Python migrations. Keep `Subprocess` and `HTTP` as the exclusive production-grade transports.
 
 ---
 
@@ -10,7 +10,7 @@
 
 In Task T6.1 and T6.4 of Milestone M6, we evaluated embedding compiled Go code directly into CPython using Go's `-buildmode=c-shared` build mode (calling exported Go functions via `ctypes` or `cffi`).
 
-The initial theoretical appeal of `c-shared` was avoiding process-boundary serialization latency for high-throughput library calls. However, embedding the multi-threaded Go runtime inside the single-process CPython interpreter creates severe architectural hazards that violate `go-anything`'s core requirements for determinism, stability, and fail-closed safety.
+The initial theoretical appeal of `c-shared` was avoiding process-boundary serialization latency for high-throughput library calls. However, embedding the multi-threaded Go runtime inside the single-process CPython interpreter creates severe architectural hazards that violate `gograft`'s core requirements for determinism, stability, and fail-closed safety.
 
 ---
 

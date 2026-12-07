@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	cliadapter "github.com/mohammedrefaat/go-anything/adapters/application/cli"
-	httpadapter "github.com/mohammedrefaat/go-anything/adapters/application/http"
-	"github.com/mohammedrefaat/go-anything/internal/gate"
-	"github.com/mohammedrefaat/go-anything/internal/gate/scorecard"
-	"github.com/mohammedrefaat/go-anything/internal/state"
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	cliadapter "github.com/mohammedrefaat/gograft/adapters/application/cli"
+	httpadapter "github.com/mohammedrefaat/gograft/adapters/application/http"
+	"github.com/mohammedrefaat/gograft/internal/gate"
+	"github.com/mohammedrefaat/gograft/internal/gate/scorecard"
+	"github.com/mohammedrefaat/gograft/internal/state"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // GatePort abstracts running quality gate checks, generating scorecards, and storing evidence.
@@ -63,9 +63,9 @@ func (p *DefaultGatePort) RunGate(ctx context.Context, cfg gate.Config) (*gate.G
 
 	if unitID != "" {
 		unit, _ = store.GetUnit(unitID)
-		casesFile := filepath.Join(cfg.Dir, ".go-anything", "cases", filepath.FromSlash(unitID)+".jsonl")
+		casesFile := filepath.Join(cfg.Dir, ".gograft", "cases", filepath.FromSlash(unitID)+".jsonl")
 		if _, err := os.Stat(casesFile); os.IsNotExist(err) {
-			casesFile = filepath.Join(cfg.Dir, ".go-anything", "cases", filepath.Base(unitID)+".jsonl")
+			casesFile = filepath.Join(cfg.Dir, ".gograft", "cases", filepath.Base(unitID)+".jsonl")
 		}
 		cases, _ = loadCasesFromJSONL(casesFile)
 
@@ -169,7 +169,7 @@ func isDir(path string) bool {
 	return err == nil && fi.IsDir()
 }
 
-// GenerateScorecard creates a Markdown scorecard and persists it under .go-anything/reports/.
+// GenerateScorecard creates a Markdown scorecard and persists it under .gograft/reports/.
 func (p *DefaultGatePort) GenerateScorecard(ctx context.Context, dir string, unitID string, report *gate.GateReport) (string, error) {
 	store := state.NewStore(dir)
 	unit, _ := store.GetUnit(unitID)
@@ -203,14 +203,14 @@ func (p *DefaultGatePort) GenerateScorecard(ctx context.Context, dir string, uni
 	}
 	data.RecalculateTotals()
 
-	scorecardPath := filepath.Join(dir, ".go-anything", "reports", fmt.Sprintf("scorecard-%s.md", filepath.Base(unitID)))
+	scorecardPath := filepath.Join(dir, ".gograft", "reports", fmt.Sprintf("scorecard-%s.md", filepath.Base(unitID)))
 	if err := scorecard.SaveScorecard(scorecardPath, data); err != nil {
 		return "", err
 	}
 	return scorecardPath, nil
 }
 
-// SaveEvidence writes passing verification evidence to .go-anything/evidence/.
+// SaveEvidence writes passing verification evidence to .gograft/evidence/.
 func (p *DefaultGatePort) SaveEvidence(ctx context.Context, dir string, ev *adapterkit.Evidence) error {
 	store := state.NewStore(dir)
 	return store.SaveEvidence(ev)

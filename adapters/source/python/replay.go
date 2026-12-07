@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mohammedrefaat/go-anything/pkg/adapterkit"
+	"github.com/mohammedrefaat/gograft/pkg/adapterkit"
 )
 
 // CaseExecutor is a function that executes a case and returns output.

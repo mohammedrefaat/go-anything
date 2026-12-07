@@ -7,13 +7,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/mohammedrefaat/go-anything/pkg/recorder"
+	"github.com/mohammedrefaat/gograft/pkg/recorder"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestObserve_DisabledByDefault(t *testing.T) {
-	// Without GO_ANYTHING_RECORD, Observe does nothing
+	// Without GOGRAFT_RECORD, Observe does nothing
 	err := recorder.Observe("unit-test", "MyFunc", map[string]int{"a": 1}, 2)
 	assert.NoError(t, err)
 }
@@ -22,8 +22,8 @@ func TestObserve_EnabledFile(t *testing.T) {
 	tmpDir := t.TempDir()
 	outFile := filepath.Join(tmpDir, "records.jsonl")
 
-	t.Setenv("GO_ANYTHING_RECORD", outFile)
-	t.Setenv("GO_ANYTHING_UNIT", "unit-test")
+	t.Setenv("GOGRAFT_RECORD", outFile)
+	t.Setenv("GOGRAFT_UNIT", "unit-test")
 
 	err := recorder.Observe("unit-test", "Add", []int{1, 2}, 3)
 	require.NoError(t, err)
@@ -56,7 +56,7 @@ func TestObserve_EnabledFile(t *testing.T) {
 
 func TestObserve_EnabledDirectory(t *testing.T) {
 	tmpDir := t.TempDir()
-	t.Setenv("GO_ANYTHING_RECORD", tmpDir)
+	t.Setenv("GOGRAFT_RECORD", tmpDir)
 
 	err := recorder.Observe("unit-calc", "Multiply", []int{2, 5}, 10)
 	require.NoError(t, err)
