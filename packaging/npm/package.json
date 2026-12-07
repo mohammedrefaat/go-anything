@@ -1,0 +1,27 @@
+{
+  "name": "gograft",
+  "version": "0.1.0",
+  "description": "Cross-platform npm installer for gograft migration engine",
+  "bin": {
+    "gograft": "bin/cli.js"
+  },
+  "scripts": {
+    "postinstall": "node scripts/install.js",
+    "test": "node --test test/install.test.js"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohammedrefaat/gograft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mohammedrefaat/gograft/issues"
+  },
+  "homepage": "https://github.com/mohammedrefaat/gograft"
+}

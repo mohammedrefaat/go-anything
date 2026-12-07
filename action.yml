@@ -1,0 +1,115 @@
+name: "gograft Quality Gate"
+description: "Run gograft behavioral parity and quality gate checks against a migration unit."
+author: "mohammedrefaat"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  unit:
+    description: "Migration unit identifier (required, e.g. pkg/currency)"
+    required: true
+  profile:
+    description: "Evidence profile ('replay' or 'full')"
+    required: false
+    default: "full"
+  dir:
+    description: "Path to workspace repository root"
+    required: false
+    default: "."
+  allow-missing-tools:
+    description: "Allow skipping checks when optional tools (e.g. staticcheck) are not installed"
+    required: false
+    default: "false"
+  version:
+    description: "gograft version to install (e.g. 'v0.1.0', 'latest', or 'local' to build from the local action source)"
+    required: false
+    default: "local"
+
+outputs:
+  gate-status:
+    description: "Gate execution result ('passed' or 'failed')"
+    value: ${{ steps.run-gate.outputs.gate-status }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up gograft CLI
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if [ "$INPUT_VERSION" = "local" ]; then
+          echo "Building gograft from local action source: $ACTION_PATH"
+          BIN_DIR="$(mktemp -d)"
+          (cd "$ACTION_PATH" && go build -o "$BIN_DIR/gograft" ./cmd/gograft)
+          echo "$BIN_DIR" >> "$GITHUB_PATH"
+        else
+          if ! command -v go >/dev/null 2>&1; then
+            echo "::error::Go toolchain is required to install gograft ($INPUT_VERSION)"
+            exit 1
+          fi
+          echo "Installing github.com/mohammedrefaat/gograft/cmd/gograft@${INPUT_VERSION}"
+          go install "github.com/mohammedrefaat/gograft/cmd/gograft@${INPUT_VERSION}"
+          GOBIN_DIR="$(go env GOBIN)"
+          if [ -z "$GOBIN_DIR" ]; then
+            GOBIN_DIR="$(go env GOPATH)/bin"
+          fi
+          echo "$GOBIN_DIR" >> "$GITHUB_PATH"
+        fi
+
+    - name: Run gograft gate
+      id: run-gate
+      shell: bash
+      env:
+        INPUT_UNIT: ${{ inputs.unit }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_DIR: ${{ inputs.dir }}
+        INPUT_ALLOW_MISSING: ${{ inputs.allow-missing-tools }}
+      run: |
+        set -uo pipefail
+        ARGS=(gate "--unit=${INPUT_UNIT}" "--profile=${INPUT_PROFILE}" "--dir=${INPUT_DIR}")
+        if [ "$INPUT_ALLOW_MISSING" = "true" ]; then
+          ARGS+=("--allow-missing-tools")
+        fi
+
+        OUTPUT_FILE="$(mktemp)"
+        set +e
+        gograft "${ARGS[@]}" 2>&1 | tee "$OUTPUT_FILE"
+        EXIT_CODE=${PIPESTATUS[0]}
+        set -e
+
+        if [ "$EXIT_CODE" -eq 0 ]; then
+          STATUS="passed"
+          ICON="✅"
+        else
+          STATUS="failed"
+          ICON="❌"
+        fi
+        echo "gate-status=${STATUS}" >> "$GITHUB_OUTPUT"
+
+        {
+          echo "### ${ICON} gograft Quality Gate (\`${INPUT_UNIT}\`)"
+          echo ""
+          echo "| Property | Value |"
+          echo "| :--- | :--- |"
+          echo "| **Unit** | \`${INPUT_UNIT}\` |"
+          echo "| **Profile** | \`${INPUT_PROFILE}\` |"
+          echo "| **Directory** | \`${INPUT_DIR}\` |"
+          echo "| **Allow Missing Tools** | \`${INPUT_ALLOW_MISSING}\` |"
+          echo "| **Status** | **${STATUS}** (exit code \`${EXIT_CODE}\`) |"
+          echo ""
+          echo "<details><summary>Gate Output</summary>"
+          echo ""
+          echo '```text'
+          cat "$OUTPUT_FILE"
+          echo '```'
+          echo "</details>"
+          echo ""
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        rm -f "$OUTPUT_FILE"
+        exit "$EXIT_CODE"

@@ -1,0 +1,25 @@
+name: Source Adapter Request
+description: Request or propose a new source language or runtime adapter
+title: "[Adapter]: "
+labels: ["adapter", "enhancement"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Source Language / Runtime
+      placeholder: "e.g., Ruby, Java, C#, Rust, PHP"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Typical Frameworks & Test Runners
+      description: Which test runners (e.g., RSpec, JUnit, xUnit) and transport modes (CLI, HTTP, stdio sidecar) matter most?
+    validations:
+      required: true
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution Interest
+      options:
+        - label: I am interested in helping build or test this adapter using `pkg/adapterkit`.

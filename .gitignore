@@ -1,0 +1,33 @@
+# gograft local agent leases and locks (Rule 1 & ADR-002)
+.gograft/local/
+
+# Binaries and build outputs
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
+*.test
+*.out
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+.*
+!.gitignore
+!.github
+!.githooks
+!.githooks/**
+!.ignore
+!.ignore/**
+!.goreleaser.yaml

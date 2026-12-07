@@ -1,0 +1,90 @@
+#!/bin/sh
+#
+# gograft pre-push hook
+# Runs the full verification gate before allowing a push (Rule 5).
+# Compatible with both native Git (core.hooksPath .githooks) and rycus86/githooks.
+#
+set -e
+
+# Clear Git environment variables set by `git push` so tests creating
+# temporary git repos (e.g. dogfood_test.go) don't inherit the parent GIT_DIR.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+
+# Support standard Githooks disable flag
+if [ -n "$GITHOOKS_DISABLE" ]; then
+    exit 0
+fi
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+printf "${YELLOW}[pre-push]${NC} Running verification gate (Rule 5)...\n"
+
+# ---------------------------------------------------------------------------
+# 1. Build check
+# ---------------------------------------------------------------------------
+printf "  Building..."
+if ! go build ./... > /dev/null 2>&1; then
+    printf " ${RED}FAIL${NC}\n"
+    printf "${RED}[pre-push] BLOCKED:${NC} go build ./... failed:\n"
+    go build ./... 2>&1 | head -20
+    exit 1
+fi
+printf " ${GREEN}OK${NC}\n"
+
+# ---------------------------------------------------------------------------
+# 2. go vet
+# ---------------------------------------------------------------------------
+printf "  Vetting..."
+if ! go vet ./... > /dev/null 2>&1; then
+    printf " ${RED}FAIL${NC}\n"
+    printf "${RED}[pre-push] BLOCKED:${NC} go vet ./... found issues:\n"
+    go vet ./... 2>&1 | head -20
+    exit 1
+fi
+printf " ${GREEN}OK${NC}\n"
+
+# ---------------------------------------------------------------------------
+# 3. Tests (with -race if CGO is supported)
+# ---------------------------------------------------------------------------
+CGO_STATUS=$(go env CGO_ENABLED 2>/dev/null || echo "0")
+if [ "$CGO_STATUS" = "1" ]; then
+    printf "  Testing (with -race)..."
+    if ! go test -race -count=1 ./... > /dev/null 2>&1; then
+        printf " ${RED}FAIL${NC}\n"
+        printf "${RED}[pre-push] BLOCKED:${NC} go test -race ./... failed:\n"
+        go test -race -count=1 ./... 2>&1 | tail -30
+        exit 1
+    fi
+    printf " ${GREEN}OK${NC}\n"
+else
+    printf "  Testing (cgo disabled; skipping -race locally)..."
+    if ! go test -count=1 ./... > /dev/null 2>&1; then
+        printf " ${RED}FAIL${NC}\n"
+        printf "${RED}[pre-push] BLOCKED:${NC} go test ./... failed:\n"
+        go test -count=1 ./... 2>&1 | tail -30
+        exit 1
+    fi
+    printf " ${GREEN}OK${NC} ${YELLOW}(CI enforces -race)${NC}\n"
+fi
+
+# ---------------------------------------------------------------------------
+# 4. govulncheck (if installed)
+# ---------------------------------------------------------------------------
+if command -v govulncheck > /dev/null 2>&1; then
+    printf "  Vuln check..."
+    if ! govulncheck ./... > /dev/null 2>&1; then
+        printf " ${YELLOW}WARN${NC}\n"
+        printf "${YELLOW}[pre-push] WARNING:${NC} govulncheck found issues:\n"
+        govulncheck ./... 2>&1 | head -20
+        # Warning only — not blocking pushes
+    else
+        printf " ${GREEN}OK${NC}\n"
+    fi
+else
+    printf "  ${YELLOW}Skipping govulncheck (not installed)${NC}\n"
+fi
+
+printf "${GREEN}[pre-push]${NC} All checks passed. Pushing...\n"
