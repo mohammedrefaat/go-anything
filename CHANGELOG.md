@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
+### Added
+- **Automated npm Publishing (`release.yml`)**: Added `publish-npm` job to sync `packaging/npm/package.json` with `v*` release tags, verify `packaging/npm` tests/tarball, and publish to npm with `--provenance` (via Trusted Publishing OIDC or `NPM_TOKEN`).
+- **README & Installation Docs**: Added GitHub Stars and npm badges to `README.md` / `README.ar.md`, and documented `npm install -g gograft` / `npx gograft` in README and `docs/install.md` / `docs/packaging.md`.
+
+### Fixed
+- **npm Packaging Hygiene**: Normalized `repository.url`, enforced `LF` line endings on `packaging/npm/bin/cli.js` via `.gitattributes`, excluded local binaries in `package.json`, added `keywords` and `engines.node >= 18`, and updated `packaging/npm/test/install.test.js` to validate SemVer across releases.
+
 ## [0.1.0] - 2026-12-07
 
 Initial release of `gograft`.

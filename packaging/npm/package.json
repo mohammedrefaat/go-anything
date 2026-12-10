@@ -1,6 +1,6 @@
 {
   "name": "gograft",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cross-platform npm installer for gograft migration engine",
   "bin": {
     "gograft": "bin/cli.js"
