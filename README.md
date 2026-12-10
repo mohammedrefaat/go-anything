@@ -11,6 +11,8 @@
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4%2B-00ADD8?logo=go" alt="Go 1.27.4+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="Release" /></a>
+    <a href="https://github.com/mohammedrefaat/gograft/stargazers"><img src="https://img.shields.io/github/stars/mohammedrefaat/gograft?style=flat&logo=github&color=F59E0B" alt="GitHub Stars" /></a>
+    <a href="https://www.npmjs.com/package/gograft"><img src="https://img.shields.io/npm/v/gograft?logo=npm&color=CB3837" alt="npm" /></a>
   </p>
 
   <p>
@@ -81,6 +83,13 @@ See [docs/install.md](docs/install.md) for manual verification steps and the rel
 **Option B — Go Toolchain (`Go 1.27.4+`):**
 ```bash
 go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
+```
+
+**Option C — npm (`Node.js 18+`, verifies SHA-256):**
+```bash
+npm install -g gograft
+# or run without global install:
+npx gograft version
 ```
 
 Verify installation:

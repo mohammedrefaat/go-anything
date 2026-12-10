@@ -11,6 +11,8 @@
     <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4%2B-00ADD8?logo=go" alt="Go 1.27.4+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="الإصدار" /></a>
+    <a href="https://github.com/mohammedrefaat/gograft/stargazers"><img src="https://img.shields.io/github/stars/mohammedrefaat/gograft?style=flat&logo=github&color=F59E0B" alt="نجوم GitHub" /></a>
+    <a href="https://www.npmjs.com/package/gograft"><img src="https://img.shields.io/npm/v/gograft?logo=npm&color=CB3837" alt="npm" /></a>
   </p>
 
   <p>
@@ -83,6 +85,13 @@ irm https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/inst
 **الخيار ب — عبر أداة Go (`Go 1.27.4+`):**
 ```bash
 go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
+```
+
+**الخيار ج — عبر npm (`Node.js 18+`، يتحقق من بصمة SHA-256):**
+```bash
+npm install -g gograft
+# أو التشغيل مباشرةً دون تثبيت عالمي:
+npx gograft version
 ```
 
 تحقق من التثبيت:

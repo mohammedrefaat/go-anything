@@ -11,14 +11,29 @@
   },
   "files": [
     "bin",
+    "!bin/gograft",
+    "!bin/gograft.exe",
     "scripts",
     "README.md",
     "LICENSE"
   ],
+  "keywords": [
+    "gograft",
+    "go",
+    "golang",
+    "migration",
+    "strangler-fig",
+    "differential-testing",
+    "replay",
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mohammedrefaat/gograft.git"
+    "url": "git+https://github.com/mohammedrefaat/gograft.git"
   },
   "bugs": {
     "url": "https://github.com/mohammedrefaat/gograft/issues"

@@ -1,0 +1,2 @@
+packaging/npm/bin/cli.js text eol=lf
+packaging/*.sh text eol=lf

@@ -198,9 +198,16 @@ Ensure `$(go env GOPATH)/bin` (typically `~/go/bin`) is included in your system 
 
 ---
 
-## 3. Install via npm (Experimental Wrapper)
+## 3. Install via npm
 
-An npm wrapper package is maintained in [`packaging/npm/`](../packaging/npm/README.md). Its `postinstall` script downloads the GitHub Release archive and verifies **SHA-256** against `checksums.txt` (it does **not** invoke Cosign automatically).
+```bash
+npm install -g gograft
+gograft version
+# Or run directly:
+npx gograft --help
+```
+
+The npm wrapper package is maintained in [`packaging/npm/`](../packaging/npm/README.md). Its `postinstall` script downloads the GitHub Release archive and verifies **SHA-256** against `checksums.txt` (it does **not** invoke Cosign automatically).
 
 ---
 

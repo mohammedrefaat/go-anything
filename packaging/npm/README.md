@@ -1,10 +1,17 @@
 # `gograft` npm Package
 
-Cross-platform npm wrapper for the `gograft` application migration engine.
+Cross-platform npm wrapper for the [`gograft`](https://github.com/mohammedrefaat/gograft) incremental Go migration engine.
 
-> [!NOTE]
-> **Distribution Status:** This package is currently maintained in-repo (`packaging/npm/`) and is **not yet published to the npm registry**.
-> Use the verified release installers (`packaging/install.sh` / `packaging/install.ps1`) or `go install github.com/mohammedrefaat/gograft/cmd/gograft@latest` for supported installation.
+## Installation
+
+```bash
+# Global install
+npm install -g gograft
+gograft version && gograft doctor
+
+# Or run directly without global install
+npx gograft --help
+```
 
 ## Local / Source Usage
 

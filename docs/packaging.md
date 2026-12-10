@@ -47,9 +47,17 @@ go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
 
 *(Matches the `github.com/mohammedrefaat/gograft` module path in `go.mod`; v2+ Go module installs require a `/v2` module path suffix.)*
 
-### 3. npm Wrapper (`packaging/npm` — Unreleased / Source-Only)
+### 3. npm Wrapper (`packaging/npm`)
 
-The `packaging/npm` wrapper is maintained in-repo with SHA-256 verification during `postinstall` (and does **not** invoke Cosign automatically). It is **not yet published to the npm registry**, and Homebrew/Scoop packages are not currently published.
+```bash
+npm install -g gograft
+```
+
+The [`packaging/npm`](../packaging/npm/README.md) wrapper downloads the matching GitHub Release archive and verifies **SHA-256** during `postinstall` (it does **not** invoke Cosign automatically).
+
+On every tagged release (`v*`), `.github/workflows/release.yml` runs the `publish-npm` job after the GitHub Release is published, syncs `packaging/npm/package.json` to the tag version, runs `packaging/npm/test/install.test.js`, and publishes with `--provenance` (via npm Trusted Publishing OIDC or `secrets.NPM_TOKEN`).
+
+*(Homebrew/Scoop packages are not currently published.)*
 
 ---
 

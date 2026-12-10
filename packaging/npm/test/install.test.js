@@ -102,9 +102,9 @@ test('install aborts fail-closed on checksum mismatch', async () => {
   }
 });
 
-test('package.json bin shim exists and version matches 0.1.0', () => {
+test('package.json bin shim exists and version is valid semver', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.1.0');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/);
   const binRel = pkg.bin['gograft'];
   assert.ok(binRel, 'package.json must define bin.gograft');
   assert.ok(fs.existsSync(path.join(__dirname, '..', binRel)), `bin shim ${binRel} must exist`);

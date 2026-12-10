@@ -25,6 +25,7 @@ Thumbs.db
 
 .*
 !.gitignore
+!.gitattributes
 !.github
 !.githooks
 !.githooks/**
