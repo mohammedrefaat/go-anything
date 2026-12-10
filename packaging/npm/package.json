@@ -1,7 +1,7 @@
 {
   "name": "gograft",
   "version": "0.1.1",
-  "description": "Cross-platform npm installer for gograft migration engine",
+  "description": "AI-assisted, evidence-driven framework for migrating Node.js, TypeScript, Python, and Go apps to Go safely and incrementally",
   "bin": {
     "gograft": "bin/cli.js"
   },
@@ -22,10 +22,17 @@
     "go",
     "golang",
     "migration",
+    "modernization",
     "strangler-fig",
+    "strangler-pattern",
     "differential-testing",
-    "replay",
-    "mcp"
+    "behavioral-replay",
+    "quality-gates",
+    "typescript",
+    "nodejs",
+    "python",
+    "mcp",
+    "ai-agents"
   ],
   "engines": {
     "node": ">=18"

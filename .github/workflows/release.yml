@@ -100,24 +100,26 @@ jobs:
           node-version: '24'
 
       - name: Sync npm package version with release tag
+        working-directory: packaging/npm
         run: |
           set -euo pipefail
           VERSION="${GITHUB_REF_NAME#v}"
-          npm --prefix packaging/npm version "${VERSION}" --no-git-tag-version --allow-same-version
+          npm version "${VERSION}" --no-git-tag-version --allow-same-version
 
       - name: Verify npm package tests and tarball
+        working-directory: packaging/npm
         run: |
           set -euo pipefail
-          node --test packaging/npm/test/install.test.js
-          npm --prefix packaging/npm pack --dry-run
+          node --test test/install.test.js
+          npm pack --dry-run
 
       - name: Publish to npm
+        working-directory: packaging/npm
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           VERSION="${GITHUB_REF_NAME#v}"
-          cd packaging/npm
           if [ -n "${NPM_TOKEN:-}" ]; then
             printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > ~/.npmrc
           fi
