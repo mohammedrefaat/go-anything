@@ -99,6 +99,15 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Ensure npm supports OIDC Trusted Publishing
+        run: |
+          set -euo pipefail
+          echo "Node: $(node -v), npm: $(npm -v)"
+          if ! node -e 'const [M,m,p]=require("child_process").execSync("npm -v").toString().trim().split(".").map(Number); process.exit((M>11||(M===11&&(m>5||(m===5&&p>=1))))?0:1)'; then
+            npm install -g npm@11
+            echo "Upgraded npm to: $(npm -v)"
+          fi
+
       - name: Sync npm package version with release tag
         working-directory: packaging/npm
         run: |
@@ -121,7 +130,10 @@ jobs:
           set -euo pipefail
           VERSION="${GITHUB_REF_NAME#v}"
           if [ -n "${NPM_TOKEN:-}" ]; then
+            echo "Authenticating with NPM_TOKEN secret"
             printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > ~/.npmrc
+          else
+            echo "Authenticating with GitHub Actions OIDC Trusted Publishing"
           fi
           if [[ "$VERSION" == *-* ]]; then
             npm publish --access public --provenance --tag next
