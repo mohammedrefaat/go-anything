@@ -1,20 +1,20 @@
-# gograft — Launch Readiness Audit (v0.1.0)
+# gograft — Launch Readiness Audit (v0.1.0 / v0.1.1)
 
-**Audit Date:** 2026-12-07  
+**Audit Date:** 2026-12-07 (Updated 2026-12-10 for `v0.1.1`)  
 **Repository:** `github.com/mohammedrefaat/gograft`  
-**Target Release:** `v0.1.0`  
+**Current Release:** `v0.1.1` (initial launch: `v0.1.0`)  
 **Go Toolchain:** `go1.27.4` (`go.mod`)
 
 ---
 
 ## Executive Summary
 
-All **P0/P1 launch-readiness items** for `v0.1.0` have been implemented and verified. Positioning across `README.md`, `README.ar.md`, and `docs/index.html` states clearly that `gograft` orchestrates migrations, captures behavior, verifies Go implementations via replay/differential testing, and enforces human-controlled cutovers. Version references are aligned to `v0.1.0` across docs, `action.yml`, `ADOPTION_PLAYBOOK.md`, and `packaging/npm/` (`profile_version: "1.1.0"` preserved). Historical benchmark claims are transparently qualified with methodology, startup-overhead scope, and missing hardware/variance notes.
+All **P0/P1 launch-readiness items** for `v0.1.0` and `v0.1.1` have been implemented and verified. Positioning across `README.md`, `README.ar.md`, and `docs/index.html` states clearly that `gograft` orchestrates migrations, captures behavior, verifies Go implementations via replay/differential testing, and enforces human-controlled cutovers. Version references are aligned across docs, `action.yml`, `ADOPTION_PLAYBOOK.md`, and `packaging/npm/` (`profile_version: "1.1.0"` preserved). Historical benchmark claims are transparently qualified with methodology, startup-overhead scope, and missing hardware/variance notes.
 
-Three items remain **Partially Resolved** or require **Manual Maintainer Action** outside git:
-- **AUD-04 (Cross-OS Live Release Verification):** Mocked E2E installer tests (platform matrix, missing `cosign` fail-closed, Cosign failure, checksum mismatch, and verified installation) run in CI on Linux and Windows. Live Cosign verification locally was skipped because `cosign` is not installed on the local Windows host, and live macOS/Linux release smoke tests depend on CI/maintainer runners.
-- **AUD-03 (npm Registry Publication):** `packaging/npm` is updated to `0.1.0` with a cross-platform `bin/cli.js` shim, `LICENSE`, and 7/7 passing unit tests, but it is **not yet published to the npm registry** and verifies SHA-256 only (not Cosign).
-- **AUD-13 (GitHub Community Metadata):** `has_discussions` (`true`) and `has_pages` (`true`, live at `https://mohammedrefaat.github.io/gograft/`) are enabled on GitHub, and `description` + 9 `topics` are configured. However, the **Migration Experiences** Discussions category and the **Repository Homepage URL** are not yet configured in GitHub Settings.
+Status of the three post-`v0.1.0` operational follow-ups:
+- **AUD-03 (npm Registry Publication) — Resolved (Published `0.1.1`):** `gograft@0.1.1` is published on npm with `--provenance` via the `publish-npm` job in `.github/workflows/release.yml`, and live `npm exec --package=gograft@0.1.1` execution is verified. Note: `packaging/npm` `postinstall` verifies SHA-256 only (not Cosign) by design; Cosign verification is enforced by `install.sh` / `install.ps1`.
+- **AUD-04 (Cross-OS Live Release Verification) — Automated in CI (Pending Next CI/Tag Run for Cosign):** Added `verify-live-release` (`ubuntu-latest`, `macos-latest`, `windows-latest` with real `cosign` + `install.sh` / `install.ps1`) and `verify-live-npm` (`ubuntu-latest`, `windows-latest`) to `.github/workflows/release.yml` (supports tag pushes and `workflow_dispatch` with `verify_tag`). Locally on Windows, live `install.ps1 -Version 0.1.1 -SkipCosign` (SHA-256 verified) and `npm exec --package=gograft@0.1.1` passed; live `cosign` verification locally remains blocked by absence of `cosign` on the Windows host.
+- **AUD-13 (GitHub Community Metadata) — Partially Resolved:** `has_discussions` (`true`), `has_pages` (`true`, live at `https://mohammedrefaat.github.io/gograft/`), `description`, `9 topics`, and **Repository Homepage URL** (`https://mohammedrefaat.github.io/gograft/`) are now configured on GitHub. Only creating the **Migration Experiences** Discussions category remains a manual GitHub Settings/UI action.
 
 ---
 
@@ -42,8 +42,8 @@ Three items remain **Partially Resolved** or require **Manual Maintainer Action*
 | :--- | :---: | :--- | :---: | :--- |
 | **AUD-01** | **P0** | Linux/macOS install script (`packaging/install.sh`) asset resolution & verification. | **Resolved** | Resolves latest tag dynamically, maps `Linux`/`macOS` and `x86_64`/`arm64`, fails closed on missing/failing `cosign` and SHA-256 mismatch. Verified by `packaging/test_install.sh` in CI. |
 | **AUD-02** | **P0** | Windows PowerShell install script (`packaging/install.ps1`) asset resolution & Cosign fail-closed behavior. | **Resolved** | Uses `Windows_x86_64.zip`, rejects ARM64 with `go install` guidance, fails closed on missing/failing `cosign` (unless `-SkipCosign`). Verified by `packaging/test_install.ps1`. |
-| **AUD-03** | **P0** | npm installer (`packaging/npm/`) version, `win32/arm64`, binary shim, and registry status. | **Partially Resolved** | Bumped to `0.1.0`, added `bin/cli.js` cross-platform shim + `LICENSE` + non-Windows `chmod 0755`, 7/7 tests pass, `npm pack --dry-run` clean. Documented as unreleased on npm and SHA-256-only. |
-| **AUD-04** | **P0** | Automated installer tests & live-release smoke testing. | **Partially Resolved** | Added missing-`cosign` fail-closed tests to `packaging/test_install.{sh,ps1}`. Live Linux/macOS + Cosign verification remains manual/CI-bound. |
+| **AUD-03** | **P0** | npm installer (`packaging/npm/`) version, `win32/arm64`, binary shim, and registry status. | **Resolved** *(SHA-256 only)* | Published `gograft@0.1.1` on npm via `publish-npm` (`--provenance`) in `.github/workflows/release.yml`. 7/7 tests pass, `npm pack --dry-run` clean (`10.9 kB` tarball), and live `npm exec --package=gograft@0.1.1 -- gograft version` verified. Intentionally verifies SHA-256 only (documented in `docs/packaging.md` and `packaging/npm/README.md`). |
+| **AUD-04** | **P0** | Automated installer tests & live-release smoke testing. | **Partially Resolved** | Added `verify-live-release` (real `cosign` + `install.sh`/`install.ps1` across `ubuntu-latest`, `macos-latest`, `windows-latest`) and `verify-live-npm` to `.github/workflows/release.yml` (with `workflow_dispatch` `verify_tag`). Locally on Windows: mocked `test_install.ps1` and live `install.ps1 -Version 0.1.1 -SkipCosign` passed; live Cosign verification awaits a CI/tag run (`cosign` not installed locally). |
 
 ### P0/P1 — Documentation, Positioning & Benchmark Transparency
 
@@ -60,5 +60,5 @@ Three items remain **Partially Resolved** or require **Manual Maintainer Action*
 | ID | Severity | Finding | Status | Evidence |
 | :--- | :---: | :--- | :---: | :--- |
 | **AUD-12** | **P1** | GitHub issue templates and PR template. | **Resolved** | `.github/ISSUE_TEMPLATE/` (`bug_report.yml` set to `0.1.0`, `feature_request.yml`, `source_adapter_request.yml`, `config.yml`) and `.github/PULL_REQUEST_TEMPLATE.md`. |
-| **AUD-13** | **P1** | GitHub Discussions & repository metadata. | **Partially Resolved** | `has_discussions: true` (categories: `Announcements`, `General`, `Ideas`, `Polls`, `Q&A`, `Show and Tell`), `description` and 9 `topics` set. Manual action needed: create `Migration Experiences` category and set repository Homepage URL to `https://mohammedrefaat.github.io/gograft/`. |
+| **AUD-13** | **P1** | GitHub Discussions & repository metadata. | **Partially Resolved** | `has_discussions: true` (categories: `Announcements`, `General`, `Ideas`, `Polls`, `Q&A`, `Show and Tell`), `description`, 9 `topics`, and **Homepage URL** (`https://mohammedrefaat.github.io/gograft/`) are set. Remaining manual GitHub UI action: create the `Migration Experiences` Discussions category. |
 | **AUD-14** | **P2** | GitHub Pages landing page (`docs/index.html`). | **Resolved** | `has_pages: true`, live HTTP 200 at `https://mohammedrefaat.github.io/gograft/`, all doc links verified, positioning and GitHub/Releases links added. |

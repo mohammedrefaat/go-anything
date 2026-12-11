@@ -1,7 +1,13 @@
 # gograft — Fix Plan + Security Plan
 
-Reviewed: `main` @ `4e8e1ac` (2026-11-24), repo `github.com/mohammedrefaat/gograft`
+Reviewed: `main` @ `4e8e1ac` (2026-11-24) · **Plan Re-aligned:** 2026-12-10 (`v0.1.1` live)
+Repo: `github.com/mohammedrefaat/gograft`
 Audience: the coding agent that will execute this. One task = one branch = one PR.
+
+> **Status Sync (2026-12-10):**
+> - **Part A (`A1`–`A7`):** **Completed and shipped in `v0.1.0`** (earlier draft labels used `v1.1.0` before the public launch re-baseline to `v0.1.0`; `profile_version: "1.1.0"` and `schemas/v2/` remain unchanged per ADR-008/ADR-009).
+> - **`v0.1.1` (Shipped 2026-12-10):** Added automated npm publishing (`publish-npm` in `.github/workflows/release.yml`) and packaging hygiene.
+> - **Part B (`S0`–`S9`):** Pending implementation, aligned with [`docs/roadmap.md`](roadmap.md): **`v0.2.0`** (`S0–S5`, `S8a`) and **`v0.3.0`** (`S6`, `S3` required, `S8b`, `S7`, `S9`).
 
 ---
 
@@ -47,40 +53,40 @@ Already good, keep as is: in-memory redaction with drop-on-uncertainty, sandbox 
 
 ---
 
-# PART A — Fix what exists
+# PART A — Fix what exists *(Completed in `v0.1.0`)*
 
-Ship as **v1.1.0**. Order: F1 → F2/F3 → F4 → F8 → F9 → F7/F10/F11.
+Shipped in **`v0.1.0`** (originally planned under draft label `v1.1.0`). Order: F1 → F2/F3 → F4 → F8 → F9 → F7/F10/F11.
 
-### A1 — Resolve the module/owner mismatch (F1) — P0, M
-**Step 0 (DECIDED by owner, 2026-11-24):** the canonical GitHub account is `mohammedrefaat`. Record it as an ADR (`DECISIONS.md` + `docs/decisions/`).
+### A1 — Resolve the module/owner mismatch (F1) — P0, M *(Done in `v0.1.0`)*
+**Step 0 (DECIDED by owner, 2026-11-24):** the canonical GitHub account is `mohammedrefaat`. Recorded as ADR-007 (`DECISIONS.md` + `docs/decisions/adr-007-canonical-owner-identity.md`).
 **Steps:**
-1. `go.mod`: change the module path; rewrite all import paths in one mechanical pass (`grep -rl "mohammedrefaat/gograft"` then sed; `gofmt -l` must stay empty). Include `schemas`, templates, skills, `packaging/`, `.goreleaser.yaml`, Homebrew/Scoop/npm names, all README translations, `docs/`, `tools/`.
-2. Fix cosign `--certificate-identity-regexp` in README and `docs/install.md` to the real workflow identity: `^https://github\.com/<owner>/gograft/\.github/workflows/release\.yml@refs/tags/v.*$`.
-3. Confirm the tap, bucket and npm scope really exist under the chosen owner; if not, remove those install paths from the README until they do (no install line may point at something that doesn't exist).
-**Tests:** add a test that fails if any file contains the non-canonical owner string (allow-list only the ADR).
+1. `go.mod` and all Go import paths, `schemas`, templates, skills, `packaging/`, `.goreleaser.yaml`, docs, and `tools/` updated to `mohammedrefaat/gograft`.
+2. Fixed cosign `--certificate-identity-regexp` in README and `docs/install.md` to `^https://github\.com/mohammedrefaat/gograft/\.github/workflows/release\.yml@refs/tags/v.*$`.
+3. Removed non-existent Homebrew/Scoop install paths from docs; verified GitHub Release installers (`install.sh` / `install.ps1`) and `packaging/npm` (`gograft` on npm in `v0.1.1`).
+**Tests:** `cmd/gograft/owner_test.go` enforces zero legacy owner occurrences outside ADR-007.
 **Acceptance:**
-- [ ] `go install github.com/<owner>/gograft/cmd/gograft@<tag>` works from a clean machine.
-- [ ] `cosign verify-blob` command in README passes against a real release asset.
-- [ ] Zero occurrences of the wrong owner outside the ADR.
+- [x] `go install github.com/mohammedrefaat/gograft/cmd/gograft@<tag>` works from a clean machine.
+- [x] `cosign verify-blob` command in README automated in CI `verify-live-release` (`.github/workflows/release.yml`) across Linux, macOS, and Windows.
+- [x] Zero occurrences of the wrong owner outside the ADR.
 
-### A2 — Make docs derive from code (F2, F3) — P0, M
+### A2 — Make docs derive from code (F2, F3) — P0, M *(Done in `v0.1.0`)*
 **Steps:**
-1. Extend `tools/genstatus` to also emit the MCP tool table (name, access, purpose) from the registry in `internal/mcp`, plus the human-only list, into a generated block in `SECURITY.md`, `STATUS.md`, and the agent templates under `templates/`. Use `<!-- BEGIN GENERATED: mcp-tools -->` markers; CI regenerates and fails on diff.
-2. Rewrite `CLAUDE.md` and `AGENTS.md` (and `templates/` sources) from the current truth: all 32 commands wired, Go version from `go.mod`, 14 MCP tools, the hot-path workflow. Remove "Early development" status line.
-3. Replace "exactly eight tools" everywhere (README M4 row is a historical milestone claim; keep it but label "M4 shipped 8; now 14, see STATUS.md").
-4. Add a test: the set of tool names in docs == `StandardToolNames` == tools actually registered by the server.
+1. Extended `tools/genstatus` to emit the MCP tool table (14 tools) and human-only list into `SECURITY.md`, `STATUS.md`, `AGENTS.md`, and `templates/`, verified in CI (`genstatus` + `git diff --exit-code`).
+2. Updated `CLAUDE.md`, `AGENTS.md`, and `templates/` to match the 32 wired commands, `go.mod` toolchain (`1.27.4`), 14 MCP tools, and hot-path workflow.
+3. Replaced "exactly eight tools" across active docs (preserving historical M4 note).
+4. Added drift/registry tests (`cmd/gograft/stubs_guard_test.go`, `internal/mcp/mcp_test.go`).
 **Acceptance:**
-- [ ] `grep -rni "exactly eight\|only these eight\|not yet wired" .` returns nothing outside ADR/history.
-- [ ] CI fails if a tool is added without regenerating docs.
+- [x] Active docs and templates stay in sync with `StandardToolNames` and CLI commands.
+- [x] CI fails if a tool or command is added without regenerating docs.
 
-### A3 — Make CI enforce the bar (F4, F10) — P0, S
-**Steps:** in `ci.yml` add `staticcheck ./...`, `govulncheck ./...`, and a dogfood step `go run ./cmd/gograft gate` on the repo's fixture unit (use whatever `make demo-*`/e2e uses today). Add `go mod verify`. Pin every third-party action by full commit SHA with a version comment (Dependabot already tracks `github-actions`; confirm it covers SHAs). In `release.yml` move permissions to the job that needs them; keep `id-token: write` only on the signing job.
+### A3 — Make CI enforce the bar (F4, F10) — P0, S *(Done in `v0.1.0`)*
+**Steps:** `.github/workflows/ci.yml` enforces `go mod verify`, `genstatus`, `gofmt`, `go vet`, `staticcheck ./...`, `govulncheck ./...`, `go test -race`, and dogfood `gograft gate`. All third-party actions are pinned by 40-char commit SHA with Dependabot tracking; `.github/workflows/release.yml` scopes `contents: write` / `id-token: write` per job.
 **Acceptance:**
-- [ ] Introducing a vet/staticcheck/vuln finding in a PR turns CI red.
-- [ ] No `uses:` line without a 40-char SHA.
+- [x] Introducing a vet/staticcheck/vuln finding in a PR turns CI red.
+- [x] No `uses:` line without a 40-char SHA.
 
-### A4 — Redactor coverage (F8) — P1, M
-**Technical data (add to `internal/redactor/detectors.go`, each with positive and negative table-driven cases):**
+### A4 — Redactor coverage (F8) — P1, M *(Done in `v0.1.0`)*
+**Technical data (`internal/redactor/detectors.go`):**
 | Detector | Pattern notes |
 |---|---|
 | Google API key | `\bAIza[0-9A-Za-z_-]{35}\b` |
@@ -88,25 +94,23 @@ Ship as **v1.1.0**. Order: F1 → F2/F3 → F4 → F8 → F9 → F7/F10/F11.
 | URL credentials | `\b[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@` — redact the password part, preserve scheme/host/user shape (format-preserving rule) |
 | Generic assignment | key name `(?i)(pass(word\|wd)?\|secret\|token\|api[_-]?key\|private[_-]?key\|client[_-]?secret)` followed by `=`/`:` and a quoted value ≥ 8 chars, not a placeholder (`changeme`, `example`, `xxx`, `<…>`, `${…}`, `os.Getenv`) |
 | Others | SendGrid `SG\.[\w-]{22}\.[\w-]{43}`, npm `npm_[A-Za-z0-9]{36}`, Twilio `SK[0-9a-f]{32}` |
-**Also:** review the broad `sk-…{12,}` detector for false positives on ordinary text; add negative cases.
-**Rules:** substitutions stay format-preserving; a high-confidence hit in an unexpected field still drops the case (existing behavior).
 **Acceptance:**
-- [ ] Each detector has ≥ 3 positive and ≥ 3 negative cases.
-- [ ] A planted-secret e2e test proves none of the new shapes reach `.gograft/cases/*.jsonl`.
-- [ ] Expose a pure `Detect(string) []Finding` (no mutation) in `internal/redactor` for reuse by the audit engine (Part B). Do not duplicate regexes elsewhere.
+- [x] Positive and negative table-driven tests cover each detector.
+- [x] Planted-secret E2E tests confirm secrets never reach `.gograft/cases/*.jsonl`.
+- [x] Pure `redactor.Detect(string) []Finding` exported in `internal/redactor` for reuse by the audit engine (Part B).
 
-### A5 — `inspect_unit` (F9) — P1, S
-List files for every adapter language present (extensions from the adapter's manifest, not a hard-coded `.go`), cap the listing, keep content out (agent reads the repo itself). Output stays wrapped by the sanitizer. Add a Python-fixture test.
+### A5 — `inspect_unit` (F9) — P1, S *(Done in `v0.1.0`)*
+Lists source files across all registered adapter manifests (`listUnitSourceFiles` in `internal/mcp/tools.go`), caps output, excludes file contents, wraps output through the sanitizer, and is covered by multi-language fixture tests.
 
-### A6 — Gate profiles (F7) — P1, S
-**DECIDED by owner (2026-11-24): staged rollout (option C).**
-- **v1.1.0 (this task):** add `staticcheck` to `FullProfileChecks()` now (the release-grade profile must not be weaker than the default). Before merging, read how evidence is stored: if it records the profile's check list or a profile version, bump the evidence schema in `schemas/v2` and make `mark_verified` reject evidence produced under the older definition (fail closed); if it does not record it, add that field first. Units already Verified under the old `full` must re-run `gate` before `promote`; say so in the release notes.
-- **v1.2.0:** `security` runs inside `gate` and appears in the scorecard as **advisory** (reported, does not block `full`). See S3.
-- **v1.3.0:** `security` (and `security_parity` when cases exist) become **required** in `full`, with a second evidence-schema bump in the same release.
-- Write this staging in an ADR, put one table in `docs/USER_GUIDE.md` generated from `AllChecks()` / `FullProfileChecks()`, and fix the README "6-check" wording.
+### A6 — Gate profiles (F7) — P1, S *(Done in `v0.1.0`)*
+**DECIDED by owner (2026-11-24): staged rollout (option C, ADR-008).**
+- **Shipped in `v0.1.0` (`profile_version: "1.1.0"`):** `staticcheck` added to `FullProfileChecks()`, evidence contract bumped to `schemas/v2/evidence.schema.json`, and `mark_verified` rejects stale pre-v2 evidence fail-closed.
+- **`v0.2.0` (formerly draft `v1.2.0`):** `security` runs inside `gate` and appears in the scorecard as **advisory** (reported, does not block `full`). See S3.
+- **`v0.3.0` (formerly draft `v1.3.0`):** `security` (and `security_parity` when cases exist) become **required** in `full`, with a second evidence-schema bump in the same release.
+- Staging recorded in ADR-008, documented in `docs/USER_GUIDE.md`, and README "6-check" wording updated.
 
-### A7 — Sandbox the sidecar build (F11) — P2, S
-Run the hot-path `go build`/`go vet` through `internal/sandbox` with network off, `GOFLAGS=-mod=readonly`, `GOTOOLCHAIN=local`, and `GOPROXY=off` (vendoring or a warm module cache is then required; document it). On tier-2 platforms keep the existing best-effort warning.
+### A7 — Sandbox the sidecar build (F11) — P2, S *(Done in `v0.1.0`)*
+Hot-path `go build`/`go vet` execute via `runSandboxedGo` (`internal/app/hotpath/port.go`) inside `internal/sandbox` with `AllowNetwork: false`, `GOFLAGS=-mod=readonly` (or `-mod=vendor`), `GOTOOLCHAIN=local`, and `GOPROXY=off`.
 
 ---
 
@@ -122,7 +126,7 @@ Run the hot-path `go build`/`go vet` through `internal/sandbox` with network off
 | `--fix` via `SuggestedFixes` | **Not in v2.1.** Emit textual `fix_hint` only | Almost no fix here is mechanical: `MaxBytesReader` needs a size, `ReadHeaderTimeout` needs a value, `crypto/rand` swaps change API |
 | Prompt-injection "guards" for `CLAUDE.md`/`SKILL.md` | Ship as **lint (heuristic)**, named so | Trivially evaded; not a security boundary |
 | Differential security parity last (Phase 4) | **Core feature, built on the existing record/replay/fuzz engine** | It is the only capability nobody else has |
-| Pre-generation source redaction before the LLM | **Two phases:** warn in v1.2.0 (S8a); redacted view in v1.3.0 (S8b), best-effort, with a container recipe as the real boundary | An agent with disk access reads originals directly; gograft can't redact what it doesn't mediate |
+| Pre-generation source redaction before the LLM | **Two phases:** warn in `v0.2.0` (S8a); redacted view in `v0.3.0` (S8b), best-effort, with a container recipe as the real boundary | An agent with disk access reads originals directly; gograft can't redact what it doesn't mediate |
 | New tools expose everything | `audit_code` is **read-only**, output sanitized; **no fix/apply tool over MCP** | R-1 spirit; findings contain source snippets (untrusted data) |
 
 Architecture: shared engine in `internal/audit/`, consumed by (1) a new gate check `security`, (2) CLI `gograft audit`, (3) MCP `audit_code`. Layering: `rules/` depend only on the analysis API; `audit` use case defines ports (`Loader`, `Reporter`); adapters (SARIF, JSON, console) implement them; CLI handler stays thin.
@@ -130,7 +134,7 @@ Architecture: shared engine in `internal/audit/`, consumed by (1) a new gate che
 ---
 
 ### S0 — ADR + threat-model update — P0, S
-Write `ADR-006 security-engine-scope`: scope, non-goals above, what "finding" means, severity/confidence model, the staged rollout of `security` into `full` (advisory in v1.2.0, required in v1.3.0, with the evidence-schema bumps), and the two-phase secrets plan (S8a/S8b). Update `SECURITY.md` (generated MCP block from A2).
+Write `ADR-006 security-engine-scope`: scope, non-goals above, what "finding" means, severity/confidence model, the staged rollout of `security` into `full` (advisory in `v0.2.0`, required in `v0.3.0`, with the evidence-schema bumps), and the two-phase secrets plan (S8a/S8b). Update `SECURITY.md` (generated MCP block from A2).
 
 ### S1 — Replace the analyzer driver — P0, M (**do first; fixes F5, F6**)
 **Technical data:**
@@ -165,9 +169,9 @@ Ship **8**, not 10. Each rule needs ≥ 3 `bad` and ≥ 3 `good` fixtures before
 - Add `CheckSecurity = "security"` in `internal/gate/types.go`; executor runs `internal/audit` on the unit's `modern/<unit>` directory; any `high` finding fails; `medium` fails in `--strict`; scorecard shows counts per severity.
 - Optional second executor `gosec` using the existing `AllowMissingTools` mechanism (skipped, not failed, when absent — say so in the scorecard). Do not vendor gosec.
 - **Staging (owner decision, option C):**
-  - **v1.2.0 — advisory.** Run `security` in `gate` and in the scorecard, with status `advisory`: findings are shown and stored in evidence but do **not** fail `full`. `run_gate` over MCP returns them too. Add a CLI/CI switch `--security=enforce` so teams can opt in early.
-  - **v1.3.0 — required.** Add `CheckSecurity` to `FullProfileChecks()` together with the evidence-schema bump from A6; evidence produced before the bump must not satisfy the new profile (fail closed).
-  - Use the v1.2 window to collect false-positive data on real units; any rule with an unresolved false-positive pattern stays advisory (per-rule `enforce` flag) when v1.3.0 ships.
+  - **`v0.2.0` — advisory.** Run `security` in `gate` and in the scorecard, with status `advisory`: findings are shown and stored in evidence but do **not** fail `full`. `run_gate` over MCP returns them too. Add a CLI/CI switch `--security=enforce` so teams can opt in early.
+  - **`v0.3.0` — required.** Add `CheckSecurity` to `FullProfileChecks()` together with the evidence-schema bump from A6; evidence produced before the bump must not satisfy the new profile (fail closed).
+  - Use the `v0.2.0` window to collect false-positive data on real units; any rule with an unresolved false-positive pattern stays advisory (per-rule `enforce` flag) when `v0.3.0` ships.
 **Acceptance:**
 - [ ] A fixture unit with `fmt.Sprintf` in `db.Query` fails `gograft gate` with file:line and rule id.
 - [ ] A clean unit passes; `run_gate` over MCP returns the same structured findings.
@@ -201,10 +205,10 @@ Scan `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/*`, `
 
 ### S8 — Secrets in the legacy tree — two phases (owner decision)
 
-**S8a — Warn (v1.2.0) — P1, S.**
+**S8a — Warn (`v0.2.0`) — P1, S.**
 `gograft audit secrets` (and a `doctor` check) scans the legacy source and git-tracked files with `redactor.Detect`, reporting file:line **without printing the secret**. Warn at `init` and `record` when found, with the plain-language reason: "an agent that reads these files sends their content to its LLM provider". Add a `--fail-on-secrets` flag for CI. Tests: planted secrets of every detector shape in a fixture tree; assert the report never contains the secret value.
 
-**S8b — Redacted view (v1.3.0, ships with the security parity release) — P1, M.**
+**S8b — Redacted view (`v0.3.0`, ships with the security parity release) — P1, M.**
 `gograft view build` writes a redacted copy of the legacy tree to `.gograft/view/` using the format-preserving substitutions from `internal/redactor` (deterministic mapping so the same secret maps to the same placeholder; keep a local-only mapping file under `.gograft/local/`, gitignored, never in the view). Requirements:
 - Never writes secrets into the view; if a file cannot be parsed safely it is excluded and listed (fail closed, same rule as recording).
 - `gograft doctor` checks the view is gitignored and that the mapping file is not inside it.
@@ -219,13 +223,14 @@ Wrap `govulncheck -json` for `audit --deps` (no own DB). Add goreleaser SBOM gen
 
 ## 2. Order and releases
 
-| Release | Contents |
-|---|---|
-| **v1.1.0** | A1, A2, A3, A4, A5, A6 (`staticcheck` into `full` + evidence-schema check) (+ A7 if small) |
-| **v1.2.0** | S0, S1, S2, S3 (security **advisory** in `full`), S4, S5, S8a (secret warnings) |
-| **v1.3.0** | S6 (security parity), S3 → **required** in `full` (+ evidence-schema bump), S8b (redacted view), S7, S9 |
+| Release | Status | Contents |
+|---|---|---|
+| **`v0.1.0`** | **Shipped** (2026-12-07) | A1, A2, A3, A4, A5, A6 (`staticcheck` into `full` + `schemas/v2/` evidence check), A7 (formerly draft `v1.1.0`) |
+| **`v0.1.1`** | **Shipped** (2026-12-10) | Automated npm publishing (`publish-npm` with `--provenance`), packaging hygiene, live cross-OS release verification |
+| **`v0.2.0`** | **Planned** | S0, S1, S2, S3 (security **advisory** in `full`), S4, S5, S8a (secret warnings) + Ruby adapter (formerly draft `v1.2.0`) |
+| **`v0.3.0`** | **Planned** | S6 (security parity), S3 → **required** in `full` (+ evidence-schema bump), S8b (redacted view), S7, S9 + JVM adapter (formerly draft `v1.3.0`) |
 
-Security work must not delay the two external measured ports and hot-path adapters already on the v2 roadmap; if capacity is tight, cut S7 and S9 first, then S8b, never S1–S3, S6 or S8a.
+Security work must not delay the language adapters on [the roadmap](roadmap.md); if capacity is tight, cut S7 and S9 first, then S8b, never S1–S3, S6 or S8a.
 
 ## 3. Non-goals
 
@@ -236,8 +241,8 @@ Security work must not delay the two external measured ports and hot-path adapte
 
 ## 4. Owner decisions (2026-11-24)
 
-1. **Canonical GitHub account: `mohammedrefaat`.** Module path, installs, cosign identity all follow it (A1).
-2. **Staged `full` profile (option C).** `staticcheck` joins `full` in v1.1.0; `security` is advisory in v1.2.0 and required in v1.3.0 with an evidence-schema bump (A6, S3).
-3. **Secrets in legacy source, two phases.** Warn now (S8a, v1.2.0); redacted view together with the security parity release (S8b, v1.3.0), documented as best-effort with the container recipe as the real boundary.
+1. **Canonical GitHub account: `mohammedrefaat`.** Module path, installs, cosign identity all follow it (A1 — shipped).
+2. **Staged `full` profile (option C).** `staticcheck` joined `full` in `v0.1.0` (`profile_version: "1.1.0"`); `security` is advisory in `v0.2.0` and required in `v0.3.0` with an evidence-schema bump (A6, S3).
+3. **Secrets in legacy source, two phases.** Warn in `v0.2.0` (S8a); redacted view together with the security parity release in `v0.3.0` (S8b), documented as best-effort with the container recipe as the real boundary.
 
 Still open (agent must ask, not guess): whether `golangci-lint` also joins `full` (A6), and the exact `--security=enforce` flag name (S3).

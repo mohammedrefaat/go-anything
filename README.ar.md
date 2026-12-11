@@ -13,6 +13,7 @@
     <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="الإصدار" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/stargazers"><img src="https://img.shields.io/github/stars/mohammedrefaat/gograft?style=flat&logo=github&color=F59E0B" alt="نجوم GitHub" /></a>
     <a href="https://www.npmjs.com/package/gograft"><img src="https://img.shields.io/npm/v/gograft?logo=npm&color=CB3837" alt="npm" /></a>
+    <a href="https://www.npmjs.com/package/gograft"><img src="https://img.shields.io/npm/dm/gograft?logo=npm&color=34D399" alt="تنزيلات npm" /></a>
   </p>
 
   <p>
