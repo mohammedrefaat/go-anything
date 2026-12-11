@@ -28,7 +28,7 @@ This document records the empirical results of porting real-world open-source ap
 | **p99 Latency** | 0.843 ms | 0.462 ms | **1.82x faster** |
 | **Throughput** | 2,538 req/sec | 3,596 req/sec | **+41.7% throughput** |
 
-- **Environment & Methodology:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Go `go1.26+` (`go1.27.4+` required by `go.mod` to build `gograft`). `20` warm-up requests, `500` sequential HTTP requests against a long-running local server (**end-to-end HTTP, excludes process startup overhead**). Hardware specs and standard deviation were not recorded in `raw_bench_*.json`.
+- **Environment & Methodology:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Go `go1.26+` (`go1.27.5+` required by `go.mod` to build `gograft`). `20` warm-up requests, `500` sequential HTTP requests against a long-running local server (**end-to-end HTTP, excludes process startup overhead**). Hardware specs and standard deviation were not recorded in `raw_bench_*.json`.
 
 Reproduce with: `make demo-node`
 
@@ -53,7 +53,7 @@ Reproduce with: `make demo-node`
 | **p99 Latency** | 107.603 ms | 33.862 ms | **3.18x faster** |
 | **Throughput** | 11 tasks/sec | 63 tasks/sec | **+472% throughput (5.7x)** |
 
-- **Environment & Methodology:** Windows (`x86_64`/`amd64`), Python `3.15.2`, Go `go1.26+` (`go1.27.4+` required by `go.mod` to build `gograft`). `5` warm-up runs, `200` Python and `200` Go timed `subprocess.run` invocations in the recorded JSONs (`bench.py` defaults Go to `1,000` on re-runs). **Includes per-invocation process startup overhead** (Python interpreter vs. compiled Go binary). Hardware specs and standard deviation were not recorded in `raw_bench_*.json`.
+- **Environment & Methodology:** Windows (`x86_64`/`amd64`), Python `3.15.2`, Go `go1.26+` (`go1.27.5+` required by `go.mod` to build `gograft`). `5` warm-up runs, `200` Python and `200` Go timed `subprocess.run` invocations in the recorded JSONs (`bench.py` defaults Go to `1,000` on re-runs). **Includes per-invocation process startup overhead** (Python interpreter vs. compiled Go binary). Hardware specs and standard deviation were not recorded in `raw_bench_*.json`.
 
 Reproduce with: `make demo-python`
 

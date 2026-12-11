@@ -3,7 +3,7 @@
 **Audit Date:** 2026-12-07 (Updated 2026-12-10 for `v0.1.1`)  
 **Repository:** `github.com/mohammedrefaat/gograft`  
 **Current Release:** `v0.1.1` (initial launch: `v0.1.0`)  
-**Go Toolchain:** `go1.27.4` (`go.mod`)
+**Go Toolchain:** `go1.27.5` (`go.mod`; initial `v0.1.0` audit ran on `go1.27.4`)
 
 ---
 

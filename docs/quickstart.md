@@ -2,7 +2,7 @@
 
 Try `gograft` on the self-contained Python pricing service in [`demo/quickstart/`](../demo/quickstart/)—no external dependencies or private codebase required.
 
-> **Time estimate:** ~5 minutes (assuming Go `1.27.4+`, Python `3.9+`, and `curl` are installed).
+> **Time estimate:** ~5 minutes (assuming Go `1.27.5+`, Python `3.9+`, and `curl` are installed).
 
 ---
 

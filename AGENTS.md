@@ -14,7 +14,7 @@
 
 **Module:** `github.com/mohammedrefaat/gograft`
 **License:** Apache-2.0
-**Go:** 1.27.4+ (see `go.mod`)
+**Go:** 1.27.5+ (see `go.mod`)
 **Status:** Active (v0.1.0) — all 32 CLI commands are wired with E2E coverage; 14 MCP tools over stdio (see [STATUS.md](STATUS.md)).
 
 ---

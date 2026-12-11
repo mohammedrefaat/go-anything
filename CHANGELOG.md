@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Cross-OS Live Release & npm Smoke Verification (`release.yml`)**: Added `verify-live-release` (running real `cosign` verification via `install.sh` / `install.ps1` across `ubuntu-latest`, `macos-latest`, and `windows-latest`) and `verify-live-npm` jobs to `.github/workflows/release.yml`, with `workflow_dispatch` `verify_tag` support.
+- **README npm Downloads Badge**: Added automatic Shields.io monthly npm downloads badge to `README.md` and `README.ar.md`.
 
 ### Changed
 - **Roadmap & Audit Sync**: Re-aligned `docs/GOGRAFT_FIX_AND_SECURITY_PLAN.md` (marking Part A shipped in `v0.1.0` and aligning Part B with `v0.2.0`/`v0.3.0`) and updated `LAUNCH_READINESS_AUDIT.md` and `docs/roadmap.md` to reflect `v0.1.1` npm publication and GitHub repository homepage configuration.
+
+### Security
+- **Go Toolchain Upgrade (`1.27.5`)**: Bumped `go.mod` and docs minimum Go toolchain from `1.27.4` to `1.27.5` to remediate stdlib vulnerabilities `GO-2026-7052` (`net/http/internal/http2`) and `GO-2026-7038` (`encoding/json`) reported by `govulncheck`.
 
 ## [0.1.1] - 2026-12-10
 

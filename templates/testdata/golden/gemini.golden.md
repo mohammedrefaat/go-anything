@@ -32,7 +32,7 @@ hand; the state machine must advance through the tools.
 
 ## MCP server tools
 
-All 32 CLI commands are wired and Go 1.27.4+ is targeted. Over `gograft mcp` (`stdio`), only the generated tools below are exposed:
+All 32 CLI commands are wired and Go 1.27.5+ is targeted. Over `gograft mcp` (`stdio`), only the generated tools below are exposed:
 
 <!-- BEGIN GENERATED: mcp-tools -->
 The MCP server (`gograft mcp`, `stdio` only) exposes **14 tools** (agent-accessible):

@@ -111,7 +111,7 @@ Automated source-to-source compilers (transpilers) produce unmaintainable, unidi
 
 ### System Prerequisites
 
-- **Go:** Version 1.27.4 or later installed (`go version`).
+- **Go:** Version 1.27.5 or later installed (`go version`).
 - **Git:** Version 2.30+ installed.
 - **Operating System:**
   - **Linux (x86_64 / arm64):** Full Tier 1 sandboxing (unprivileged user namespaces, network isolation, bind mounts).
@@ -650,7 +650,7 @@ gograft mcp
 
 ### Tutorial A: Go-to-Go Modernization
 
-Modernizing an older Go codebase (e.g., upgrading from legacy Go 1.14 package layouts or global-variable monoliths to modular Go 1.27.4+ packages).
+Modernizing an older Go codebase (e.g., upgrading from legacy Go 1.14 package layouts or global-variable monoliths to modular Go 1.27.5+ packages).
 
 #### Step 1: Initialize Modernization
 ```bash

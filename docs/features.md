@@ -50,7 +50,7 @@
 - **Benefit:** Keep the existing application runtime while moving hot functions to Go over stdio JSON-RPC with automatic fallback if the sidecar fails.
 
 ### Use Case 3: Legacy Go Modernization
-**Scenario:** An older Go codebase (e.g., Go 1.14 monolith with global state) needs to be refactored into modular, idiomatic Go 1.27.4+ packages.
+**Scenario:** An older Go codebase (e.g., Go 1.14 monolith with global state) needs to be refactored into modular, idiomatic Go 1.27.5+ packages.
 - **Workflow:** `gograft modernize` (creates `legacy/` and `modern/` scaffolds) → `record` → refactor package by package → `replay` & `gate` → `approve` & `lift`.
 - **Benefit:** Proves refactored packages preserve observable behavior on all recorded and fuzzed inputs.
 

@@ -145,7 +145,7 @@ Historical local measurements from [`demo/real-world/`](https://github.com/moham
 | **Node.js REST API** (`typicode/json-server`) | 5 mixed HTTP endpoints (`/health`, `/items`, `POST /items`, 404) | 100% (9/9) | `0.368 ms` → `0.266 ms` | **1.38x faster** (`+41.7%` req/s) |
 | **Python Task Worker** | Process-level CLI tasks (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` → `14.796 ms` | **5.69x faster** (`+472%` tasks/s) |
 
-> **Methodology & Scope:** Recorded locally on Windows `x86_64` (Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+`; `go1.27.4+` required by `go.mod` to build `gograft`). The Node.js benchmark measures sequential local HTTP requests excluding startup overhead (`20` warm-up, `500` timed); the Python benchmark measures per-invocation `subprocess.run` including startup overhead (`5` warm-up, `200` timed). Hardware specs and variance were not recorded, and these local numbers are not universal performance guarantees.
+> **Methodology & Scope:** Recorded locally on Windows `x86_64` (Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+`; `go1.27.5+` required by `go.mod` to build `gograft`). The Node.js benchmark measures sequential local HTTP requests excluding startup overhead (`20` warm-up, `500` timed); the Python benchmark measures per-invocation `subprocess.run` including startup overhead (`5` warm-up, `200` timed). Hardware specs and variance were not recorded, and these local numbers are not universal performance guarantees.
 
 ---
 

@@ -8,7 +8,7 @@
 
   <p>
     <a href="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4%2B-00ADD8?logo=go" alt="Go 1.27.4+" /></a>
+    <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.5%2B-00ADD8?logo=go" alt="Go 1.27.5+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="الإصدار" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/stargazers"><img src="https://img.shields.io/github/stars/mohammedrefaat/gograft?style=flat&logo=github&color=F59E0B" alt="نجوم GitHub" /></a>
@@ -83,7 +83,7 @@ irm https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/inst
 ```
 راجع [docs/install.md](docs/install.md) لخطوات التحقق اليدوي ونموذج الثقة للإصدارات.
 
-**الخيار ب — عبر أداة Go (`Go 1.27.4+`):**
+**الخيار ب — عبر أداة Go (`Go 1.27.5+`):**
 ```bash
 go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
 ```
@@ -178,7 +178,7 @@ flowchart LR
 | **Python Task Worker** | مهام CLI على مستوى العملية (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` ← `14.796 ms` | **أسرع بـ 5.69x** (`+472%` tasks/s) |
 
 **المنهجية والشفافية وإعادة الإنتاج:**
-- **البيئة المسجلة:** Windows (`x86_64`/`amd64`)، Node.js `v26.12.1`، Python `3.15.2`، Go `go1.26+` وقت القياس (`go1.27.4+` مطلوب لبناء `gograft`). لم تُسجَّل مواصفات المعالج والذاكرة (CPU/RAM) أو الانحراف المعياري في ملفات `raw_bench_*.json` التاريخية.
+- **البيئة المسجلة:** Windows (`x86_64`/`amd64`)، Node.js `v26.12.1`، Python `3.15.2`، Go `go1.26+` وقت القياس (`go1.27.5+` مطلوب لبناء `gograft`). لم تُسجَّل مواصفات المعالج والذاكرة (CPU/RAM) أو الانحراف المعياري في ملفات `raw_bench_*.json` التاريخية.
 - **نطاق المقارنة وزمن بدء التشغيل:**
   - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): طلبات HTTP متسلسلة من طرف إلى طرف ضد خادم محلي يعمل مسبقاً (لا يشمل زمن بدء العملية)؛ `20` طلب إحماء، و`500` طلب مقاس. إعادة التجربة: `make demo-node`.
   - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): تشغيل على مستوى العملية (`subprocess.run`) **يشمل زمن بدء العملية** في كل تكرار؛ `5` تشغيلات إحماء، و`200` استدعاء Python و`200` استدعاء Go في الملفات المسجلة (`bench.py` يستخدم `1,000` افتراضياً لـ Go عند إعادة التشغيل). إعادة التجربة: `make demo-python`.

@@ -8,7 +8,7 @@
 
   <p>
     <a href="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml"><img src="https://github.com/mohammedrefaat/gograft/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.4%2B-00ADD8?logo=go" alt="Go 1.27.4+" /></a>
+    <a href="https://go.dev/"><img src="https://img.shields.io/badge/Go-1.27.5%2B-00ADD8?logo=go" alt="Go 1.27.5+" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6C7CFF.svg" alt="Apache 2.0" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/releases"><img src="https://img.shields.io/github/v/release/mohammedrefaat/gograft?color=34D399" alt="Release" /></a>
     <a href="https://github.com/mohammedrefaat/gograft/stargazers"><img src="https://img.shields.io/github/stars/mohammedrefaat/gograft?style=flat&logo=github&color=F59E0B" alt="GitHub Stars" /></a>
@@ -81,7 +81,7 @@ irm https://raw.githubusercontent.com/mohammedrefaat/gograft/main/packaging/inst
 ```
 See [docs/install.md](docs/install.md) for manual verification steps and the release trust model.
 
-**Option B — Go Toolchain (`Go 1.27.4+`):**
+**Option B — Go Toolchain (`Go 1.27.5+`):**
 ```bash
 go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
 ```
@@ -177,7 +177,7 @@ Reproducible local benchmarks from `demo/real-world/` ([full case studies](docs/
 | **Python Task Worker** | Process-level CLI tasks (`calc_stats`, `hash_payload`, `filter_records`) | 100% (8/8) | `84.159 ms` → `14.796 ms` | **5.69x faster** (`+472%` tasks/s) |
 
 **Methodology, Transparency & Reproducibility:**
-- **Recorded Environment:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.4+` required by `go.mod` to build `gograft`). Hardware specs (CPU/RAM) and variance/standard deviation were not recorded in the historical `raw_bench_*.json` runs.
+- **Recorded Environment:** Windows (`x86_64`/`amd64`), Node.js `v26.12.1`, Python `3.15.2`, Go `go1.26+` at capture time (`go1.27.5+` required by `go.mod` to build `gograft`). Hardware specs (CPU/RAM) and variance/standard deviation were not recorded in the historical `raw_bench_*.json` runs.
 - **Comparison Scope & Overhead:**
   - Node.js ([`bench.js`](demo/real-world/node-rest-api/bench.js)): End-to-end sequential HTTP requests against a long-running local server (excludes process startup overhead); `20` warm-up requests, `500` timed requests. Reproduce: `make demo-node`.
   - Python ([`bench.py`](demo/real-world/python-worker/bench.py)): Per-invocation subprocess execution (`subprocess.run`) including **process startup overhead** on every iteration; `5` warm-up runs, `200` Python and `200` Go timed runs in the recorded JSONs (`bench.py` defaults Go to `1,000` on re-runs). Reproduce: `make demo-python`.

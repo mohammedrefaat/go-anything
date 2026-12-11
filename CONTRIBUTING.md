@@ -6,7 +6,7 @@ Thank you for your interest in contributing to `gograft`! We welcome contributio
 
 ## Development Prerequisites
 
-- **Go 1.27.4+**
+- **Go 1.27.5+**
 - Git
 - Standard Go toolchain tools (`gofmt`, `go vet`, `staticcheck`, `govulncheck`)
 

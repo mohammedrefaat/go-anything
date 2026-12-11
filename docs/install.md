@@ -187,7 +187,7 @@ Replace `vX.Y.Z` with the release tag you intend to install. `raw.githubusercont
 
 ## 2. Install via Go Toolchain (`go install`)
 
-If you have Go 1.27.4+ installed:
+If you have Go 1.27.5+ installed:
 
 ```bash
 go install github.com/mohammedrefaat/gograft/cmd/gograft@latest
